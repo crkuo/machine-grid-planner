@@ -155,9 +155,12 @@ namespace ModuleOptimizer.Core.Search
         /* The best board as it should be shown (engine.ts flushUpdate and its final clean-up): a machine held only to targets gives back
          * modules weaker ones can replace, and Learning Algorithm Overclocks left over go into free cells, since they only grow in a machine
          */
-        public Board BestForReport()
+        public Board BestForReport() => ForReport(best);
+
+        // The same for any board of this problem (the parallel search reports the best of all its sessions)
+        public Board ForReport(Board found)
         {
-            var board = best.Clone();
+            var board = found.Clone();
             Downgrade(board);
             AddSpareLearningOverclocks(board);
             return board;

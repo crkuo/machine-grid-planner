@@ -259,6 +259,14 @@ Module/interface：
 - **Green：** 每個 worker 的迴圈：`Step(batch)` → `Offer` → 檢查取消。主執行緒定時讀 `BestRecord` 並交給 `StallClock`。每個 worker 用不同的 seed，tuning 輪流套用 `parallel.ts` 的 `PRESETS`。
 - **Refactor：** 確認 Core 裡沒有任何 `System.Threading.Tasks`、`Thread` 或 `ThreadPool` 的呼叫，搜尋原始碼並在測試裡斷言。
 
+- **實作結果（2026-12-08）：**
+  - **進度改成主執行緒主動讀取：** 原計畫是由 `ParallelSearch` 透過 `OnMainThread` 推送進度回呼。實作改成 `Start(problem, workers, runner, seed, nowMs)` 加上 `Poll(nowMs) → SearchProgress`，由 Mod 每幀（或每隔一段時間）在主執行緒呼叫。這樣停滯判斷和讀紀錄都在同一個執行緒，不需要另外排程；worker 結束的通知仍經由 runner 的 `onFinished` 回到主執行緒。`SearchRequest` 沒有另外做，直接用第 9 步的 `SearchProblem`。
+  - **`Finished` 的意思是所有 worker 都已結束：** 停滯或按停止只是要求結束，等每個 worker 跑完手上那一批（約 1–2 ms）、通知回到主執行緒後才算 `Finished`，之後最佳版面不會再變。另外有 `Stalled` 分辨是停滯自動結束，還是玩家或遊戲停掉的。
+  - **結束時的版面經過 `SearchSession.ForReport` 處理**（只有目標的機器換回較弱的模組、空格放進閒置的 Learning Algorithm 超頻模組），和網站最後顯示的版面一致。
+  - **沒有移植網站的 migration**（落後的搜尋 5 秒沒進步就從紀錄重來）：單台機器的搜尋在最後一次進步後最多 5 秒就停滯結束，migration 來不及發揮作用。
+  - **「同步 runner 結果固定」改成「1 個 worker 的結果等於同 seed 的 `SearchSession` 跑同樣次數」：** 同步 runner 會把無限迴圈跑在呼叫端，測不了。新測試一樣能確認結果可重現，也順便驗證 worker 的接線沒有改變搜尋本身。
+  - **Core 用到的同步工具：** `lock`（`Monitor`）、`Interlocked`、`volatile` 和 `CancellationToken`。它們不建立執行緒，但會不會被 `mod-scan` 擋要在第 0 步一起確認。測試 `CoreStartsNoThreads` 會掃描 Core 的原始碼，出現 `Task.Run`、`new Thread`、`ThreadPool` 等就失敗（已用故意放入的 `Task.Run` 確認會抓到）。
+
 ## Step 12 — Bag 與 BagToggleRule
 
 File(s)：`ModuleOptimizer.Core/Bag/Bag.cs`、`ModuleOptimizer.Core/Bag/BagEntry.cs`、`ModuleOptimizer.Core/Bag/BagToggleRule.cs`、`ModuleOptimizer.Core.Tests/Bag/BagTests.cs`

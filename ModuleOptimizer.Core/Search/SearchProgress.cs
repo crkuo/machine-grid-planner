@@ -1,0 +1,34 @@
+using ModuleOptimizer.Core.Boards;
+using ModuleOptimizer.Core.Scoring;
+
+namespace ModuleOptimizer.Core.Search
+{
+    // Where a parallel search stands, for the window
+    public sealed class SearchProgress
+    {
+        public SearchProgress(Board? best, BoardStats stats, TierScore? bestScore, long evaluated, double stallProgress, bool stalled, bool finished)
+        {
+            Best = best;
+            Stats = stats;
+            BestScore = bestScore;
+            Evaluated = evaluated;
+            StallProgress = stallProgress;
+            Stalled = stalled;
+            Finished = finished;
+        }
+
+        // The best board so far (null before the first); once finished, as it should be shown (SearchSession.ForReport)
+        public Board? Best { get; }
+        public BoardStats Stats { get; }
+        // How the search scored its best board
+        public TierScore? BestScore { get; }
+        // Iterations of every worker together
+        public long Evaluated { get; }
+        // 0 right after significant progress, 1 when the stall ends the search
+        public double StallProgress { get; }
+        // It ended because it stopped getting anywhere (not stopped by the player or the game)
+        public bool Stalled { get; }
+        // Every worker has ended: Best will not change any more
+        public bool Finished { get; }
+    }
+}

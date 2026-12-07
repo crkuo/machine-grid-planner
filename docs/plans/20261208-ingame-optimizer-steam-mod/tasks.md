@@ -65,9 +65,9 @@
 - [x] Refactor：停滯時間範圍做成 `StallWindow` 參數
 
 ## Step 11 — IBackgroundRunner 與 ParallelSearch
-- [ ] Red：取各 worker 的最高分、Stop 後 200 ms 內停下、停滯到期自動結束、進度經由主執行緒送出、單一 worker 結果固定
-- [ ] Green：實作 worker 迴圈，並輪流套用 `PRESETS`
-- [ ] Refactor：Core 裡沒有 Task、Thread、ThreadPool（用測試斷言）
+- [x] Red：取各 worker 的最高分、Stop 後 200 ms 內停下、停滯到期自動結束、進度經由主執行緒送出、單一 worker 結果固定
+- [x] Green：實作 worker 迴圈，並輪流套用 `PRESETS`
+- [x] Refactor：Core 裡沒有 Task、Thread、ThreadPool（用測試斷言）
 
 ## Step 12 — Bag 與 BagToggleRule
 - [ ] Red：編號遞增且不重用、再按一次是移出、不是模組時拒絕、保存位置、JSON 存讀一致
