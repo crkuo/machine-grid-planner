@@ -1,0 +1,193 @@
+@startuml class-diagram
+title 遊戲內單機最佳化：模組與類別
+set separator none
+top to bottom direction
+skinparam packageStyle rectangle
+
+package "ModuleOptimizer.Core（netstandard2.1；不參照遊戲、不開執行緒；在 Linux 跑測試）" as core {
+  class ItemSnapshot <<DTO>> {
+    +Uid: int
+    +Identifier: string
+    +Name: string
+    +ShapeWidth: int
+    +ShapeData: int[]
+    +Blocks: int
+    +Tags: TagValue[]
+    +LocationPath: string?
+  }
+  class MachineSnapshot <<DTO>> {
+    +Uid: int
+    +Identifier: string
+    +Path: string
+    +Tier: int
+    +Modules: PlacedSnapshot[]
+  }
+  class ModuleShapes {
+    +Orientations(shape): Orientation[]
+  }
+  class ModuleDecoder {
+    +Decode(ItemSnapshot): Module
+    +IsModule(ItemSnapshot): bool
+  }
+  class Module {
+    +Uid: int
+    +Shape
+    +Color
+    +Effects: Effect[]
+    +BaseStats: Stats
+    +IsSpecial: bool
+  }
+  class MachineRules {
+    +Load(): MachineRules
+    +Defaults(machineType): ObjectiveSettings
+    +Fits(Module, machineType): bool
+    +LockedCells(machineType, tier): int[]
+  }
+  class Bag {
+    +Entries: BagEntry[]
+    +Toggle(ItemSnapshot): BagAction
+    +ToJson() / FromJson()
+  }
+  class BagToggleRule {
+    +Decide(ItemSnapshot, Bag): BagAction
+  }
+  class CandidatePool {
+    +Build(MachineSnapshot, Bag, MachineRules): Candidate[]
+  }
+  class BoardStatsCalculator {
+    +Calculate(Board, Candidate[]): BoardStats
+  }
+  class ObjectiveSettings {
+    +Priority: Stat[]
+    +Modes: StatMode[]
+    +Targets: int?[]
+    +ToJson() / FromJson()
+  }
+  class Objective {
+    +Score(BoardStats): TierScore
+  }
+  class SearchSession {
+    +SearchSession(start, pool, Objective, rules, seed, tuning)
+    +Step(iterations)
+    +Best: Board
+    +BestScore: TierScore
+  }
+  class BestRecord {
+    +Offer(Board, TierScore): bool
+    +Snapshot(): (Board, TierScore)
+  }
+  class StallClock {
+    +Observe(TierScore, nowMs)
+    +Progress(nowMs): double
+    +Due(nowMs): bool
+  }
+  interface IBackgroundRunner {
+    +Run(work(CancellationToken), onFinished)
+    +OnMainThread(action)
+  }
+  class ParallelSearch {
+    +Start(start, pool, Objective, workers, IBackgroundRunner)
+    +Stop()
+  }
+  class ResultPresenter {
+    +Comparison(current, best, settings): ComparisonRow[]
+    +Placements(best, candidates): PlacementRow[]
+  }
+}
+
+package "ModuleOptimizer.Mod（netstandard2.1；參照遊戲 DLL；只能在遊戲內驗證）" as mod {
+  class ModuleOptimizerMod <<IMod>> {
+    +Init / OnEnable / OnDisable
+  }
+  class HoverTracker {
+    +Hovered: GameItem?
+  }
+  class InputWatcher <<MonoBehaviour>> {
+    +Update(): 偵測 Alt+左鍵 與 O
+  }
+  class GameInventoryReader {
+    +ReadItem(GameItem): ItemSnapshot
+    +ReadMachine(GameItem): MachineSnapshot
+  }
+  class BagRepository {
+    +Load(): Bag
+    +Save(Bag)
+  }
+  class SettingsRepository {
+    +Load(machineType): ObjectiveSettings
+    +Save(machineType, settings)
+  }
+  class ModBackgroundRunner {
+    RunInBackground / RunOnMainThread
+  }
+  class OptimizerWindow {
+    +Open(MachineSnapshot)
+    +Render(ResultView)
+  }
+  class Toast {
+    +Show(text)
+  }
+}
+
+package "遊戲（Assembly-CSharp、官方 ModLoader）" as game {
+  class GameItem <<game>>
+  class ModHelper <<game>>
+  class ModHook <<game>>
+  class CustomUIManager <<game>>
+  class MachineHelper <<game>>
+}
+
+package "grid-optimizer（網站，TypeScript：規則與對照測資的來源）" as web {
+  class "scripts/export-golden.mjs" as ExportGolden
+  class "scripts/export-machine-rules.mjs" as ExportRules
+  class "src/saveModuleDecode.ts" as SaveModuleDecode
+}
+
+ModuleDecoder ..> ItemSnapshot
+ModuleDecoder ..> ModuleShapes
+ModuleDecoder --> Module
+BagToggleRule ..> ModuleDecoder
+Bag --> BagToggleRule
+CandidatePool ..> MachineSnapshot
+CandidatePool ..> Bag
+CandidatePool ..> MachineRules
+CandidatePool ..> ModuleDecoder
+BoardStatsCalculator ..> ModuleShapes
+Objective ..> ObjectiveSettings
+SearchSession --> BoardStatsCalculator
+SearchSession --> Objective
+ParallelSearch --> SearchSession
+ParallelSearch --> BestRecord
+ParallelSearch --> StallClock
+ParallelSearch ..> IBackgroundRunner
+ResultPresenter ..> BoardStatsCalculator
+
+ModuleOptimizerMod --> InputWatcher
+ModuleOptimizerMod --> HoverTracker
+InputWatcher ..> HoverTracker
+InputWatcher --> OptimizerWindow
+InputWatcher --> Bag
+InputWatcher --> Toast
+HoverTracker ..> ModHook : OnCreateTooltip
+GameInventoryReader ..> GameItem
+GameInventoryReader ..> MachineHelper : GetModuleInv
+GameInventoryReader --> ItemSnapshot
+GameInventoryReader --> MachineSnapshot
+BagRepository ..> ModHelper : SetModData
+BagRepository --> Bag
+SettingsRepository ..> ModHelper : WriteModDataFileText
+SettingsRepository --> ObjectiveSettings
+ModBackgroundRunner ..|> IBackgroundRunner
+ModBackgroundRunner ..> ModHelper : RunInBackground
+OptimizerWindow ..> CustomUIManager
+OptimizerWindow --> ParallelSearch
+OptimizerWindow --> ResultPresenter
+OptimizerWindow --> SettingsRepository
+OptimizerWindow --> GameInventoryReader
+Toast ..> CustomUIManager
+
+ExportGolden ..> SaveModuleDecode
+ExportGolden ..> BoardStatsCalculator : 對照測資
+ExportGolden ..> ModuleDecoder : 對照測資
+ExportRules ..> MachineRules : machine-rules.json
+@enduml

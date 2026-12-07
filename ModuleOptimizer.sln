@@ -1,0 +1,34 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ModuleOptimizer.Core", "ModuleOptimizer.Core\ModuleOptimizer.Core.csproj", "{888C1B56-7746-57AD-915C-22753263181C}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ModuleOptimizer.Core.Tests", "ModuleOptimizer.Core.Tests\ModuleOptimizer.Core.Tests.csproj", "{A13509E8-1189-5AFA-9D74-BE05ACD1C2A1}"
+EndProject
+Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "ModuleOptimizer.Mod", "ModuleOptimizer.Mod\ModuleOptimizer.Mod.csproj", "{B53C622C-F776-508E-8A85-A3869B30F418}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{888C1B56-7746-57AD-915C-22753263181C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{888C1B56-7746-57AD-915C-22753263181C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{888C1B56-7746-57AD-915C-22753263181C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{888C1B56-7746-57AD-915C-22753263181C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A13509E8-1189-5AFA-9D74-BE05ACD1C2A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A13509E8-1189-5AFA-9D74-BE05ACD1C2A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A13509E8-1189-5AFA-9D74-BE05ACD1C2A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A13509E8-1189-5AFA-9D74-BE05ACD1C2A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B53C622C-F776-508E-8A85-A3869B30F418}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B53C622C-F776-508E-8A85-A3869B30F418}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B53C622C-F776-508E-8A85-A3869B30F418}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B53C622C-F776-508E-8A85-A3869B30F418}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,11 @@
+<Project>
+  <!-- Shared settings for every project in this repo -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The game's Managed folder (...\Probably Stolen_Data\Managed). Only ModuleOptimizer.Mod needs it; set PS_MANAGED_DIR on the Windows machine that has the game -->
+    <GameManagedDir>$(PS_MANAGED_DIR)</GameManagedDir>
+    <HasGame Condition="'$(GameManagedDir)' != '' And Exists('$(GameManagedDir)/Assembly-CSharp.dll')">true</HasGame>
+  </PropertyGroup>
+</Project>
