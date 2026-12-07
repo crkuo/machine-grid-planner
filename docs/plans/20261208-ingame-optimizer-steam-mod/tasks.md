@@ -49,9 +49,9 @@
 - [x] Refactor：每種位置效果各寫一個方法；profile 確認不配置新的記憶體
 
 ## Step 8 — ObjectiveSettings 與 Objective
-- [ ] Red：目標比最大化優先、依優先順序比、Off 不計分、平手時的次要條件、JSON 存讀一致
-- [ ] Green：移植分層計分（只處理一個盤面）
-- [ ] Refactor：加分常數集中放在 `Objective`
+- [x] Red：目標比最大化優先、依優先順序比、Off 不計分、平手時的次要條件、JSON 存讀一致
+- [x] Green：移植分層計分（只處理一個盤面）
+- [x] Refactor：加分常數集中放在 `Objective`
 
 ## Step 9 — SearchSession（單盤面搜尋）
 - [ ] Red：同 seed 結果相同、版面永遠合法、小規模情境找得到已知最佳解、中途接著跑結果一致

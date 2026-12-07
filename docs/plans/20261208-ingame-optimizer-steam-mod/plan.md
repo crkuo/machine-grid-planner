@@ -184,7 +184,7 @@ Module/interface：`BoardStatsCalculator.Calculate(Board, IReadOnlyList<Candidat
 
 ## Step 8 — ObjectiveSettings 與 Objective
 
-File(s)：`ModuleOptimizer.Core/Objective/ObjectiveSettings.cs`、`ModuleOptimizer.Core/Objective/Objective.cs`、`ModuleOptimizer.Core.Tests/Objective/ObjectiveTests.cs`
+File(s)：`ModuleOptimizer.Core/Scoring/ObjectiveSettings.cs`、`ModuleOptimizer.Core/Scoring/Objective.cs`、`ModuleOptimizer.Core/Scoring/TierScore.cs`、`ModuleOptimizer.Core.Tests/Scoring/ObjectiveTests.cs`
 Module/interface：`ObjectiveSettings { Priority, Modes, Targets }` 加上 `ToJson`/`FromJson`；`Objective.Score(BoardStats, placedCount, bonuses) → TierScore`；`TierScore : IComparable<TierScore>`。
 
 - **Red：**
@@ -195,6 +195,12 @@ Module/interface：`ObjectiveSettings { Priority, Modes, Targets }` 加上 `ToJs
   - JSON 存進去再讀出來，內容不變。
 - **Green：** 照 `engine.ts` 的分層計分方式移植，只處理一個盤面。
 - **Refactor：** 加分常數集中放在 `Objective`，並附上和網站對應的註解。
+
+**實作結果（2026-12-08）：**
+- 檔案放在 `ModuleOptimizer.Core/Scoring/`（命名空間 `Scoring`），理由和第 7 步一樣：類別 `Objective` 不能和命名空間同名。
+- 介面改成 `new Objective(ObjectiveSettings, IReadOnlyList<Module>, MachineRules)` 再 `Score(Board, BoardStats) → TierScore`：平手時要看盤面上「有哪些模組」（Overclock、還在成長的 Learning Algorithm、只設目標時持有模組的價值），所以要盤面本身，不能只給數量和加分。
+- `ObjectiveSettings` 用 `StatMode { Auto, Target, Off }` 表示每個屬性，另有 `FromDefaults(MachineDefaults)`。
+- 第一版不含網站的 `cheapEnergyAt`（耗能已低於每天 4 點後，Efficiency 再多就幾乎不加分）。效能基準 `bench.json` 也是在不含它的設定下錄的，兩邊一致。之後要加，屬於設定擴充。
 
 ## Step 9 — SearchSession（單盤面搜尋）
 
