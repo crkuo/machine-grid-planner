@@ -60,9 +60,9 @@
 - [x] Bench：`golden/bench.json` 的 3 個情境，目標達成、最大化的屬性達到網站中位數的 98% 以上（Release、5 次取中位數，見 plan.md）
 
 ## Step 10 — BestRecord 與 StallClock
-- [ ] Red：多執行緒同時送出時保留最高分；假時鐘下的停滯門檻與明顯進步的判斷
-- [ ] Green：移植 `createStallClock` 和 `significant`；`BestRecord` 用 lock
-- [ ] Refactor：停滯時間範圍做成 `StallWindow` 參數
+- [x] Red：多執行緒同時送出時保留最高分；假時鐘下的停滯門檻與明顯進步的判斷
+- [x] Green：移植 `createStallClock` 和 `significant`；`BestRecord` 用 lock
+- [x] Refactor：停滯時間範圍做成 `StallWindow` 參數
 
 ## Step 11 — IBackgroundRunner 與 ParallelSearch
 - [ ] Red：取各 worker 的最高分、Stop 後 200 ms 內停下、停滯到期自動結束、進度經由主執行緒送出、單一 worker 結果固定

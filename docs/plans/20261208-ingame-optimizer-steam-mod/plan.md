@@ -236,6 +236,11 @@ Module/interface：`BestRecord.Offer(Board, TierScore) → bool`、`Snapshot()`�
 - **Green：** 移植 `stall.ts` 的 `createStallClock` 和 `significant`；`BestRecord` 用一把 `lock`。
 - **Refactor：** 2 秒、5 秒這組範圍做成 `StallWindow` 參數，預設值和網站相同；第 19 步依實測再調整。
 
+- **實作結果（2026-12-08）：**
+  - `BestRecord.Offer` 多收一個 `BoardStats`：視窗要顯示最佳版面的數值，主執行緒不必再算一次。`Snapshot()` 回傳 `BestRecord.Entry`（版面、數值、分數），還沒有人送出時回傳 null。兩邊都存複本，worker 之後改自己的盤面不影響紀錄。
+  - `StallWindow` 獨立成一個檔案，`Default` 是網站的 2 秒、5 秒、一半。
+  - `StallClock` 只移植了 `observe` 和 `due`，沒有移植 `reset` 和 `due(share)`：網站在停滯時會放寬目標再繼續，那時才需要重新計時；這裡停滯就結束，用不到。
+
 ## Step 11 — IBackgroundRunner 與 ParallelSearch
 
 File(s)：`ModuleOptimizer.Core/Search/IBackgroundRunner.cs`、`ModuleOptimizer.Core/Search/ParallelSearch.cs`、`ModuleOptimizer.Core.Tests/Search/ParallelSearchTests.cs`、`ModuleOptimizer.Core.Tests/Support/TaskBackgroundRunner.cs`
