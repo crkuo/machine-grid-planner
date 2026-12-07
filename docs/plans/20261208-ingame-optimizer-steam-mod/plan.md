@@ -323,6 +323,13 @@ Module/interface：`ResultPresenter.Comparison(BoardStats current, BoardStats be
 - **Green：** 實作。
 - **Refactor：** 數值格式化只寫在這一處。
 
+- **實作結果（2026-12-08）：**
+  - **屬性名稱不在 Core 產生：** 原計畫 `TargetsReached` 回傳「純度 ≥ 20%」這樣的文字。屬性的顯示名稱要跟遊戲語言走，屬於視窗（第 17 步）的事，所以改成 `Targets(BoardStats, ObjectiveSettings) → TargetResult[]`，每筆有屬性編號、目標值、目前值和是否達成；未達成的也列出來，視窗可以標成紅色。
+  - 比較表和數值文字用 `FormatStat`，和網站 `formatStatValue` 相同（向零截斷，正數加 +）。C# 的 -0 會印成「-0」，測試裡特別確認 -0.5 印成「0%」。
+  - **擺放清單的方向**用網站的方向編號（`ModuleShapes.Orientations` 的索引）。找方向的邏輯抽成 `ModuleShapes.OrientationIndexOf`，第 9 步搜尋裡找固定模組方向的地方也改用它，不再各寫一份；改完後效能基準重跑，3 個情境結果和之前相同。
+  - 版面上某個模組的格子對不上它任何一個方向時，`Placements` 丟 `ArgumentException`。
+  - 順手修了第 7 步的 `CalculateAllocatesNothing`：.NET 在執行中重新編譯熱點程式時，偶爾會在目前執行緒配置少量記憶體，讓測試偶發失敗（4 次裡 1 次）。改成量 5 輪、至少一輪是 0。
+
 ## Step 15 — 模組進入點與載入（只能在遊戲內驗證）
 
 File(s)：`ModuleOptimizer.Mod/manifest.xml`、`ModuleOptimizer.Mod/ModuleOptimizerMod.cs`、`ModuleOptimizer.Mod/ModBackgroundRunner.cs`

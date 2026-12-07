@@ -80,9 +80,9 @@
 - [x] Refactor：標籤產生寫成獨立方法
 
 ## Step 14 — ResultPresenter
-- [ ] Red：比較表、擺放清單的順序與座標、達成目標的文字
-- [ ] Green：實作
-- [ ] Refactor：數值格式化只寫在一處
+- [x] Red：比較表、擺放清單的順序與座標、達成目標的文字
+- [x] Green：實作
+- [x] Refactor：數值格式化只寫在一處
 
 ## Step 15 — 模組進入點與載入（只能在遊戲內驗證）
 - [ ] 寫 manifest.xml、`ModuleOptimizerMod`、`ModBackgroundRunner`

@@ -73,6 +73,25 @@ namespace ModuleOptimizer.Core.Shapes
         /* The shape whose orientation has these cells, wherever they sit (SaveFileImporter.tsx getShapeFromData). The _Base and _High
          * shapes share their cells, so `highTier` (from the module's name) picks between them; null when no shape has these cells
          */
+        /* Which of the shape's orientations covers `cells` (board cell indices, 7 a row, in reading order) when anchored on the first of
+         * them; -1 when none does
+         */
+        public static int OrientationIndexOf(ModuleShape shape, IReadOnlyList<int> cells)
+        {
+            if (cells.Count == 0) return -1;
+            var anchor = cells[0];
+            var orientations = Orientations(shape);
+            for (var k = 0; k < orientations.Count; k++)
+            {
+                var o = orientations[k];
+                if (o.Count != cells.Count || !o.InBounds(anchor % 7, anchor / 7)) continue;
+                var matches = true;
+                for (var i = 0; i < o.Count && matches; i++) matches = cells[i] == anchor + o.Ys[i] * 7 + o.Xs[i];
+                if (matches) return k;
+            }
+            return -1;
+        }
+
         public static ModuleShape? ShapeOf(IReadOnlyCollection<(int X, int Y)> cells, bool highTier)
         {
             var wanted = Normalized(cells);

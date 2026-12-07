@@ -64,9 +64,15 @@ namespace ModuleOptimizer.Core.Tests.Boards
             var pieceStats = new Core.Modules.Stats[modules.Count];
             calculator.Calculate(board, pieceStats);
 
-            var before = GC.GetAllocatedBytesForCurrentThread();
-            for (var i = 0; i < 1000; i++) calculator.Calculate(board, pieceStats);
-            Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+            // The runtime recompiling hot code (tiered JIT) now and then allocates a little on this thread; the calculation itself never
+            // does, so some round of a thousand must come out at zero
+            var rounds = Enumerable.Range(0, 5).Select(_ =>
+            {
+                var before = GC.GetAllocatedBytesForCurrentThread();
+                for (var i = 0; i < 1000; i++) calculator.Calculate(board, pieceStats);
+                return GC.GetAllocatedBytesForCurrentThread() - before;
+            }).ToList();
+            Assert.True(rounds.Min() == 0, $"bytes allocated per round: {string.Join(", ", rounds)}");
         }
     }
 }

@@ -401,18 +401,11 @@ namespace ModuleOptimizer.Core.Search
             return true;
         }
 
-        // The orientation a placed module stands in: its cells, in row-major order, against each orientation's (anchored on its first cell)
+        // The orientation a placed module stands in, anchored on its first cell
         private Orientation? HomeOrientation(int item, List<int> cells)
         {
-            var anchor = cells[0];
-            foreach (var o in table.Orientations[item])
-            {
-                if (o.Count != cells.Count) continue;
-                var ok = true;
-                for (var i = 0; i < o.Count && ok; i++) ok = cells[i] == anchor + o.Ys[i] * Board.Width + o.Xs[i];
-                if (ok) return o;
-            }
-            return null;
+            var k = ModuleShapes.OrientationIndexOf(table.Shape[item], cells);
+            return k < 0 ? null : table.Orientations[item][k];
         }
 
         // Lifts every special and puts them all back in one random arrangement; false, board unchanged, if none turns up in time
