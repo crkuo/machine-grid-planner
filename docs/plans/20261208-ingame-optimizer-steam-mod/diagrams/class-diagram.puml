@@ -5,93 +5,131 @@ top to bottom direction
 skinparam packageStyle rectangle
 
 package "ModuleOptimizer.Core（netstandard2.1；不參照遊戲、不開執行緒；在 Linux 跑測試）" as core {
-  class ItemSnapshot <<DTO>> {
-    +Uid: int
-    +Identifier: string
-    +Name: string
-    +ShapeWidth: int
-    +ShapeData: int[]
-    +Blocks: int
-    +Tags: TagValue[]
-    +LocationPath: string?
+  package "Snapshots" {
+    class ItemSnapshot <<DTO>> {
+      +UniqueId: long?
+      +Identifier / Name
+      +ItemTypes / Keys / Values（標籤）
+      +Shape: ItemShape
+    }
+    class MachineSnapshot <<DTO>> {
+      +Name / LocationPath
+      +UpgradeStage: int?
+      +Modules: PlacedSnapshot[]（物品＋格子）
+    }
+    class CurrentItem <<DTO>> {
+      +Item / LocationPath
+      +StuckInMachine: bool
+    }
+    class SaveItemJson {
+      +Parse(JObject): ItemSnapshot
+      +Write(ItemSnapshot): JObject
+    }
   }
-  class MachineSnapshot <<DTO>> {
-    +Uid: int
-    +Identifier: string
-    +Path: string
-    +Tier: int
-    +Modules: PlacedSnapshot[]
+  package "Shapes" {
+    class ModuleShapes {
+      +Orientations(shape): Orientation[]
+      +OrientationIndexOf(shape, cells): int
+    }
   }
-  class ModuleShapes {
-    +Orientations(shape): Orientation[]
+  package "Modules" {
+    class ModuleDecoder {
+      +Decode(ItemSnapshot, stuck): Module?
+      +IsModule(ItemSnapshot): bool
+      +HasStuckTag(ItemSnapshot): bool
+    }
+    class Module {
+      +Shape / Color / DisplayName
+      +Effects / EffectValues
+      +BaseStats: Stats
+      +IsLocked / IsStuck
+    }
+    class ItemStats {
+      +Internal(Module): Stats
+      +RoundStat(double)
+    }
   }
-  class ModuleDecoder {
-    +Decode(ItemSnapshot): Module
-    +IsModule(ItemSnapshot): bool
+  package "Rules" {
+    class MachineRules {
+      +Load(): MachineRules
+      +Defaults(machineName): MachineDefaults
+      +Fits(Module, machineName) / IsSpecial(Module)
+      +Tier(machineName, stage) / LockedCells(tier)
+    }
   }
-  class Module {
-    +Uid: int
-    +Shape
-    +Color
-    +Effects: Effect[]
-    +BaseStats: Stats
-    +IsSpecial: bool
+  package "Bags" {
+    class Bag {
+      +Entries: BagEntry[]
+      +Toggle(ItemSnapshot, location): BagAction
+      +Remove(number)
+      +ToJson() / FromJson()
+    }
+    class BagToggleRule {
+      +Decide(item, uids, decoder)
+    }
   }
-  class MachineRules {
-    +Load(): MachineRules
-    +Defaults(machineType): ObjectiveSettings
-    +Fits(Module, machineType): bool
-    +LockedCells(machineType, tier): int[]
+  package "Boards" {
+    class Board {
+      7×5 格；-1 空、-2 封鎖、其餘為模組索引
+    }
+    class BoardStatsCalculator {
+      +Calculate(Board): BoardStats
+    }
   }
-  class Bag {
-    +Entries: BagEntry[]
-    +Toggle(ItemSnapshot): BagAction
-    +ToJson() / FromJson()
+  package "Scoring" {
+    class ObjectiveSettings {
+      +Modes: StatMode[]
+      +Targets: double?[]
+      +Priority: int[]
+      +FromDefaults / ToJson / FromJson
+    }
+    class Objective {
+      +Score(Board, BoardStats): TierScore
+    }
   }
-  class BagToggleRule {
-    +Decide(ItemSnapshot, Bag): BagAction
+  package "Search" {
+    class CandidatePool {
+      +Build(machine, bag, rules, decoder, currentItemByUid)
+      +Candidates: Candidate[]
+      +Start: Board
+      +ToProblem(settings): SearchProblem
+    }
+    class SearchProblem {
+      +Modules / Start / Settings
+      +Fixed / Pinned / Free
+    }
+    class SearchSession {
+      +SearchSession(problem, seed, tuning)
+      +Step(iterations)
+      +Best / BestScore / BestStats
+      +ForReport(Board): Board
+    }
+    class "ModuleTable / SearchPool / PlacementEvaluator" as SearchParts
+    class BestRecord {
+      +Offer(Board, BoardStats, TierScore): bool
+      +Snapshot(): Entry?
+    }
+    class StallClock {
+      +Observe(TierScore, nowMs)
+      +Progress(nowMs) / Due(nowMs)
+    }
+    interface IBackgroundRunner {
+      +Run(work(CancellationToken), onFinished)
+      +OnMainThread(action)
+    }
+    class ParallelSearch {
+      +Start(problem, workers, runner, seed, nowMs)
+      +Poll(nowMs): SearchProgress
+      +Stop()
+    }
   }
-  class CandidatePool {
-    +Build(MachineSnapshot, Bag, MachineRules): Candidate[]
-  }
-  class BoardStatsCalculator {
-    +Calculate(Board, Candidate[]): BoardStats
-  }
-  class ObjectiveSettings {
-    +Priority: Stat[]
-    +Modes: StatMode[]
-    +Targets: int?[]
-    +ToJson() / FromJson()
-  }
-  class Objective {
-    +Score(BoardStats): TierScore
-  }
-  class SearchSession {
-    +SearchSession(start, pool, Objective, rules, seed, tuning)
-    +Step(iterations)
-    +Best: Board
-    +BestScore: TierScore
-  }
-  class BestRecord {
-    +Offer(Board, TierScore): bool
-    +Snapshot(): (Board, TierScore)
-  }
-  class StallClock {
-    +Observe(TierScore, nowMs)
-    +Progress(nowMs): double
-    +Due(nowMs): bool
-  }
-  interface IBackgroundRunner {
-    +Run(work(CancellationToken), onFinished)
-    +OnMainThread(action)
-  }
-  class ParallelSearch {
-    +Start(start, pool, Objective, workers, IBackgroundRunner)
-    +Stop()
-  }
-  class ResultPresenter {
-    +Comparison(current, best, settings): ComparisonRow[]
-    +Placements(best, candidates): PlacementRow[]
+  package "Presentation" {
+    class ResultPresenter {
+      +Comparison(current, best, settings)
+      +Targets(stats, settings)
+      +Placements(board, candidates)
+      +FormatStat(value)
+    }
   }
 }
 
@@ -144,22 +182,32 @@ package "golden/、Data/（從網站一次性匯出後凍結的資料）" as dat
 
 ModuleDecoder ..> ItemSnapshot
 ModuleDecoder ..> ModuleShapes
+ModuleDecoder ..> MachineRules
 ModuleDecoder --> Module
+SaveItemJson --> ItemSnapshot
 BagToggleRule ..> ModuleDecoder
 Bag --> BagToggleRule
+Bag ..> SaveItemJson
 CandidatePool ..> MachineSnapshot
+CandidatePool ..> CurrentItem
 CandidatePool ..> Bag
-CandidatePool ..> MachineRules
 CandidatePool ..> ModuleDecoder
-BoardStatsCalculator ..> ModuleShapes
+CandidatePool --> SearchProblem
+SearchProblem ..> MachineRules
+SearchProblem ..> ObjectiveSettings
+BoardStatsCalculator ..> ItemStats
+BoardStatsCalculator ..> Board
 Objective ..> ObjectiveSettings
+SearchSession ..> SearchProblem
+SearchSession --> SearchParts
 SearchSession --> BoardStatsCalculator
 SearchSession --> Objective
 ParallelSearch --> SearchSession
 ParallelSearch --> BestRecord
 ParallelSearch --> StallClock
 ParallelSearch ..> IBackgroundRunner
-ResultPresenter ..> BoardStatsCalculator
+ResultPresenter ..> CandidatePool
+ResultPresenter ..> ModuleShapes
 
 ModuleOptimizerMod --> InputWatcher
 ModuleOptimizerMod --> HoverTracker
@@ -179,6 +227,7 @@ SettingsRepository --> ObjectiveSettings
 ModBackgroundRunner ..|> IBackgroundRunner
 ModBackgroundRunner ..> ModHelper : RunInBackground
 OptimizerWindow ..> CustomUIManager
+OptimizerWindow --> CandidatePool
 OptimizerWindow --> ParallelSearch
 OptimizerWindow --> ResultPresenter
 OptimizerWindow --> SettingsRepository
@@ -187,5 +236,6 @@ Toast ..> CustomUIManager
 
 BoardStatsCalculator ..> Golden : 測試對照
 ModuleDecoder ..> Golden : 測試對照
+SearchSession ..> Golden : 效能基準
 MachineRules ..> RulesJson : 讀取
 @enduml
