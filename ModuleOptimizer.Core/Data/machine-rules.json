@@ -1,0 +1,1042 @@
+{
+  "itemNames": {
+    "alarm_module_transmitter": "Alarm Transmitter Module",
+    "deal_maker": "Deal Maker",
+    "desequencer": "Cryptographic Desequencer",
+    "dna_manipulator_module_negative_filter": "Negative Trait Filter Module",
+    "dna_manipulator_module_positive_filter": "Positive Trait Filter Module",
+    "dna_manipulator_module_precision": "Precision Extraction Module",
+    "dna_manipulator_module_stabilizer": "Genetic Stabilizer Module",
+    "evaporator": "Evaporator",
+    "evaporator_module_solvent_recovery": "Evaporator Solvent Recovery Module",
+    "farm_module_dream_cap": "Dream Cap Neutralizer Hydroponic Module",
+    "farm_module_fillerweed_production": "Fillerweed Production Hydroponic Module",
+    "farm_module_hydroreed_filter": "Hydroreed Filter Hydroponic Module",
+    "farm_module_kotton_loom": "Kotton Auto Loom Hydroponic Module",
+    "farm_module_nightmare_cap": "Dream Cap Nightmare Hydroponic Module",
+    "farm_module_nutrifruit": "Nutrifruit Hydroponic Module",
+    "farm_module_smuggler": "Hydroponic Smuggler Module",
+    "furnace": "Furnace",
+    "furnace_module_blast": "Furnace Module (Blast)",
+    "furnace_module_junk": "Furnace Module (Junk Processing)",
+    "hydroponic": "Hydroponic System",
+    "mirage_projector": "Mirage Projector",
+    "moisture_farm": "Moisture Farm",
+    "node_medium": "Node (Medium)",
+    "node_small": "Node (Small)",
+    "plant_dna_manipulator": "DNA Manipulator",
+    "printer": "3D Printer",
+    "printer_module_cnc": "Computer Numerical Control Module",
+    "printer_module_melee_batch": "Melee Batch Module",
+    "printer_module_metal": "Metal Printer Module",
+    "security_alarm": "Alarm System",
+    "system_capped_neural_core": "Neural Core Module (Capped)",
+    "system_module_eco": "Eco Module",
+    "system_module_efficiancy": "Efficiency Module",
+    "system_module_fineness": "Refinement Module",
+    "system_module_overclock": "Overclock Module",
+    "system_module_performance": "Performance Module",
+    "system_module_quality": "Quality Module",
+    "system_module_streamlining": "Streamlining Module",
+    "system_uncapped_neural_core": "Neural Core Module (Uncapped)",
+    "water_purifier": "Water Purifier",
+    "wine_rack": "AgeWell"
+  },
+  "lockedCells": {
+    "0": [
+      4,
+      5,
+      6,
+      11,
+      12,
+      13,
+      18,
+      19,
+      20,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34
+    ],
+    "1": [
+      0,
+      6,
+      10,
+      16,
+      17,
+      18,
+      24,
+      28,
+      34
+    ],
+    "2": [
+      0,
+      6,
+      28,
+      34
+    ],
+    "3": []
+  },
+  "machines": [
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "purifier",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Water Purifier"
+    },
+    {
+      "ignore": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": false
+      },
+      "keyword": "furnace",
+      "maximize": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Furnace"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "farm",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Moisture Farm"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": true,
+        "Quality": false
+      },
+      "keyword": "agewell",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": false,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "AgeWell"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "projector",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Mirage Projector"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": true
+      },
+      "keyword": "desequencer",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": false
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Cryptographic Desequencer"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "hydroponic",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Hydroponic System"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "dna manipulator",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "DNA Manipulator"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "3d printer",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "3D Printer"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": true,
+        "Quality": false
+      },
+      "keyword": "deal maker",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": false,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Deal Maker"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": false
+      },
+      "keyword": "evaporator",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": true
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": null,
+        "Quality": null
+      },
+      "type": "Evaporator"
+    },
+    {
+      "ignore": {
+        "Efficiency": true,
+        "Performance": false,
+        "Quality": true
+      },
+      "keyword": "alarm",
+      "maximize": {
+        "Efficiency": false,
+        "Performance": true,
+        "Quality": false
+      },
+      "targets": {
+        "Efficiency": null,
+        "Performance": 49,
+        "Quality": null
+      },
+      "type": "Alarm System"
+    }
+  ],
+  "modules": [
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 12,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Performance",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L3",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 16,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Performance",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 16,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Performance",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "T4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 16,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Performance",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -44,
+        "Performance": 36,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Overclock",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -44,
+        "Performance": 36,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Overclock",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "T4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -44,
+        "Performance": 36,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Overclock",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -55,
+        "Performance": 45,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Overclock",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "P5",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -55,
+        "Performance": 45,
+        "Quality": 0
+      },
+      "color": "Red",
+      "displayName": "Overclock",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "C5",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 6
+      },
+      "color": "Yellow",
+      "displayName": "Quality",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L3",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 8
+      },
+      "color": "Yellow",
+      "displayName": "Quality",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 8
+      },
+      "color": "Yellow",
+      "displayName": "Quality",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "T4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 8
+      },
+      "color": "Yellow",
+      "displayName": "Quality",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -15,
+        "Performance": -8,
+        "Quality": 25
+      },
+      "color": "Yellow",
+      "displayName": "Refinement",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -15,
+        "Performance": -8,
+        "Quality": 25
+      },
+      "color": "Yellow",
+      "displayName": "Refinement",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "T4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -15,
+        "Performance": -8,
+        "Quality": 25
+      },
+      "color": "Yellow",
+      "displayName": "Refinement",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -18,
+        "Performance": -10,
+        "Quality": 31
+      },
+      "color": "Yellow",
+      "displayName": "Refinement",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "P5",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -18,
+        "Performance": -10,
+        "Quality": 31
+      },
+      "color": "Yellow",
+      "displayName": "Refinement",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "C5",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 12,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Efficiency",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L3",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 16,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Efficiency",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 16,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Efficiency",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "T4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 16,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Efficiency",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 32,
+        "Performance": -16,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Eco",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 32,
+        "Performance": -16,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Eco",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "T4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 32,
+        "Performance": -16,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Eco",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 40,
+        "Performance": -20,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Eco",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "P5",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 40,
+        "Performance": -20,
+        "Quality": 0
+      },
+      "color": "Green",
+      "displayName": "Eco",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "C5",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -100,
+        "Performance": 200,
+        "Quality": 100
+      },
+      "color": "Purple",
+      "displayName": "Neural Core Module (Uncapped)",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_High",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -100,
+        "Performance": 100,
+        "Quality": 50
+      },
+      "color": "Purple",
+      "displayName": "Neural Core Module (Capped)",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Square4_Base",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": -50,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "DarkRed",
+      "displayName": "Alarm Transmitter Module",
+      "fits": [
+        "Cryptographic Desequencer",
+        "Alarm System"
+      ],
+      "id": null,
+      "machineModule": false,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Furnace Module (Junk Processing)",
+      "fits": [
+        "Furnace"
+      ],
+      "id": null,
+      "machineModule": false,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -100,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Furnace Module (Blast)",
+      "fits": [
+        "Furnace"
+      ],
+      "id": null,
+      "machineModule": false,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -10,
+        "Performance": -10,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Nutrifruit Hydroponic Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_nutrifruit",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": 15,
+        "Performance": 15,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Dream Cap Neutralizer Hydroponic Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_dream_cap",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -100,
+        "Performance": -50,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Kotton Auto Loom Hydroponic Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_kotton_loom",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -50,
+        "Performance": -33,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Dream Cap Nightmare Hydroponic Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_nightmare_cap",
+      "machineModule": true,
+      "shape": "Line2",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -25,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Fillerweed Production Hydroponic Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_fillerweed_production",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -15,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Hydroreed Filter Hydroponic Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_hydroreed_filter",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Hydroponic Smuggler Module",
+      "fits": [
+        "Hydroponic System"
+      ],
+      "id": "farm_module_smuggler",
+      "machineModule": true,
+      "shape": "Line2",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -25,
+        "Performance": -50,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Genetic Stabilizer Module",
+      "fits": [
+        "DNA Manipulator"
+      ],
+      "id": "dna_manipulator_module_stabilizer",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -25,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Positive Trait Filter Module",
+      "fits": [
+        "DNA Manipulator"
+      ],
+      "id": "dna_manipulator_module_positive_filter",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -25,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Negative Trait Filter Module",
+      "fits": [
+        "DNA Manipulator"
+      ],
+      "id": "dna_manipulator_module_negative_filter",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -75,
+        "Performance": -75,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Precision Extraction Module",
+      "fits": [
+        "DNA Manipulator"
+      ],
+      "id": "dna_manipulator_module_precision",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -50,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Metal Printer Module",
+      "fits": [
+        "3D Printer"
+      ],
+      "id": "printer_module_metal",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -25,
+        "Performance": -25,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Computer Numerical Control Module",
+      "fits": [
+        "3D Printer"
+      ],
+      "id": "printer_module_cnc",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -50,
+        "Performance": -50,
+        "Quality": 0
+      },
+      "color": "Grey",
+      "displayName": "Melee Batch Module",
+      "fits": [
+        "3D Printer"
+      ],
+      "id": "printer_module_melee_batch",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": -25,
+        "Performance": 0,
+        "Quality": 50
+      },
+      "color": "Grey",
+      "displayName": "Evaporator Solvent Recovery Module",
+      "fits": [
+        "Evaporator"
+      ],
+      "id": "evaporator_module_solvent_recovery",
+      "machineModule": true,
+      "shape": "Line4",
+      "special": true
+    },
+    {
+      "baseStats": {
+        "Efficiency": 0,
+        "Performance": 0,
+        "Quality": 0
+      },
+      "color": "White",
+      "displayName": "Node (Medium)",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "Node1x2",
+      "special": false
+    },
+    {
+      "baseStats": {
+        "Efficiency": 25,
+        "Performance": 8,
+        "Quality": -16
+      },
+      "color": "Green",
+      "displayName": "Streamlining Module",
+      "fits": null,
+      "id": null,
+      "machineModule": false,
+      "shape": "L4_High",
+      "special": false
+    }
+  ],
+  "source": "Exported once from the website repo on 2026-12-08; maintained by hand since"
+}

@@ -137,10 +137,9 @@ package "遊戲（Assembly-CSharp、官方 ModLoader）" as game {
   class MachineHelper <<game>>
 }
 
-package "grid-optimizer（網站，TypeScript：規則與對照測資的來源）" as web {
-  class "scripts/export-golden.mjs" as ExportGolden
-  class "scripts/export-machine-rules.mjs" as ExportRules
-  class "src/saveModuleDecode.ts" as SaveModuleDecode
+package "golden/、Data/（從網站一次性匯出後凍結的資料）" as data {
+  class "golden/*.json" as Golden <<data>>
+  class "machine-rules.json" as RulesJson <<data>>
 }
 
 ModuleDecoder ..> ItemSnapshot
@@ -186,8 +185,7 @@ OptimizerWindow --> SettingsRepository
 OptimizerWindow --> GameInventoryReader
 Toast ..> CustomUIManager
 
-ExportGolden ..> SaveModuleDecode
-ExportGolden ..> BoardStatsCalculator : 對照測資
-ExportGolden ..> ModuleDecoder : 對照測資
-ExportRules ..> MachineRules : machine-rules.json
+BoardStatsCalculator ..> Golden : 測試對照
+ModuleDecoder ..> Golden : 測試對照
+MachineRules ..> RulesJson : 讀取
 @enduml

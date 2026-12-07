@@ -41,7 +41,7 @@
 - `Decode(ItemSnapshot) → Module`：解出顏色、形狀、效果與效果值、是否卡住、基礎數值。
 - `IsModule(ItemSnapshot)`：判斷是不是模組。
 
-規則來源是 `SaveFileImporter.tsx` 第 268–440 行解析模組的那段。網站這段寫在 React 元件的閉包裡，沒辦法單獨呼叫，所以計畫第 2 步先在網站端把它抽成純函式 `src/saveModuleDecode.ts`，網站行為不變，然後用它產生對照測資，C# 版逐筆比對（情境 8）。
+規則來源是 `SaveFileImporter.tsx` 第 268–440 行解析模組的那段。網站這段寫在 React 元件的閉包裡，沒辦法單獨呼叫，所以匯出對照資料時，是把這個元件原封不動包成函式來執行；結果凍結在 `golden/decode*.json`，C# 版逐筆比對（情境 8，見下方「凍結的對照資料」）。
 `IsModule` 也是 `BagToggleRule` 判斷「是不是模組」的依據（情境 2），所以這個判斷只寫在這一處。
 
 ## Module
@@ -56,13 +56,13 @@
 ## MachineRules
 
 **Serves scenario(s):** 4、5、6
-**Why this shape:** 資料由 `grid-optimizer/scripts/export-machine-rules.mjs` 從網站程式產生 `machine-rules.json`，內容包括：
+**Why this shape:** `machine-rules.json` 是從網站程式一次性匯出的，之後在本 repo 手動維護。內容包括：
 
 - 每種機器的預設設定：`defaultIgnoreStats`、`defaultTargetStats`、`defaultMaximizeStats`。
 - 機器專屬模組的對應表（`fitsMachine`）。
 - 各擴充階段的封鎖格（`initializeBoard`），以及 Evaporator 的 4×4 盤面。
 
-網站是唯一的資料來源，C# 只讀檔。
+C# 只讀這份檔案，規則不寫死在程式裡。
 
 **Rejected alternatives:** 把 `machineDefaults.ts`（823 行）手動翻成 C#。網站一改，兩邊就要同步維護。
 
@@ -91,7 +91,7 @@
 ## BoardStatsCalculator
 
 **Serves scenario(s):** 7、8
-**Why this shape:** 逐行翻譯 `useOptimizer.ts` 的 `calculateBoardStats`（第 229 行）和 `utils.ts` 的 `computeItemStats` / `roundStat`，整數截斷的方式也照抄。正確性用 `export-golden.mjs` 產生的隨機版面加上網站算出的數值來比對。
+**Why this shape:** 逐行翻譯 `useOptimizer.ts` 的 `calculateBoardStats`（第 229 行）和 `utils.ts` 的 `computeItemStats` / `roundStat`，整數截斷的方式也照抄。正確性用 `golden/board-stats.json` 的 300 個隨機版面和網站算出的數值來比對。
 
 ## ObjectiveSettings / Objective
 
@@ -193,3 +193,18 @@
 **Serves scenario(s):** 1、2、4、5、7
 **Why this shape:** 用官方的 `CustomUIManager` 做視窗，排版依 `diagrams/layout-design.png`。7×5 盤面裡跨好幾格的彩色模組能不能直接用官方元件畫出來，要看第 0 步實測；畫不出來，就改用不需要額外權限的 `UnityEngine.UI` 自己畫，這部分包在視窗內部，對外介面不變。
 `Toast` 是 overlay 層上的小視窗，用 `ModHelper.Delay` 自動關閉。
+
+## 凍結的對照資料：golden/ 與 machine-rules.json
+
+**Serves scenario(s):** 4、5、6、8
+**Why this shape:**
+
+- 兩個 repo 完全切開（使用者的要求）：本 repo 不留任何讀網站的程式。對照資料在 2026-12-08 從網站一次性匯出，提交在本 repo 後凍結。從此 C# 版就是規則的標準。
+- 匯出時直接執行網站的程式，沒有另抄一份：數值用網站的 `calculateBoardStats` 算；模組解析則把 `SaveFileImporter.tsx` 原封不動包成函式來跑，因為解析寫在 React 元件裡，沒有可以單獨呼叫的函式。所以凍結下來的，就是網站當時實際跑出的結果。
+- 解析的案例，每個物品單獨組成一份存檔交給匯入元件。這樣每筆結果都能對應到唯一一個物品，`stuck` 也由元件自己判斷，C# 解析時拿到的輸入和網站一致。
+- `bench.json` 也一起凍結：第 9 步的「達到網站成績的 98%」需要網站的成績，切開之後就跑不了網站引擎了。
+
+**Rejected alternatives:**
+- 在網站 repo 把解析抽成純函式：做過，也驗證過行為不變，但會改動網站 repo，使用者不要。
+- 在本 repo 保留匯出工具（用 `--site` 指向網站）：網站改規則時可以重新匯出，但兩個 repo 就一直有關聯，使用者選擇完全切開。
+- 在本 repo 另抄一份 TypeScript 程式當基準：抄本本身就可能抄錯，對照失去意義。

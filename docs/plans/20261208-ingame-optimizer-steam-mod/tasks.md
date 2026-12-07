@@ -17,18 +17,16 @@
 - [x] 建 `ModuleOptimizer.sln`、三個 csproj、`Directory.Build.props`、`.gitignore`（已寫好，還沒用 dotnet 驗證）
 - [ ] `dotnet build` 成功，`dotnet test` 跑 0 個測試、綠燈
 
-## Step 2 — 網站：把模組解析抽成純函式（重構，網站行為不變）
-- [x] Red：在網站 repo 的 `tests/saveModuleDecode.test.mjs` 寫測試（透過 `tests/helpers/loadTs.mjs` 載入），涵蓋 8 種物品
-- [x] Green：把解析程式搬進 `src/saveModuleDecode.ts`，`SaveFileImporter.tsx` 改成呼叫它
-- [x] Refactor：只給模組解析用的 helper 跟著搬，不留重複的程式
-- [x] 改動前的解析程式（取自 git）和新函式跑同一批 50,000 個隨機存檔物品：0 差異（這台沒有真實存檔，改用隨機比對）
-- [x] 真實存檔（第 118 天，182 個模組、24 台機器）用重構前後的整段匯入流程各跑一次：模組和機器結果完全相同
-- [x] `npm test`（16/16）、`npm run build` 通過；`npm run lint` 本來就有 146 個錯誤，改動後 138 個，新檔案 0 個
-- [x] 既有的 `saveImport.test.mjs` 在 Node 20 跑不起來，改用 `loadTs.mjs` 載入
+## Step 2 — 從網站一次性匯出對照資料（已完成，網站不改動）
+- [x] 匯出時直接執行網站的程式（網站自己的 Vite、原封不動的 `SaveFileImporter.tsx`），網站 repo 沒有改動
+- [x] 撤回先前在網站 repo 做的抽函式改動
+- [x] 匯出用的工具用完即刪，本 repo 不留任何讀網站的程式
 
-## Step 3 — 網站：產生對照測資（工具步驟，沒有產品功能）
-- [ ] 在網站 repo 寫 `scripts/export-golden.mjs`（`--out ~/ps-assembler/golden`），產出 orientations、decode、board-stats 三份檔案
-- [ ] 連跑兩次，輸出逐位元組相同
+## Step 3 — 凍結的對照資料（已完成）
+- [x] `golden/orientations.json`、`decode.json`（2,011 筆）、`decode-save.json`（182 個模組 + 36 個看起來像模組的物品）、`board-stats.json`（300 個盤面）
+- [x] `golden/bench.json`：3 個情境的網站成績（各 3 次 × 10 秒）
+- [x] `ModuleOptimizer.Core/Data/machine-rules.json`：12 種機器、49 種模組、封鎖格、41 個物品名稱
+- [x] 連跑兩次輸出逐位元組相同；之後不再重新產生
 
 ## Step 4 — ModuleShapes
 - [ ] Red：`OrientationsMatchGolden`
@@ -37,12 +35,12 @@
 
 ## Step 5 — ItemSnapshot 與 ModuleDecoder
 - [ ] Red：`DecodeMatchesGolden`、`IsModuleRejectsChemModules`
-- [ ] Green：照 `saveModuleDecode.ts` 移植
+- [ ] Green：照網站 `SaveFileImporter.tsx` 的模組解析移植
 - [ ] Refactor：顏色、形狀、效果的判斷各寫成私有方法
 
 ## Step 6 — MachineRules（含資料產生腳本）
 - [ ] Red：預設值、機器專屬模組的放置規則、各擴充階段的封鎖格與 Evaporator
-- [ ] Green：在網站 repo 寫 `scripts/export-machine-rules.mjs`，產生 `Data/machine-rules.json`，C# 端讀這份檔案
+- [ ] Green：C# 端讀 `Data/machine-rules.json`（已產出）
 - [ ] Refactor：`ITEM_NAMES` 也改從 `MachineRules` 取
 
 ## Step 7 — BoardStatsCalculator
@@ -59,7 +57,7 @@
 - [ ] Red：同 seed 結果相同、版面永遠合法、小規模情境找得到已知最佳解、中途接著跑結果一致
 - [ ] Green：移植 engine.ts 的單盤面路徑和 `SearchTuning`
 - [ ] Refactor：拆掉、補回、互換各寫一個方法；亂數只用建構時給的 seed
-- [ ] Bench：在相同時間內達到網站分數的 98% 以上
+- [ ] Bench：`golden/bench.json` 的 3 個情境，目標達成、最大化的屬性達到網站中位數的 98% 以上
 
 ## Step 10 — BestRecord 與 StallClock
 - [ ] Red：多執行緒同時送出時保留最高分；假時鐘下的停滯門檻與明顯進步的判斷
@@ -115,12 +113,11 @@
 ## Step 20 — 打包與發布到 Steam 工作坊
 - [ ] 確認原作者 repo 的授權允許重新散布，或取得同意
 - [ ] 寫 `package.ps1`、`workshop.vdf.template`、`preview.png`
-- [ ] 寫本 repo 的 README；在網站 repo 的 README 加一行連到工作坊頁面
+- [ ] 寫本 repo 的 README（網站 repo 不由本計畫修改）
 - [ ] 用 steamcmd 上傳；用另一個帳號訂閱後跑一次第 17–19 步的清單
 
 ## Verification
-- [ ] `npm test && npm run lint && npm run build`（grid-optimizer）
-- [ ] 重新產生 golden 和 machine-rules，`git diff --exit-code` 沒有差異
+- [ ] 本 repo 沒有任何讀取或改動網站 repo 的程式
 - [ ] `dotnet test --filter "Category!=Bench"` 全部綠燈
 - [ ] Bench 達到網站分數的 98% 以上
 - [ ] 遊戲內 `mod-scan` 沒有任何權限，第 17–19 步的手動清單全部通過

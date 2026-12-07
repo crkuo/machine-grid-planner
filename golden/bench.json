@@ -1,0 +1,2472 @@
+{
+ "inventory": [
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    15,
+    72
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m0",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    15,
+    32
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m1",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    19,
+    90
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m2",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    23,
+    32
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m3",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    15
+   ],
+   "effects": [
+    "Side Mount",
+    "Learning Algorithm"
+   ],
+   "id": "m4",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    15,
+    32
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "Top Mount"
+   ],
+   "id": "m5",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    15,
+    72
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m6",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Top Mount",
+    "Negative Feedback"
+   ],
+   "id": "m7",
+   "shape": "C5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m8",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m9",
+   "shape": "P5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m10",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m11",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    136
+   ],
+   "effects": [
+    "Overcharged",
+    "Degrading"
+   ],
+   "id": "m12",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m13",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "Receiver",
+    "Learning Algorithm"
+   ],
+   "id": "m14",
+   "shape": "L3"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m15",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Premium",
+    "None"
+   ],
+   "id": "m16",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Degrading",
+    "None"
+   ],
+   "id": "m17",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Premium",
+    "None"
+   ],
+   "id": "m18",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m19",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m20",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Premium",
+    "None"
+   ],
+   "id": "m21",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Receiver",
+    "Negative Feedback"
+   ],
+   "id": "m22",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Degrading",
+    "None"
+   ],
+   "id": "m23",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m24",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m25",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m26",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Premium",
+    "Overcharged"
+   ],
+   "id": "m27",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Premium",
+    "None"
+   ],
+   "id": "m28",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Top Mount",
+    "Side Mount"
+   ],
+   "id": "m29",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Top Mount",
+    "Side Mount"
+   ],
+   "id": "m30",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Overcharged",
+    "Negative Feedback"
+   ],
+   "id": "m31",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Top Mount",
+    "None"
+   ],
+   "id": "m32",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    18
+   ],
+   "effects": [
+    "Premium",
+    "Degrading"
+   ],
+   "id": "m33",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Side Mount",
+    "Top Mount"
+   ],
+   "id": "m34",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m35",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m36",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Negative Feedback",
+    "None"
+   ],
+   "id": "m37",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m38",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m39",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Green",
+   "displayName": "Efficiency Module",
+   "effectValues": [
+    0,
+    32
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m40",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Green",
+   "displayName": "Eco Module",
+   "effectValues": [
+    64,
+    64
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m41",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "Overcharged",
+    "None"
+   ],
+   "id": "m42",
+   "shape": "L3"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m43",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m44",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m45",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Purple",
+   "displayName": "Neural Core Module (Uncapped)",
+   "effectValues": [
+    400,
+    400
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m46",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m47",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    16,
+    62
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m48",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    30,
+    62
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m49",
+   "shape": "P5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    38,
+    62
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m50",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    9,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m51",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m52",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    9,
+    62
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m53",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    5
+   ],
+   "effects": [
+    "Side Mount",
+    "Learning Algorithm"
+   ],
+   "id": "m54",
+   "shape": "P5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m55",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m56",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    5,
+    12
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m57",
+   "shape": "L3"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    12,
+    12
+   ],
+   "effects": [
+    "Premium",
+    "None"
+   ],
+   "id": "m58",
+   "shape": "L3"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m59",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "Side Mount",
+    "Premium"
+   ],
+   "id": "m60",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Receiver",
+    "None"
+   ],
+   "id": "m61",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m62",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m63",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m64",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m65",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m66",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m67",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Top Mount",
+    "None"
+   ],
+   "id": "m68",
+   "shape": "P5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m69",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "Premium",
+    "Top Mount"
+   ],
+   "id": "m70",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m71",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m72",
+   "shape": "L3"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m73",
+   "shape": "L3"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    88,
+    90
+   ],
+   "effects": [
+    "Degrading",
+    "Top Mount"
+   ],
+   "id": "m74",
+   "shape": "C5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Premium",
+    "Side Mount"
+   ],
+   "id": "m75",
+   "shape": "P5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m76",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Top Mount",
+    "None"
+   ],
+   "id": "m77",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m78",
+   "shape": "L3"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m79",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m80",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m81",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m82",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m83",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m84",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Side Mount",
+    "Top Mount"
+   ],
+   "id": "m85",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m86",
+   "shape": "P5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m87",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m88",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m89",
+   "shape": "C5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m90",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m91",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    10,
+    24
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m92",
+   "shape": "L3"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m93",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Receiver",
+    "Premium"
+   ],
+   "id": "m94",
+   "shape": "C5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Top Mount",
+    "Negative Feedback"
+   ],
+   "id": "m95",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m96",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m97",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m98",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m99",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m100",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m101",
+   "shape": "L3"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Receiver",
+    "None"
+   ],
+   "id": "m102",
+   "shape": "C5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m103",
+   "shape": "P5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m104",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m105",
+   "shape": "P5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m106",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m107",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m108",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    11,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m109",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m110",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m111",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "Premium",
+    "Negative Feedback"
+   ],
+   "id": "m112",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m113",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    50,
+    50
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m114",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    22,
+    72
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m115",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m116",
+   "shape": "C5"
+  },
+  {
+   "color": "Green",
+   "displayName": "Efficiency Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "Top Mount"
+   ],
+   "id": "m117",
+   "shape": "L3"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Premium",
+    "Negative Feedback"
+   ],
+   "id": "m118",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m119",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Top Mount",
+    "Negative Feedback"
+   ],
+   "id": "m120",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m121",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Side Mount",
+    "None"
+   ],
+   "id": "m122",
+   "shape": "C5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m123",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    19,
+    62
+   ],
+   "effects": [
+    "Degrading",
+    "None"
+   ],
+   "id": "m124",
+   "shape": "P5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    33,
+    62
+   ],
+   "effects": [
+    "Degrading",
+    "Top Mount"
+   ],
+   "id": "m125",
+   "shape": "P5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m126",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    27,
+    50
+   ],
+   "effects": [
+    "Degrading",
+    "None"
+   ],
+   "id": "m127",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m128",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m129",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m130",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    9,
+    12
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m131",
+   "shape": "L3"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m132",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Side Mount",
+    "Negative Feedback"
+   ],
+   "id": "m133",
+   "shape": "P5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Receiver",
+    "Learning Algorithm"
+   ],
+   "id": "m134",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    9,
+    12
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m135",
+   "shape": "L3"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m136",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m137",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "Side Mount",
+    "None"
+   ],
+   "id": "m138",
+   "shape": "C5"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m139",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m140",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Refinement Module",
+   "effectValues": [
+    62,
+    62
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m141",
+   "shape": "P5"
+  },
+  {
+   "color": "Green",
+   "displayName": "Efficiency Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m142",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Side Mount",
+    "None"
+   ],
+   "id": "m143",
+   "shape": "C5"
+  },
+  {
+   "color": "Yellow",
+   "displayName": "Quality Module",
+   "effectValues": [
+    16,
+    16
+   ],
+   "effects": [
+    "Side Mount",
+    "None"
+   ],
+   "id": "m144",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    43
+   ],
+   "effects": [
+    "Inferior",
+    "Degrading"
+   ],
+   "id": "m145",
+   "shape": "C5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m146",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m147",
+   "shape": "L3"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m148",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    16,
+    32
+   ],
+   "effects": [
+    "Degrading",
+    "None"
+   ],
+   "id": "m149",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m150",
+   "shape": "C5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m151",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Top Mount",
+    "None"
+   ],
+   "id": "m152",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Receiver",
+    "None"
+   ],
+   "id": "m153",
+   "shape": "T4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "Negative Feedback",
+    "None"
+   ],
+   "id": "m154",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m155",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    72,
+    72
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m156",
+   "shape": "Square4_High"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    90,
+    90
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m157",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    24,
+    24
+   ],
+   "effects": [
+    "Side Mount",
+    "None"
+   ],
+   "id": "m158",
+   "shape": "L3"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m159",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m160",
+   "shape": "Node1x2"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    16,
+    32
+   ],
+   "effects": [
+    "Degrading",
+    "None"
+   ],
+   "id": "m161",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Purple",
+   "displayName": "Neural Core Module (Capped)",
+   "effectValues": [
+    200,
+    200
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m162",
+   "shape": "Square4_Base"
+  },
+  {
+   "color": "Red",
+   "displayName": "Overclock Module",
+   "effectValues": [
+    27,
+    90
+   ],
+   "effects": [
+    "Learning Algorithm",
+    "None"
+   ],
+   "id": "m163",
+   "shape": "P5"
+  },
+  {
+   "color": "Red",
+   "displayName": "Performance Module",
+   "effectValues": [
+    32,
+    32
+   ],
+   "effects": [
+    "Side Mount",
+    "Learning Algorithm"
+   ],
+   "id": "m164",
+   "shape": "L4_Base"
+  },
+  {
+   "color": "White",
+   "displayName": "Node (Medium)",
+   "effectValues": [
+    0,
+    0
+   ],
+   "effects": [
+    "None",
+    "None"
+   ],
+   "id": "m165",
+   "shape": "Node1x2"
+  }
+ ],
+ "scenarios": [
+  {
+   "ignore": {
+    "Efficiency": false,
+    "Performance": true,
+    "Quality": false
+   },
+   "machineType": "Furnace 1",
+   "maximize": {
+    "Efficiency": true,
+    "Performance": false,
+    "Quality": true
+   },
+   "name": "furnace-auto",
+   "runs": [
+    {
+     "placedPiecesCount": 10,
+     "totals": {
+      "Efficiency": -221,
+      "Performance": 319,
+      "Quality": 397
+     }
+    },
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -276,
+      "Performance": 356,
+      "Quality": 435
+     }
+    },
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -276,
+      "Performance": 356,
+      "Quality": 435
+     }
+    }
+   ],
+   "seconds": 10,
+   "targets": {
+    "Efficiency": null,
+    "Performance": null,
+    "Quality": null
+   },
+   "tier": 3
+  },
+  {
+   "ignore": {
+    "Efficiency": true,
+    "Performance": true,
+    "Quality": false
+   },
+   "machineType": "AgeWell 1",
+   "maximize": {
+    "Efficiency": false,
+    "Performance": false,
+    "Quality": false
+   },
+   "name": "agewell-quality-target-250",
+   "runs": [
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -104,
+      "Performance": -60,
+      "Quality": 250
+     }
+    },
+    {
+     "placedPiecesCount": 10,
+     "totals": {
+      "Efficiency": -95,
+      "Performance": -52,
+      "Quality": 250
+     }
+    },
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -68,
+      "Performance": -35,
+      "Quality": 250
+     }
+    }
+   ],
+   "seconds": 10,
+   "targets": {
+    "Efficiency": null,
+    "Performance": null,
+    "Quality": 250
+   },
+   "tier": 3
+  },
+  {
+   "ignore": {
+    "Efficiency": true,
+    "Performance": false,
+    "Quality": false
+   },
+   "machineType": "Moisture Farm 1",
+   "maximize": {
+    "Efficiency": false,
+    "Performance": true,
+    "Quality": true
+   },
+   "name": "moisture-farm-auto-tier2",
+   "runs": [
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -681,
+      "Performance": 837,
+      "Quality": 310
+     }
+    },
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -681,
+      "Performance": 837,
+      "Quality": 310
+     }
+    },
+    {
+     "placedPiecesCount": 11,
+     "totals": {
+      "Efficiency": -646,
+      "Performance": 830,
+      "Quality": 320
+     }
+    }
+   ],
+   "seconds": 10,
+   "targets": {
+    "Efficiency": null,
+    "Performance": null,
+    "Quality": null
+   },
+   "tier": 2
+  }
+ ],
+ "source": "The website engine (solver/engine.ts, one search, no parallel workers), 10 s a run, recorded once on 2026-12-08"
+}

@@ -7,7 +7,7 @@
 **已確認的決定**（與使用者討論後定案，見 `schema.md` 的情境清單）：
 
 - **新寫一個模組**，獨立成一個 repo：`~/ps-assembler`（本 repo），用遊戲官方的模組載入器，透過 Steam 工作坊發布。不沿用 Module Optimizer Import（拿不到它的原始碼）。
-- **網站 repo** 是另一個獨立的 repo。計畫裡的 `grid-optimizer/...` 路徑都在網站 repo；第 2、3、6 步要改那邊的程式，其餘路徑都在本 repo。
+- **和網站 repo 完全切開**。本 repo 的程式、工具和測試都不依賴網站，也不改動網站。規則是從網站移植來的：計畫裡的 `grid-optimizer/...` 路徑指的是網站原始碼，只在翻譯成 C# 時拿來參考。對照測資、機器規則和效能基準都在 2026-12-08 從網站一次性匯出，提交在本 repo，之後凍結；從此 C# 版就是規則的標準，網站再改規則，遊戲版不會自動跟上。其餘路徑都在本 repo。
 - **第一版只做單台機器。** 滑鼠停在機器上按 O，開這台機器的視窗。
 - **結果只顯示，不自動搬模組。** Layout 上標出 #編號並附擺放清單，玩家照著擺。
 - **「我的 Bag」由模組自己依存檔記錄。** 玩家在遊戲裡用 Alt+左鍵 點真實模組，就加入或移出 Bag。別台機器裡的模組也可以加入，卡片上會標出它在哪台機器。
@@ -97,35 +97,31 @@ Module/interface：無。
 - Mod 專案：參照 `$(GameManagedDir)` 底下的 `Assembly-CSharp.dll`、`UnityEngine*.dll`，全部設 `Private=false`。沒有設定 `PS_MANAGED_DIR` 時，`Directory.Build.props` 把 Mod 專案排除在建置之外，Core 和測試在 Linux 上照樣能建置。
 - 這一步只建結構，沒有功能。驗證方式：`dotnet build` 成功，`dotnet test` 跑 0 個測試、結果綠燈。
 
-## Step 2 — 網站：把模組解析抽成純函式（重構，網站行為不變）
+## Step 2 — 從網站一次性匯出對照資料（已完成，網站不改動）
 
-File(s)：網站 repo 的 `grid-optimizer/src/saveModuleDecode.ts`（新增）、`grid-optimizer/src/components/SaveFileImporter.tsx`、`grid-optimizer/tests/saveModuleDecode.test.mjs`（新增）、`grid-optimizer/tests/helpers/loadTs.mjs`（新增）
-Module/interface：`decodeSaveModule(item: SaveItem, ctx: { stuck: boolean }): DecodedModule | null`。內容是 `SaveFileImporter.tsx` 第 268–440 行：判斷是不是模組、顏色、形狀、效果與效果值、是否卡住、基礎數值、uid。路徑和 id 仍由元件負責。
+File(s)：本 repo 的 `golden/`、`ModuleOptimizer.Core/Data/machine-rules.json`（產出）；匯出用的工具用完即刪，不在 repo 裡
+Module/interface：沒有留下的程式。
 
-- **Red：** 在 `tests/saveModuleDecode.test.mjs` 寫測試。`.ts` 檔用 `tests/helpers/loadTs.mjs` 載入，做法和 `scripts/abtest.mjs` 一樣用 vite 的 `ssrLoadModule`，因為這些 import 沒有寫副檔名。測試內容：
-  - 用手寫的存檔物品，逐一斷言解出的結果：Performance 4 格、Overclock 5 格、Node (Medium)、帶 Learning Algorithm 的 Quality、卡在機器裡的 Glitched 模組、機器專屬模組、Blender 的化學模組（應回傳 null）、Ruined 模組（應回傳 null）。
-  - 這時 `saveModuleDecode.ts` 還不存在，所以測試失敗。
-- **Green：** 把那段程式原樣搬進 `saveModuleDecode.ts`，`SaveFileImporter.tsx` 改成呼叫它。
-- **Refactor：** `tagValue`、`getIntValObj` 這類只給模組解析用的 helper 跟著搬過去；元件裡還要用的留在原處。這一步不能有重複的程式。
-- **驗證網站行為不變：** 在 `scratch/` 放一份真實存檔，重構前後各匯入一次，把 `parsedInventory` 去掉隨機 id 後輸出成 JSON，兩份必須完全相同。`npm test`、`npm run lint`、`npm run build` 都要通過。
-- **實作時的調整（2026-12-08）：**
-  - 開發機上沒有真實存檔，所以先改用隨機比對：從 git 取出改動前的解析程式，包成函式，和 `decodeSaveModule` 跑同一批 50,000 個隨機存檔物品，結果 0 差異。之後拿到真實存檔（第 118 天的存檔：182 個模組、24 台機器、34 個 Learning Algorithm、沒有卡住的模組），把重構前後的整段匯入流程各包成函式跑同一個存檔，`parsedInventory` 和機器結果完全相同。
-  - `npm run lint` 在改動前就有 146 個錯誤（多半是既有程式的 `any`），所以標準改成「不新增錯誤」：改動後 138 個，新檔案 0 個。
-  - 既有的 `tests/saveImport.test.mjs` 直接 import `.ts`，要 Node 22.6 以上；開發機和 CI 都是 Node 20，所以改用 `loadTs.mjs` 載入。
-  - 元件裡的 `tagValue` 還被工作類型判斷（`savedJobOf`）使用，所以留在元件。搬過去的是 `getShapeFromData`、`parseEffectStr`，以及合併成 `findTagValue` 的 `getTagStrObj`／`getIntValObj`。
+這一步是測試工具，不是產品功能。C# 版要對照的是網站實際在跑的程式，所以匯出時直接執行網站的程式：用網站自己裝好的 Vite 載入它的 `.ts`；模組解析寫在 React 元件裡，就把 `SaveFileImporter.tsx` 原封不動包成函式來跑。網站 repo 從頭到尾沒有改動。
 
-## Step 3 — 網站：產生對照測資（工具步驟，沒有產品功能）
+**實作經過（2026-12-08）：**
+- 原本的計畫是在網站 repo 把模組解析抽成 `saveModuleDecode.ts`。這個做法已經完成並驗證過：50,000 個隨機物品，加一個真實存檔（182 個模組、24 台機器），重構前後的結果都相同。但使用者決定網站 repo 不留任何改動，所以全部撤回。
+- 之後一度把匯出工具放在本 repo 的 `tools/golden/`，用 `--site` 指向網站。使用者再決定兩個 repo 完全切開，所以匯出一次之後就刪掉工具，產出的資料直接提交、凍結。
 
-File(s)：網站 repo 的 `grid-optimizer/scripts/export-golden.mjs`（新增）；本 repo 的 `golden/orientations.json`、`golden/decode.json`、`golden/board-stats.json`
-Module/interface：`node scripts/export-golden.mjs --out ~/ps-assembler/golden`。用 vite 的 `ssrLoadModule` 載入網站的模組（同 `abtest.mjs` 的做法）。輸出位置一律由 `--out` 指定，網站 repo 不必知道本 repo 在哪裡。
+## Step 3 — 凍結的對照資料（已完成）
 
-產出三份檔案：
+File(s)：`golden/orientations.json`、`golden/decode.json`、`golden/decode-save.json`、`golden/board-stats.json`、`golden/bench.json`、`ModuleOptimizer.Core/Data/machine-rules.json`
 
-- `orientations.json`：每種形狀的 `PRECOMPUTED_ORIENTATIONS`。
-- `decode.json`：Step 2 的測試物品，加上用固定 seed 隨機產生的模組物品，每筆都附上 `decodeSaveModule` 的輸出。
-- `board-stats.json`：用固定 seed 產生 300 個隨機合法盤面，涵蓋三種擴充階段、Evaporator、各種效果和相鄰關係，每個盤面附上 `calculateBoardStats` 的總和與每個模組的數值。
+每個檔案的內容：
 
-所有檔案的 JSON key 依字母排序。這一步是測試工具，驗證方式是連跑兩次，輸出必須逐位元組相同。
+- `orientations.json`：網站 `PRECOMPUTED_ORIENTATIONS` 裡每種形狀的所有方向。
+- `decode.json`：2,011 筆，其中 11 筆手寫、2,000 筆用固定 seed 隨機產生。每個物品單獨組成一份存檔，放在背包裡或一台 Furnace 裡，交給網站的匯入元件解析，記下它做出的模組。`stuck` 是匯入元件判斷的結果，也是 C# 解析時拿到的輸入；只有放在機器裡、又帶卡住標籤的物品才是 true，共 55 筆。手寫的 11 筆涵蓋：Performance 4 格、Overclock 5 格、Node (Medium)、帶 Learning Algorithm 的 Quality、效果寫在其他標籤的 Efficiency、卡在機器裡的 Glitched 模組（卡住和沒卡住各一筆）、機器專屬模組、Blender 的化學模組、Ruined 模組、沒有形狀的物品。
+- `decode-save.json`：真實存檔（第 118 天）裡的 182 個模組，以及 36 個看起來像模組、但應該解出 null 的物品（機器本體、Module Extractor、擴充套件、化學模組等）。只保留解析會讀的欄位，玩家自訂名稱（`CUSTOM_NAME_TAG`）拿掉。這份資料裡有繁體和簡體中文的物品名稱，每個值也都帶 `<identifier>k__BackingField`。
+- `board-stats.json`：300 個用固定 seed 產生的合法盤面，每種擴充階段（含 Evaporator）各 75 個；214 個有節點相鄰、110 個有負數相鄰，也有卡住的模組、Alarm、Junk、Blast 和機器專屬模組。每個盤面附上網站 `calculateBoardStats` 的總和、每塊模組的數值和所有計數。盤面格子用 `-1` 空、`-2` 封鎖、其餘是 `pieces` 的索引，和 `typedCore.ts` 同一套表示法。
+- `bench.json`：第 9 步效能基準的情境和網站的成績。模組池是存檔裡 166 個可以自由搬動的模組。情境只用第一版的基本設定：Furnace Auto、AgeWell 品質目標 250、擴充 1 次的 Moisture Farm Auto。每個情境用網站引擎跑 3 次、每次 10 秒，記下每次的總和。
+- `machine-rules.json`：12 種機器的預設設定（忽略哪些屬性、目標、要最大化哪些屬性；Mirage Projector 沒有存檔的商店吸引力資料，所以維持 Auto），以及找到這種機器用的名稱關鍵字。另外有 49 種模組的基礎數值、是不是特殊模組、是不是機器專屬、能放進哪些機器（null 表示每台都能放）；各擴充階段的封鎖格；41 個物品識別碼對應的名稱。
+
+所有檔案的 JSON key 依字母排序。匯出時連跑兩次，輸出逐位元組相同。之後這些資料不再重新產生；C# 版的規則若要修改，要連這裡的資料一起手動改。
 
 ## Step 4 — ModuleShapes
 
@@ -144,19 +140,19 @@ Module/interface：`ModuleDecoder.Decode(ItemSnapshot, bool stuck) → Module?`�
 - **Red：**
   - `DecodeMatchesGolden`：對 `golden/decode.json` 的每一筆，解出的顏色、形狀、效果、效果值、基礎數值、是否卡住、uid 都要和網站一致；網站回傳 null 的物品，C# 也要回傳 null。
   - `IsModuleRejectsChemModules`：補上一個明確的反例。
-- **Green：** 照 `saveModuleDecode.ts` 移植。物品名稱對照用 `saveImport.ts` 的 `ITEM_NAMES`，內容放進 Step 6 產生的 `machine-rules.json`，不手抄。
+- **Green：** 照網站 `SaveFileImporter.tsx` 解析模組的那段（`getShapeFromData` 和模組迴圈）移植。物品名稱對照用 `saveImport.ts` 的 `ITEM_NAMES`，內容放進 Step 6 產生的 `machine-rules.json`，不手抄。
 - **Refactor：** 顏色判斷、形狀判斷、效果解析各寫成一個私有方法，`Decode` 只負責依序呼叫。
 
 ## Step 6 — MachineRules（含資料產生腳本）
 
-File(s)：網站 repo 的 `grid-optimizer/scripts/export-machine-rules.mjs`（新增，以 `--out` 指定輸出位置）；本 repo 的 `ModuleOptimizer.Core/Data/machine-rules.json`（產生，嵌入為資源）、`ModuleOptimizer.Core/Rules/MachineRules.cs`、`ModuleOptimizer.Core.Tests/Rules/MachineRulesTests.cs`
+File(s)：`ModuleOptimizer.Core/Data/machine-rules.json`（第 3 步已產出，嵌入為資源）、`ModuleOptimizer.Core/Rules/MachineRules.cs`、`ModuleOptimizer.Core.Tests/Rules/MachineRulesTests.cs`
 Module/interface：`MachineRules.Load()`、`Defaults(machineType) → ObjectiveSettings`、`Fits(Module, machineType) → bool`、`IsSpecial(Module) → bool`、`LockedCells(machineType, tier) → int[]`、`NameOf(identifier) → string`。
 
 - **Red：**
   - Furnace 的預設值等於網站的 `defaultIgnoreStats`、`defaultTargetStats`、`defaultMaximizeStats` 換算後的結果（測試的期望值也來自同一份 JSON，以確保 C# 讀檔和換算都正確）。
   - 機器專屬模組只能放進對應的機器，例如 Nutrifruit 只能放 Hydroponic；Alarm Transmitter 可以放進 Desequencer。
   - 擴充 0 次封鎖四角加中央十字共 9 格、擴充 1 次封鎖四角、擴充 2 次不封鎖，Evaporator 是 4×4。
-- **Green：** 寫腳本，從網站的 `machineDefaults.ts`、`constants.ts`（`MACHINE_MODULES`、`fitsMachine`）、`useOptimizer.ts`（`initializeBoard`、`isSpecialModule`）、`saveImport.ts`（`ITEM_NAMES`）匯出資料；C# 端只讀這份 JSON。
+- **Green：** C# 端讀 `machine-rules.json`。機器種類用 `keyword` 比對機器名稱（小寫後看是否包含）；模組能放哪台機器用 `fits`；封鎖格用 `lockedCells`。
 - **Refactor：** 判斷規則只放在 `MachineRules`。`ModuleDecoder` 要用 `ITEM_NAMES` 時也改從這裡取。
 
 ## Step 7 — BoardStatsCalculator
@@ -194,7 +190,7 @@ Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool
   - 中途停下來再接著跑，結果和一口氣跑完相同。
 - **Green：** 移植 `engine.ts` 的單盤面路徑：拆掉部分再補回（從幾個候選裡挑最好的放，`DRAW_TOURNAMENT`）、同形狀互換、停滯就大幅拆掉、從最佳紀錄重新開始。`SearchTuning` 對應網站的 `EngineTuning`，預設值相同。
 - **Refactor：** 拆掉、補回、互換各寫成獨立方法；亂數只用建構時給的 `System.Random(seed)`。
-- **效能基準（不是一般單元測試，標成 `[Trait("Category","Bench")]`）：** 用 `export-golden.mjs` 讓網站引擎在 3 種情境各跑 10 秒，記下最佳分數。C# 在相同時間內要達到網站分數的 98% 以上。
+- **效能基準（不是一般單元測試，標成 `[Trait("Category","Bench")]`）：** 情境和網站的成績在 `golden/bench.json`（3 個情境，網站各跑 3 次、每次 10 秒）。C# 用同一個模組池和設定跑 10 秒：目標要和網站一樣達成；每個要最大化的屬性，要達到網站 3 次成績中位數的 98% 以上。
 
 ## Step 10 — BestRecord 與 StallClock
 
@@ -330,7 +326,7 @@ Module/interface：沿用前面的介面：`CandidatePool.Build` → `ParallelSe
 
 ## Step 20 — 打包與發布到 Steam 工作坊
 
-File(s)：`build/package.ps1`（Windows）、`build/workshop.vdf.template`、`ModuleOptimizer.Mod/preview.png`、`README.md`；網站 repo 的 `README.md` 加一行連到工作坊頁面
+File(s)：`build/package.ps1`（Windows）、`build/workshop.vdf.template`、`ModuleOptimizer.Mod/preview.png`、`README.md`。網站 repo 不由本計畫修改；要不要在網站的 README 連到工作坊頁面，由使用者自己決定
 Module/interface：`package.ps1` 建置 Release，把 manifest、兩個 DLL 和 `preview.png` 放進 `dist/ModuleOptimizer/`。
 
 - 這一步是打包與發布，不改變任何功能，所以沒有新的測試。
@@ -343,14 +339,9 @@ Module/interface：`package.ps1` 建置 Release，把 manifest、兩個 DLL 和 
 ## Verification
 
 ```bash
-# website repo (Step 2, 3, 6)
-cd <website repo>/grid-optimizer && npm test && npm run lint && npm run build
-node scripts/export-golden.mjs --out ~/ps-assembler/golden
-node scripts/export-machine-rules.mjs --out ~/ps-assembler/ModuleOptimizer.Core/Data/machine-rules.json
-git -C ~/ps-assembler diff --exit-code golden ModuleOptimizer.Core/Data   # a rerun produces no changes
-
-# Core (Step 4–14; runs on Linux)
-cd ~/ps-assembler && dotnet test ModuleOptimizer.Core.Tests --filter "Category!=Bench"
+# Core (Step 4–14; runs on Linux; golden/ and machine-rules.json are frozen data, never regenerated)
+cd ~/ps-assembler
+dotnet test ModuleOptimizer.Core.Tests --filter "Category!=Bench"
 dotnet test ModuleOptimizer.Core.Tests --filter "Category=Bench"   # benchmark, run manually
 
 # Mod (Step 15–20; Windows with the game installed)
@@ -363,15 +354,11 @@ The diagrams render with `java -DPLANTUML_LIMIT_SIZE=8192 -jar ~/plantuml.jar -t
 
 ## Critical Files
 
-**Added or changed** (paths under `grid-optimizer/` are in the website repo):
+**Added or changed:** only this repo. Nothing in it reads or changes the website repo.
 
-- 本 repo 的全部內容
-- `grid-optimizer/src/saveModuleDecode.ts`、`grid-optimizer/src/components/SaveFileImporter.tsx`（Step 2）
-- `grid-optimizer/scripts/export-golden.mjs`、`grid-optimizer/scripts/export-machine-rules.mjs`
-- `grid-optimizer/tests/saveModuleDecode.test.mjs`、`grid-optimizer/tests/helpers/loadTs.mjs`
-- `README.md`
+**Porting references** (website source, read only by whoever translates it to C#; no tool or test depends on it):
 
-**Read-only references** (sources for the port, all in the website repo):
+- `grid-optimizer/src/components/SaveFileImporter.tsx`（模組解析：`getShapeFromData` 和模組迴圈）
 
 - `grid-optimizer/src/solver/engine.ts`（搜尋與分層計分；第 1032 行同形狀互換、第 1485 行跨盤面借用，留給之後的多台模式）
 - `grid-optimizer/src/solver/stall.ts`、`grid-optimizer/src/solver/parallel.ts`（停滯判斷、`PRESETS`）
