@@ -38,8 +38,41 @@ namespace ModuleOptimizer.Core.Shapes
         private static readonly Dictionary<ModuleShape, IReadOnlyList<Orientation>> All =
             Definitions.ToDictionary(d => d.Key, d => AllOrientations(d.Value));
 
+        // The order the website lists the shapes in (SHAPE_DEFINITIONS): a cell pattern two shapes share goes to the first
+        private static readonly ModuleShape[] DefinitionOrder =
+        {
+            ModuleShape.Node1x2, ModuleShape.L3, ModuleShape.L4_Base, ModuleShape.T4_Base, ModuleShape.Square4_Base, ModuleShape.L4_High,
+            ModuleShape.T4_High, ModuleShape.Square4_High, ModuleShape.P5, ModuleShape.C5, ModuleShape.Line4, ModuleShape.Line2,
+        };
+
         public static IReadOnlyList<Orientation> Orientations(ModuleShape shape) =>
             All.TryGetValue(shape, out var orientations) ? orientations : throw new ArgumentOutOfRangeException(nameof(shape), shape, "Unknown shape");
+
+        /* The shape whose orientation has these cells, wherever they sit (SaveFileImporter.tsx getShapeFromData). The _Base and _High
+         * shapes share their cells, so `highTier` (from the module's name) picks between them; null when no shape has these cells
+         */
+        public static ModuleShape? ShapeOf(IReadOnlyCollection<(int X, int Y)> cells, bool highTier)
+        {
+            var wanted = Normalized(cells);
+            foreach (var shape in DefinitionOrder)
+            {
+                if (!All[shape].Any(o => Normalized(o.Cells).SequenceEqual(wanted))) continue;
+                var name = shape.ToString();
+                if (name.Contains("Base") && highTier) continue;
+                if (name.Contains("High") && !highTier) continue;
+                return shape;
+            }
+            return null;
+        }
+
+        // Moved so the smallest x and y are 0, sorted by row then column
+        private static (int X, int Y)[] Normalized(IEnumerable<(int X, int Y)> cells)
+        {
+            var list = cells.ToList();
+            var minX = list.Min(c => c.X);
+            var minY = list.Min(c => c.Y);
+            return list.Select(c => (c.X - minX, c.Y - minY)).OrderBy(c => c.Item2).ThenBy(c => c.Item1).ToArray();
+        }
 
         private static IReadOnlyList<Orientation> AllOrientations(int[][] grid)
         {

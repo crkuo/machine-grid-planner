@@ -34,9 +34,9 @@
 - [x] Refactor：方向在靜態建構時算好一次
 
 ## Step 5 — ItemSnapshot 與 ModuleDecoder
-- [ ] Red：`DecodeMatchesGolden`、`IsModuleRejectsChemModules`
-- [ ] Green：照網站 `SaveFileImporter.tsx` 的模組解析移植
-- [ ] Refactor：顏色、形狀、效果的判斷各寫成私有方法
+- [x] Red：`DecodeMatchesGolden`、`IsModuleRejectsChemModules`
+- [x] Green：照網站 `SaveFileImporter.tsx` 的模組解析移植
+- [x] Refactor：顏色、形狀、效果的判斷各寫成私有方法
 
 ## Step 6 — MachineRules（含資料產生腳本）
 - [ ] Red：預設值、機器專屬模組的放置規則、各擴充階段的封鎖格與 Evaporator

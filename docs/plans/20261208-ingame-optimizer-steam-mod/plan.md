@@ -143,6 +143,13 @@ Module/interface：`ModuleDecoder.Decode(ItemSnapshot, bool stuck) → Module?`�
 - **Green：** 照網站 `SaveFileImporter.tsx` 解析模組的那段（`getShapeFromData` 和模組迴圈）移植。物品名稱對照用 `saveImport.ts` 的 `ITEM_NAMES`，內容放進 Step 6 產生的 `machine-rules.json`，不手抄。
 - **Refactor：** 顏色判斷、形狀判斷、效果解析各寫成一個私有方法，`Decode` 只負責依序呼叫。
 
+**實作結果（2026-12-08）：**
+- `ModuleDecoder` 改成實例類別，建構時傳入 `MachineRules`，因為解析要查物品名稱、機器專屬模組和特殊模組。所以第 6 步的 `MachineRules.Load()`、`NameOf`、`IsMachineModuleName`、`IsSpecialName` 在這一步就先建好了。
+- 基礎數值（網站 `getBaseStats`）放在 `Modules/BaseStats.cs`，解析時算效果值要用，第 7 步計分也會用。
+- 存檔格式的物品由 `Snapshots/SaveItemJson.cs` 讀成 `ItemSnapshot`，測試和第 16 步的對照都用它。
+- 和網站不同的一處：整數標籤找到了、但值裡沒有 `valueInt` 時，網站會算出 NaN，C# 當成 0。測資裡沒有這種物品。
+- 結果：`decode.json` 2,011 筆、`decode-save.json` 218 筆全部一致。
+
 ## Step 6 — MachineRules（含資料產生腳本）
 
 File(s)：`ModuleOptimizer.Core/Data/machine-rules.json`（第 3 步已產出，嵌入為資源）、`ModuleOptimizer.Core/Rules/MachineRules.cs`、`ModuleOptimizer.Core.Tests/Rules/MachineRulesTests.cs`
