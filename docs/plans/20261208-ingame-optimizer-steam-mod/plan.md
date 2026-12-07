@@ -169,12 +169,18 @@ Module/interface：`MachineRules.Load()`、`Defaults(machineType) → ObjectiveS
 
 ## Step 7 — BoardStatsCalculator
 
-File(s)：`ModuleOptimizer.Core/Stats/BoardStatsCalculator.cs`、`ModuleOptimizer.Core/Stats/Board.cs`、`ModuleOptimizer.Core.Tests/Stats/BoardStatsCalculatorTests.cs`
+File(s)：`ModuleOptimizer.Core/Boards/BoardStatsCalculator.cs`、`ModuleOptimizer.Core/Boards/Board.cs`、`ModuleOptimizer.Core/Boards/BoardStats.cs`、`ModuleOptimizer.Core/Modules/ItemStats.cs`、`ModuleOptimizer.Core.Tests/Boards/BoardStatsCalculatorTests.cs`
 Module/interface：`BoardStatsCalculator.Calculate(Board, IReadOnlyList<Candidate>) → BoardStats`，回傳總和與每個模組的數值。`Board` 是 35 格的 `short[]`，-1 表示空格、-2 表示封鎖，和 `typedCore.ts` 同一套表示法。
 
 - **Red：** `MatchesGoldenBoards`：`golden/board-stats.json` 的 300 個盤面，總和與每個模組的數值都要逐項相等。
 - **Green：** 逐行移植 `useOptimizer.ts` 的 `calculateBoardStats` 和 `utils.ts` 的 `computeItemStats`、`roundStat`，包括 `STAT_EPSILON` 的處理。
 - **Refactor：** 每種位置效果（Node、Receiver、Side Mount、Top Mount、Negative Feedback）各寫成一個方法。跑一次 profile，確認計算過程不會配置新的記憶體，因為搜尋時這裡會被呼叫非常多次。
+
+**實作結果（2026-12-08）：**
+- 檔案放在 `ModuleOptimizer.Core/Boards/`（`Board.cs`、`BoardStats.cs`、`BoardStatsCalculator.cs`），命名空間 `Boards`，不是 `Stats/`：數值型別本身就叫 `Stats`，命名空間同名會互相遮蔽。測試在 `ModuleOptimizer.Core.Tests/Boards/`。
+- 介面改成 `new BoardStatsCalculator(IReadOnlyList<Module>)` 再 `Calculate(Board, Stats[]? pieceStats)`：建構時先算好每個模組自己的數值（網站的 `precomputed`），盤面格子存的是模組在清單裡的索引。計算器持有工作用的緩衝區，所以每個搜尋執行緒各用一個。`Candidate` 到第 13 步才有，計算器只需要模組本身。
+- 模組自己的數值（網站 `computeItemStats` 和 `roundStat`）放在 `Modules/ItemStats.cs`。
+- 結果：`board-stats.json` 300 個盤面的總和、每塊數值和各項計數全部一致。故意把 Top Mount 的判斷改錯時，有 40 個盤面不符，表示測試抓得到錯誤。另加 `CalculateAllocatesNothing`：建好計算器後，1,000 次計算配置 0 位元組。
 
 ## Step 8 — ObjectiveSettings 與 Objective
 

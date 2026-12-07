@@ -44,9 +44,9 @@
 - [x] Refactor：`ITEM_NAMES` 也改從 `MachineRules` 取
 
 ## Step 7 — BoardStatsCalculator
-- [ ] Red：`MatchesGoldenBoards`（300 個盤面）
-- [ ] Green：移植 `calculateBoardStats`、`computeItemStats`、`roundStat`
-- [ ] Refactor：每種位置效果各寫一個方法；profile 確認不配置新的記憶體
+- [x] Red：`MatchesGoldenBoards`（300 個盤面）
+- [x] Green：移植 `calculateBoardStats`、`computeItemStats`、`roundStat`
+- [x] Refactor：每種位置效果各寫一個方法；profile 確認不配置新的記憶體
 
 ## Step 8 — ObjectiveSettings 與 Objective
 - [ ] Red：目標比最大化優先、依優先順序比、Off 不計分、平手時的次要條件、JSON 存讀一致
