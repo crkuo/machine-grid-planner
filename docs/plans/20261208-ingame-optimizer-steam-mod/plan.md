@@ -162,6 +162,11 @@ Module/interface：`MachineRules.Load()`、`Defaults(machineType) → ObjectiveS
 - **Green：** C# 端讀 `machine-rules.json`。機器種類用 `keyword` 比對機器名稱（小寫後看是否包含）；模組能放哪台機器用 `fits`；封鎖格用 `lockedCells`。
 - **Refactor：** 判斷規則只放在 `MachineRules`。`ModuleDecoder` 要用 `ITEM_NAMES` 時也改從這裡取。
 
+**實作結果（2026-12-08）：**
+- `Defaults` 回傳 `MachineDefaults { Ignore, Targets, Maximize }`，不是 `ObjectiveSettings`：`ObjectiveSettings` 到第 8 步才有，而且它還包含玩家調過的優先順序，由第 8 步從預設值建出來。
+- 封鎖格拆成兩步：`Tier(machineName, upgradeStage)` 照網站匯入時的規則算出擴充階段（Evaporator 是 0；其他機器是升級次數 0–2 加 1，沒有或超出範圍時當成 1），`LockedCells(tier)` 再查封鎖格。
+- 找不到機器種類時 `Defaults` 丟出例外（附上機器名稱），不默默套用預設值。
+
 ## Step 7 — BoardStatsCalculator
 
 File(s)：`ModuleOptimizer.Core/Stats/BoardStatsCalculator.cs`、`ModuleOptimizer.Core/Stats/Board.cs`、`ModuleOptimizer.Core.Tests/Stats/BoardStatsCalculatorTests.cs`

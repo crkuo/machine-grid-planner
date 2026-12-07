@@ -39,9 +39,9 @@
 - [x] Refactor：顏色、形狀、效果的判斷各寫成私有方法
 
 ## Step 6 — MachineRules（含資料產生腳本）
-- [ ] Red：預設值、機器專屬模組的放置規則、各擴充階段的封鎖格與 Evaporator
-- [ ] Green：C# 端讀 `Data/machine-rules.json`（已產出）
-- [ ] Refactor：`ITEM_NAMES` 也改從 `MachineRules` 取
+- [x] Red：預設值、機器專屬模組的放置規則、各擴充階段的封鎖格與 Evaporator
+- [x] Green：C# 端讀 `Data/machine-rules.json`（已產出）
+- [x] Refactor：`ITEM_NAMES` 也改從 `MachineRules` 取
 
 ## Step 7 — BoardStatsCalculator
 - [ ] Red：`MatchesGoldenBoards`（300 個盤面）
