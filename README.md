@@ -22,9 +22,12 @@
 
 ## 建置
 
-需要 .NET 8 SDK。
+需要 .NET 8 SDK。沒有裝在系統上的話，可以用官方的 [dotnet-install.sh](https://dot.net/v1/dotnet-install.sh) 裝在 repo 裡（`.dotnet/` 不會提交）：
 
 ```bash
+bash dotnet-install.sh --channel 8.0 --install-dir .dotnet --no-path
+export DOTNET_ROOT=$PWD/.dotnet PATH=$PWD/.dotnet:$PATH
+
 dotnet build
 dotnet test ModuleOptimizer.Core.Tests --filter "Category!=Bench"
 ```

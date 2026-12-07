@@ -13,9 +13,9 @@
 - [ ] 把以上結論寫進 `docs/game-api.md`，判斷要不要繼續
 
 ## Step 1 — 建立 .NET 專案骨架（不加功能）
-- [ ] 安裝 .NET 8 SDK
-- [x] 建 `ModuleOptimizer.sln`、三個 csproj、`Directory.Build.props`、`.gitignore`（已寫好，還沒用 dotnet 驗證）
-- [ ] `dotnet build` 成功，`dotnet test` 跑 0 個測試、綠燈
+- [x] 安裝 .NET 8 SDK（8.0.428，用官方 `dotnet-install.sh` 裝在不提交的 `.dotnet/`）
+- [x] 建 `ModuleOptimizer.sln`、三個 csproj、`Directory.Build.props`、`.gitignore`
+- [x] `dotnet build` 成功（0 警告、0 錯誤），`dotnet test` 跑 0 個測試、結束碼 0；`golden/` 會複製到測試的輸出資料夾
 
 ## Step 2 — 從網站一次性匯出對照資料（已完成，網站不改動）
 - [x] 匯出時直接執行網站的程式（網站自己的 Vite、原封不動的 `SaveFileImporter.tsx`），網站 repo 沒有改動
@@ -90,7 +90,7 @@
 - [ ] 啟用並重開遊戲後，ModLog 有載入紀錄
 
 ## Step 16 — GameInventoryReader
-- [ ] Red：寫 `DumpCrossCheckTests`（遊戲 dump 和網站解析逐件比對；沒有檔案時 Skip）
+- [ ] Red：寫 `DumpCrossCheckTests`（遊戲 dump 和同一時間的存檔，都用 `ModuleDecoder` 解出來逐件比對；沒有檔案時 Skip）
 - [ ] Green：依 `game-api.md` 實作讀取，並加上 F9「Dump snapshots」按鈕
 - [ ] Refactor：遊戲的 API 名稱只出現在這個檔案
 - [ ] 用真實存檔跑一次對照，結果全部一致
@@ -108,7 +108,7 @@
 - [ ] 串起 CandidatePool → ParallelSearch → ResultPresenter
 - [ ] 例外只在 endpoint catch，訊息顯示在狀態列
 - [ ] FPS 不下降，停滯、停止、關視窗、停用模組都會停下來
-- [ ] 3 種機器的結果和網站差距不超過 2%；必要時調整 StallWindow 和 worker 數
+- [ ] 遊戲內跑 `bench.json` 的 3 個情境，達到第 9 步的標準；必要時調整 StallWindow 和 worker 數
 
 ## Step 20 — 打包與發布到 Steam 工作坊
 - [ ] 確認原作者 repo 的授權允許重新散布，或取得同意

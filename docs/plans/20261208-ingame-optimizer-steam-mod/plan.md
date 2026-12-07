@@ -273,7 +273,7 @@ Module/interface：`ModuleOptimizerMod : IMod`；`ModBackgroundRunner : IBackgro
 File(s)：`ModuleOptimizer.Mod/Game/GameInventoryReader.cs`、`ModuleOptimizer.Mod/Debug/SnapshotDump.cs`
 Module/interface：`ReadItem(GameItem) → ItemSnapshot`、`ReadMachine(GameItem) → MachineSnapshot?`，機器內模組用 `MachineHelper.GetModuleInv`。
 
-- **Red（跨遊戲與網站的對照）：** 在 F9 加一個 debug 按鈕「Dump snapshots」，把所有機器和背包模組的快照寫進模組資料夾的 `snapshots.json`。再寫一個測試 `ModuleOptimizer.Core.Tests/Modules/DumpCrossCheckTests.cs`：如果 `scratch/` 裡有 dump 檔和同一時間存下的存檔，就把 dump 用 `ModuleDecoder` 解出來，和網站 `decodeSaveModule` 解同一個存檔的結果逐件比對（依 uid）。沒有這兩個檔案時，這個測試標成 Skip。
+- **Red（遊戲讀到的和存檔寫的對照）：** 在 F9 加一個 debug 按鈕「Dump snapshots」，把所有機器和背包模組的快照寫進模組資料夾的 `snapshots.json`。再寫一個測試 `ModuleOptimizer.Core.Tests/Modules/DumpCrossCheckTests.cs`：如果 `scratch/` 裡有 dump 檔和同一時間存下的存檔，就把 dump 和存檔裡的物品都用 `ModuleDecoder` 解出來（存檔物品的欄位和快照相同，`decode-save.json` 已證明 `ModuleDecoder` 能直接解存檔物品），依 uid 逐件比對。兩邊一致，代表 `GameInventoryReader` 從遊戲物件讀到的欄位和存檔寫下的一樣。沒有這兩個檔案時，這個測試標成 Skip。
 - **Green：** 依 `game-api.md` 實作讀取。
 - **Refactor：** 遊戲的 API 名稱只出現在這個檔案。
 
@@ -321,8 +321,8 @@ Module/interface：沿用前面的介面：`CandidatePool.Build` → `ParallelSe
   - 停滯倒數條會動；找到更好的解時歸零重新計時。
   - 停滯到期、按停止、關掉視窗，三種情況都會停下來。
   - 用 F8 停用模組時，背景搜尋跟著停止。
-  - 在 3 種機器上，結果和網站對同一組模組的結果差距不超過 2%，網站用同一個存檔匯入、只勾這台機器。
-  - 若遊戲內搜尋明顯比網站慢，在這一步調整 `StallWindow` 和 worker 數。
+  - 遊戲內求解和第 9 步的效能基準一致：用 `golden/bench.json` 的 3 個情境（同樣的模組池和設定），在遊戲裡經由 `ModBackgroundRunner` 跑 10 秒，結果要達到和第 9 步相同的標準（目標達成、最大化的屬性達到網站中位數的 98%）。
+  - 若遊戲內明顯比測試環境慢，在這一步調整 `StallWindow` 和 worker 數。
 
 ## Step 20 — 打包與發布到 Steam 工作坊
 
