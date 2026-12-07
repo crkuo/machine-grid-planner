@@ -281,6 +281,14 @@ Module/interface：`Bag.Toggle(ItemSnapshot) → BagAction`，`BagAction` 有三
 - **Green：** 照 schema 實作；判斷是不是模組用 `ModuleDecoder.IsModule`。
 - **Refactor：** 移除時只依 uid 或編號，不依名稱。
 
+- **實作結果（2026-12-08）：**
+  - **資料夾和命名空間叫 `Bags`，不是 `Bag`：** 和 `Stats`、`Objective` 一樣，命名空間和類別同名會編譯錯誤。檔案在 `ModuleOptimizer.Core/Bags/`（`Bag`、`BagEntry`、`BagAction`、`BagToggleRule`），測試在 `ModuleOptimizer.Core.Tests/Bags/BagTests.cs`。
+  - **`Toggle` 多收位置路徑：** `Toggle(ItemSnapshot item, string locationPath)`，加入時把位置存進 `BagEntry`。
+  - **多一種拒絕原因：** 除了「不是模組」，沒有 uid 的物品也拒絕（`NoUniqueId`），否則之後找不回它，也分不出兩件一樣的模組。
+  - **快照用存檔的 JSON 格式存：** 新增 `SaveItemJson.Write`，和 `Parse` 互為反向；測試確認存檔裡 218 件物品寫出再讀回，解析結果都不變。
+  - **讀到壞掉的 Bag 資料會丟 `FormatException`**（不是 JSON、版本不對、缺欄位、uid 重複、編號超過下一個編號），由 Mod 端的進入點接住並提示，不會默默清空。
+  - `Module` 加了 `ToString()`，給記錄檔和測試訊息用。
+
 ## Step 13 — CandidatePool
 
 File(s)：`ModuleOptimizer.Core/Snapshots/MachineSnapshot.cs`、`ModuleOptimizer.Core/Search/CandidatePool.cs`、`ModuleOptimizer.Core.Tests/Search/CandidatePoolTests.cs`

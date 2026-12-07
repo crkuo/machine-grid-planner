@@ -22,6 +22,38 @@ namespace ModuleOptimizer.Core.Snapshots
                     (shape["data"] as JArray)?.Select(d => (int)d).ToList()));
         }
 
+        // The other way round: Parse(Write(item)) gives the same item (the Bag stores its snapshots this way)
+        public static JObject Write(ItemSnapshot item)
+        {
+            var o = new JObject();
+            if (item.UniqueId.HasValue) o["uniqueId"] = item.UniqueId.Value;
+            if (item.Identifier != null) o["identifier"] = item.Identifier;
+            if (item.Name != null) o["name"] = item.Name;
+            o["itemTypes"] = new JArray(item.ItemTypes);
+            o["_keys"] = new JArray(item.Keys);
+            o["_values"] = new JArray(item.Values.Select(WriteValue));
+            if (item.Shape != null)
+            {
+                var shape = new JObject();
+                if (item.Shape.Width.HasValue) shape["<width>k__BackingField"] = item.Shape.Width.Value;
+                if (item.Shape.Data != null) shape["data"] = new JArray(item.Shape.Data);
+                o["itemShape"] = shape;
+            }
+            return o;
+        }
+
+        private static JToken WriteValue(TagValue? value)
+        {
+            if (value == null) return JValue.CreateNull();
+            var v = new JObject();
+            if (value.Identifier != null) v["<identifier>k__BackingField"] = value.Identifier;
+            if (value.Text != null) v["internalValueString"] = value.Text;
+            if (value.Number.HasValue) v["valueInt"] = value.Number.Value;
+            if (value.Flag.HasValue) v["valueBool"] = value.Flag.Value;
+            if (value.Enabled.HasValue) v["valueEnabled"] = value.Enabled.Value;
+            return v;
+        }
+
         private static TagValue? ParseValue(JToken token)
         {
             if (!(token is JObject v)) return null;

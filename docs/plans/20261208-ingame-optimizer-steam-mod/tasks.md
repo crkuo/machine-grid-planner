@@ -70,9 +70,9 @@
 - [x] Refactor：Core 裡沒有 Task、Thread、ThreadPool（用測試斷言）
 
 ## Step 12 — Bag 與 BagToggleRule
-- [ ] Red：編號遞增且不重用、再按一次是移出、不是模組時拒絕、保存位置、JSON 存讀一致
-- [ ] Green：實作
-- [ ] Refactor：移除只依 uid 或編號
+- [x] Red：編號遞增且不重用、再按一次是移出、不是模組時拒絕、保存位置、JSON 存讀一致
+- [x] Green：實作
+- [x] Refactor：移除只依 uid 或編號
 
 ## Step 13 — CandidatePool
 - [ ] Red：同一個 uid 只算一次、排除不能放的模組、保留並固定卡住的模組、M1/M2 標籤、用最新快照

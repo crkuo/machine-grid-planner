@@ -77,5 +77,10 @@ namespace ModuleOptimizer.Core.Modules
         // MODULE_STUCK_TAG in a machine: it holds its cells, and its stats are the ones the game saved on it
         public bool IsStuck { get; }
         public Stats BaseStats { get; }
+
+        // For logs and test messages
+        public override string ToString() =>
+            $"{DisplayName} ({Shape}, {Color}; {string.Join(", ", System.Linq.Enumerable.Select(Effects, (e, i) => $"{ItemEffects.Name(e)} {EffectValues[i]}"))}; " +
+            $"P {BaseStats.Performance} Q {BaseStats.Quality} E {BaseStats.Efficiency}{(IsLocked ? "; locked" : "")}{(IsStuck ? "; stuck" : "")})";
     }
 }
