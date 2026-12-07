@@ -29,9 +29,9 @@
 - [x] 連跑兩次輸出逐位元組相同；之後不再重新產生
 
 ## Step 4 — ModuleShapes
-- [ ] Red：`OrientationsMatchGolden`
-- [ ] Green：移植 `SHAPE_DEFINITIONS` 和產生方向的邏輯
-- [ ] Refactor：方向在靜態建構時算好一次
+- [x] Red：`OrientationsMatchGolden`
+- [x] Green：移植 `SHAPE_DEFINITIONS` 和產生方向的邏輯
+- [x] Refactor：方向在靜態建構時算好一次
 
 ## Step 5 — ItemSnapshot 與 ModuleDecoder
 - [ ] Red：`DecodeMatchesGolden`、`IsModuleRejectsChemModules`
