@@ -61,6 +61,9 @@ namespace ModuleOptimizer.Core.Modules
                 baseStats: stuck ? new Stats(performance ?? 0, quality ?? 0, efficiency ?? 0) : computedBase);
         }
 
+        // Whether a module in a machine is stuck there (the game will not let it out): its MODULE_STUCK_TAG is on
+        public static bool HasStuckTag(ItemSnapshot item) => TagOn(item, "MODULE_STUCK_TAG");
+
         private static bool LooksLikeModule(ItemSnapshot item, string nameLower)
         {
             var allKeys = (string.Join(" ", item.Keys) + " " + string.Join(" ", item.Values.Select(v => v?.Text ?? ""))).ToUpperInvariant();

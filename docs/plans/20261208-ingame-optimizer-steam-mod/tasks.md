@@ -75,9 +75,9 @@
 - [x] Refactor：移除只依 uid 或編號
 
 ## Step 13 — CandidatePool
-- [ ] Red：同一個 uid 只算一次、排除不能放的模組、保留並固定卡住的模組、M1/M2 標籤、用最新快照
-- [ ] Green：實作
-- [ ] Refactor：標籤產生寫成獨立方法
+- [x] Red：同一個 uid 只算一次、排除不能放的模組、保留並固定卡住的模組、M1/M2 標籤、用最新快照
+- [x] Green：實作
+- [x] Refactor：標籤產生寫成獨立方法
 
 ## Step 14 — ResultPresenter
 - [ ] Red：比較表、擺放清單的順序與座標、達成目標的文字

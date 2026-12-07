@@ -302,6 +302,15 @@ Module/interface：`CandidatePool.Build(MachineSnapshot, Bag, MachineRules, Func
 - **Green：** 照上述規則實作。
 - **Refactor：** 標籤的產生寫成一個獨立的私有方法。
 
+- **實作結果（2026-12-08）：**
+  - **介面：** `CandidatePool.Build(MachineSnapshot, Bag, MachineRules, ModuleDecoder, Func<long, CurrentItem?>)` 回傳一個 `CandidatePool`，裡面有 `Candidates`、起始版面 `Start`（格子存候選的索引），以及 `ToProblem(ObjectiveSettings)` 直接產生第 9 步的 `SearchProblem`。uid 是 `long`，所以查詢函式收 `long`。
+  - **`CurrentItem` 多一個 `StuckInMachine`：** Bag 裡的模組如果現在卡在別台機器裡，拿不出來，就不列為候選。是否卡住由 Mod 端查詢時一起回報。
+  - **卡住的判斷：** 機器內的模組 `MODULE_STUCK_TAG` 開著就算卡住（和網站相同），新增 `ModuleDecoder.HasStuckTag`。
+  - **機器格子裡不是模組的物品**，它佔的格子在起始版面上標成封鎖，搜尋不會把模組放上去。
+  - **格子資料不合理時丟 `ArgumentException`**：超出 7×5、兩件物品重疊、或放在封鎖格上。
+  - **機器內的模組不另外用 `Fits` 過濾**：它們本來就在這台機器裡；只是鎖定或卡住的模組照第 9 步的規則固定。
+  - `Candidate` 也記下 uid、Bag 編號，以及「位置是否已知」（`LocationKnown`）。
+
 ## Step 14 — ResultPresenter
 
 File(s)：`ModuleOptimizer.Core/Presentation/ResultPresenter.cs`、`ModuleOptimizer.Core.Tests/Presentation/ResultPresenterTests.cs`
