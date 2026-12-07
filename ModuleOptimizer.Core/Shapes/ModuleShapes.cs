@@ -7,9 +7,31 @@ namespace ModuleOptimizer.Core.Shapes
     // One way to lay a shape on the grid: its cells relative to the first one, the anchor (0, 0), in row-major order
     public sealed class Orientation
     {
-        public Orientation(IReadOnlyList<(int Dx, int Dy)> cells) => Cells = cells;
+        public Orientation(IReadOnlyList<(int Dx, int Dy)> cells)
+        {
+            Cells = cells;
+            Count = cells.Count;
+            Xs = cells.Select(c => c.Dx).ToArray();
+            Ys = cells.Select(c => c.Dy).ToArray();
+            MinX = Xs.Min();
+            MaxX = Xs.Max();
+            MinY = Ys.Min();
+            MaxY = Ys.Max();
+        }
 
         public IReadOnlyList<(int Dx, int Dy)> Cells { get; }
+
+        // The same cells as flat arrays, and their extent, for the search's placement loops
+        public int Count { get; }
+        public int[] Xs { get; }
+        public int[] Ys { get; }
+        public int MinX { get; }
+        public int MaxX { get; }
+        public int MinY { get; }
+        public int MaxY { get; }
+
+        // Whether the shape fits on the 7x5 grid with its anchor at (x, y)
+        public bool InBounds(int x, int y) => x + MinX >= 0 && x + MaxX <= 6 && y + MinY >= 0 && y + MaxY <= 4;
     }
 
     /* Every distinct orientation of every shape, in the website's order (utils.ts generateAllOffsets): for each of four quarter turns,

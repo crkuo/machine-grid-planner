@@ -20,7 +20,7 @@ namespace ModuleOptimizer.Core.Tests.Boards
             var boards = (JArray)Golden.Load("board-stats.json")["boards"]!;
             foreach (var (b, n) in boards.Select((b, n) => (b, n)))
             {
-                var modules = ((JArray)b["pieces"]!).Select(p => PieceToModule((JObject)p)).ToList();
+                var modules = ((JArray)b["pieces"]!).Select(p => TestModules.FromWebsiteItem((JObject)p)).ToList();
                 var board = new Board(b["cells"]!.Select(c => (short)(int)c).ToArray());
                 var pieceStats = new Core.Modules.Stats[modules.Count];
                 var result = new BoardStatsCalculator(modules).Calculate(board, pieceStats);
@@ -58,7 +58,7 @@ namespace ModuleOptimizer.Core.Tests.Boards
         {
             var b = (JObject)((JArray)Golden.Load("board-stats.json")["boards"]!).First(x => x["expected"]!["coveredNodeSides"]!.Value<int>() > 0
                 && x["pieces"]!.Any(p => p["effects"]!.Any(e => (string)e! == "Negative Feedback")));
-            var modules = ((JArray)b["pieces"]!).Select(p => PieceToModule((JObject)p)).ToList();
+            var modules = ((JArray)b["pieces"]!).Select(p => TestModules.FromWebsiteItem((JObject)p)).ToList();
             var board = new Board(b["cells"]!.Select(c => (short)(int)c).ToArray());
             var calculator = new BoardStatsCalculator(modules);
             var pieceStats = new Core.Modules.Stats[modules.Count];
@@ -68,23 +68,5 @@ namespace ModuleOptimizer.Core.Tests.Boards
             for (var i = 0; i < 1000; i++) calculator.Calculate(board, pieceStats);
             Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
         }
-
-        // A piece as the fixture lists it (the website's InventoryItem fields); a stuck one carries the stats the game saved on it
-        private static Module PieceToModule(JObject p)
-        {
-            var shape = (ModuleShape)Enum.Parse(typeof(ModuleShape), (string)p["shape"]!);
-            var color = (ModuleColor)Enum.Parse(typeof(ModuleColor), (string)p["color"]!);
-            var name = (string)p["displayName"]!;
-            var effects = p["effects"]!.Select(e => EffectNamed((string)e!)).ToArray();
-            var values = p["effectValues"]!.Select(v => (int)v).ToArray();
-            var stuck = p["isStuck"] != null && (bool)p["isStuck"]!;
-            var baseStats = stuck
-                ? new Core.Modules.Stats((double)p["baseStats"]!["Performance"]!, (double)p["baseStats"]!["Quality"]!, (double)p["baseStats"]!["Efficiency"]!)
-                : BaseStats.Of(shape, color, name, TestModules.Rules);
-            return new Module(null, shape, color, name, effects, values, isLocked: stuck, isStuck: stuck, baseStats: baseStats);
-        }
-
-        private static ItemEffect EffectNamed(string name) =>
-            Enum.GetValues(typeof(ItemEffect)).Cast<ItemEffect>().Single(e => ItemEffects.Name(e) == name);
     }
 }

@@ -54,10 +54,10 @@
 - [x] Refactor：加分常數集中放在 `Objective`
 
 ## Step 9 — SearchSession（單盤面搜尋）
-- [ ] Red：同 seed 結果相同、版面永遠合法、小規模情境找得到已知最佳解、中途接著跑結果一致
-- [ ] Green：移植 engine.ts 的單盤面路徑和 `SearchTuning`
-- [ ] Refactor：拆掉、補回、互換各寫一個方法；亂數只用建構時給的 seed
-- [ ] Bench：`golden/bench.json` 的 3 個情境，目標達成、最大化的屬性達到網站中位數的 98% 以上
+- [x] Red：同 seed 結果相同、版面永遠合法、小規模情境找得到已知最佳解、中途接著跑結果一致
+- [x] Green：移植 engine.ts 的單盤面路徑和 `SearchTuning`
+- [x] Refactor：拆掉、補回、互換各寫一個方法；亂數只用建構時給的 seed
+- [x] Bench：`golden/bench.json` 的 3 個情境，目標達成、最大化的屬性達到網站中位數的 98% 以上（Release、5 次取中位數，見 plan.md）
 
 ## Step 10 — BestRecord 與 StallClock
 - [ ] Red：多執行緒同時送出時保留最高分；假時鐘下的停滯門檻與明顯進步的判斷

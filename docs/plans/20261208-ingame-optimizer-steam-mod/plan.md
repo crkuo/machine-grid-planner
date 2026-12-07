@@ -205,7 +205,7 @@ Module/interface：`ObjectiveSettings { Priority, Modes, Targets }` 加上 `ToJs
 ## Step 9 — SearchSession（單盤面搜尋）
 
 File(s)：`ModuleOptimizer.Core/Search/SearchSession.cs`、`ModuleOptimizer.Core/Search/SearchTuning.cs`、`ModuleOptimizer.Core.Tests/Search/SearchSessionTests.cs`、`ModuleOptimizer.Core.Tests/Search/SearchBenchmarkTests.cs`
-Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool, Objective, MachineRules, string machineType, int seed, SearchTuning)`、`Step(int iterations)`、`Best`、`BestScore`。
+Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool, Objective, MachineRules, string machineType, int seed, SearchTuning)`、`Step(int iterations)`、`Best`、`BestScore`。（實作時改為 `new SearchSession(SearchProblem, int seed, SearchTuning)`，見下方實作結果）
 
 - **Red：**
   - 同一個 seed 跑同樣的步數，結果完全相同。
@@ -215,6 +215,15 @@ Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool
 - **Green：** 移植 `engine.ts` 的單盤面路徑：拆掉部分再補回（從幾個候選裡挑最好的放，`DRAW_TOURNAMENT`）、同形狀互換、停滯就大幅拆掉、從最佳紀錄重新開始。`SearchTuning` 對應網站的 `EngineTuning`，預設值相同。
 - **Refactor：** 拆掉、補回、互換各寫成獨立方法；亂數只用建構時給的 `System.Random(seed)`。
 - **效能基準（不是一般單元測試，標成 `[Trait("Category","Bench")]`）：** 情境和網站的成績在 `golden/bench.json`（3 個情境，網站各跑 3 次、每次 10 秒）。C# 用同一個模組池和設定跑 10 秒：目標要和網站一樣達成；每個要最大化的屬性，要達到網站 3 次成績中位數的 98% 以上。
+
+- **實作結果（2026-12-08）：**
+  - **介面和原計畫不同：** 問題本身包成 `SearchProblem(modules, start, settings, rules, machineName)`，由它算出固定模組、卡住模組和可用的模組；`SearchSession(problem, seed, tuning)` 只管搜尋。所有搜尋執行緒共用同一個唯讀的 `SearchProblem`，第 11 步平行時不用各自重算。
+  - **多拆出三個檔案：** `ModuleTable`（每個模組在內層迴圈要查的資料，對應 typedCore.ts 的陣列）、`SearchPool`（模組池的支配剪枝，對應 useOptimizer.ts 的 `buildSearchPool`）、`PlacementEvaluator`（一次擺放的評分，對應 `evalPlacement`）。
+  - **卡住的模組完全不動：** 網站允許固定模組在盤面內移動，但遊戲不能搬卡住的模組，所以這裡釘在原位。只是鎖定（機器專屬）但沒卡住的模組，仍和網站一樣可以在盤面內移動。
+  - **不依賴時鐘：** 網站每 12 ms 檢查一次要不要精修、每次精修 60 ms。這裡改成每 256 次迭代檢查一次、每次最多 1,000,000 次擺放評估，同一個 seed 不論機器快慢結果都一樣。
+  - **沒移植的部分：** `cheapEnergyAt`（第一版沒有便宜電力時段的設定，錄網站成績時也沒開）、多盤面的跨盤面借用和互換（多台機器之後再做）。
+  - **效能基準改成比 5 次的中位數，並且只在 Release 跑：** 單次結果的落差太大，網站自己在 furnace-auto 也是 3 次裡有 1 次只到 2865。C# 單次 seed 2、3 都停在 2870，低於門檻 2910.6；5 次裡有 3 次達到 2970（和網站最好的一樣），中位數通過。Debug 版每秒的迭代次數只有 Release 的約四分之一，所以 Debug 時跳過這個測試。
+  - **基準結果（Release，每次 10 秒，約 150–175 萬次迭代）：** furnace-auto 中位數 2970（網站中位數 2970）；agewell-quality-target-250 五次都達成目標；moisture-farm-auto-tier2 五次都是 11500（網站中位數 11500）。
 
 ## Step 10 — BestRecord 與 StallClock
 

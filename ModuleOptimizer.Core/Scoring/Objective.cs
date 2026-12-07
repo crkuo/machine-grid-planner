@@ -80,6 +80,12 @@ namespace ModuleOptimizer.Core.Scoring
         public int TierOf(int s) => tierOfStat[s];
         public int RankCount => ranks;
 
+        // What a module is worth when a machine held only to targets counts what it holds (engine.ts `value`)
+        public double ValueOf(int module) => heldValue[module];
+
+        // A Learning Algorithm module (not an Overclock) still short of its cap: it only trains while it sits in a machine
+        public bool IsLearner(int module) => learner[module];
+
         // Whether every target is met
         public bool MeetsTargets(Stats totals)
         {
