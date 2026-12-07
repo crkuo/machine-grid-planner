@@ -18,11 +18,13 @@
 - [ ] `dotnet build` 成功，`dotnet test` 跑 0 個測試、綠燈
 
 ## Step 2 — 網站：把模組解析抽成純函式（重構，網站行為不變）
-- [ ] Red：在網站 repo 的 `tests/saveModuleDecode.test.mjs` 寫測試（透過 `tests/helpers/loadTs.mjs` 載入），涵蓋 8 種物品
-- [ ] Green：把解析程式搬進 `src/saveModuleDecode.ts`，`SaveFileImporter.tsx` 改成呼叫它
-- [ ] Refactor：只給模組解析用的 helper 跟著搬，不留重複的程式
-- [ ] 重構前後用同一個真實存檔各匯入一次，輸出的 `parsedInventory` 必須相同
-- [ ] `npm test`、`npm run lint`、`npm run build` 都通過
+- [x] Red：在網站 repo 的 `tests/saveModuleDecode.test.mjs` 寫測試（透過 `tests/helpers/loadTs.mjs` 載入），涵蓋 8 種物品
+- [x] Green：把解析程式搬進 `src/saveModuleDecode.ts`，`SaveFileImporter.tsx` 改成呼叫它
+- [x] Refactor：只給模組解析用的 helper 跟著搬，不留重複的程式
+- [x] 改動前的解析程式（取自 git）和新函式跑同一批 50,000 個隨機存檔物品：0 差異（這台沒有真實存檔，改用隨機比對）
+- [x] 真實存檔（第 118 天，182 個模組、24 台機器）用重構前後的整段匯入流程各跑一次：模組和機器結果完全相同
+- [x] `npm test`（16/16）、`npm run build` 通過；`npm run lint` 本來就有 146 個錯誤，改動後 138 個，新檔案 0 個
+- [x] 既有的 `saveImport.test.mjs` 在 Node 20 跑不起來，改用 `loadTs.mjs` 載入
 
 ## Step 3 — 網站：產生對照測資（工具步驟，沒有產品功能）
 - [ ] 在網站 repo 寫 `scripts/export-golden.mjs`（`--out ~/ps-assembler/golden`），產出 orientations、decode、board-stats 三份檔案

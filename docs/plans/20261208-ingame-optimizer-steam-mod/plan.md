@@ -108,6 +108,11 @@ Module/interface：`decodeSaveModule(item: SaveItem, ctx: { stuck: boolean }): D
 - **Green：** 把那段程式原樣搬進 `saveModuleDecode.ts`，`SaveFileImporter.tsx` 改成呼叫它。
 - **Refactor：** `tagValue`、`getIntValObj` 這類只給模組解析用的 helper 跟著搬過去；元件裡還要用的留在原處。這一步不能有重複的程式。
 - **驗證網站行為不變：** 在 `scratch/` 放一份真實存檔，重構前後各匯入一次，把 `parsedInventory` 去掉隨機 id 後輸出成 JSON，兩份必須完全相同。`npm test`、`npm run lint`、`npm run build` 都要通過。
+- **實作時的調整（2026-12-08）：**
+  - 開發機上沒有真實存檔，所以先改用隨機比對：從 git 取出改動前的解析程式，包成函式，和 `decodeSaveModule` 跑同一批 50,000 個隨機存檔物品，結果 0 差異。之後拿到真實存檔（第 118 天的存檔：182 個模組、24 台機器、34 個 Learning Algorithm、沒有卡住的模組），把重構前後的整段匯入流程各包成函式跑同一個存檔，`parsedInventory` 和機器結果完全相同。
+  - `npm run lint` 在改動前就有 146 個錯誤（多半是既有程式的 `any`），所以標準改成「不新增錯誤」：改動後 138 個，新檔案 0 個。
+  - 既有的 `tests/saveImport.test.mjs` 直接 import `.ts`，要 Node 22.6 以上；開發機和 CI 都是 Node 20，所以改用 `loadTs.mjs` 載入。
+  - 元件裡的 `tagValue` 還被工作類型判斷（`savedJobOf`）使用，所以留在元件。搬過去的是 `getShapeFromData`、`parseEffectStr`，以及合併成 `findTagValue` 的 `getTagStrObj`／`getIntValObj`。
 
 ## Step 3 — 網站：產生對照測資（工具步驟，沒有產品功能）
 

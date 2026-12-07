@@ -7,3 +7,6 @@ scratch/
 .idea/
 *.user
 TestResults/
+
+# Reference screenshots of other mods: kept locally, not redistributed
+docs/plans/*/assets/
