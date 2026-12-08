@@ -29,7 +29,9 @@ namespace ModuleOptimizer.Mod.UI
             (CardFilter.All, "全部"), (CardFilter.Performance, "效能"), (CardFilter.Quality, "品質"),
             (CardFilter.Efficiency, "效率"), (CardFilter.Special, "特殊"), (CardFilter.Placed, "已放入"),
         };
-        private const int Width = 1180;
+        private const int Width = 1240;
+        // The board and the comparison table need this much; the module list takes the rest of the width
+        private const float LeftWidth = 610f;
         private const int Height = 760;
         private const float UpdateEvery = 0.1f;
 
@@ -187,7 +189,8 @@ namespace ModuleOptimizer.Mod.UI
             b.BeginRow(16);
 
             // Left: board, comparison and settings
-            b.BeginColumn(6);
+            // Panels rather than columns: a column's width cannot be set. Their backgrounds are cleared once shown
+            b.BeginPanel(LeftWidth, -1f, TextAnchor.UpperLeft, 0f, 6f, "leftColumn");
             b.BeginRow(4);
             Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
             Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
@@ -198,7 +201,7 @@ namespace ModuleOptimizer.Mod.UI
             b.End();
 
             // Right: the Bag and the machine's own modules
-            b.BeginColumn(6);
+            b.BeginPanel(-1f, -1f, TextAnchor.UpperLeft, 0f, 6f, "rightColumn");
             b.BeginRow(4);
             Tab(b, $"我的 Bag（{bag?.Entries.Count ?? 0}）", showBag, () => { showBag = true; Rebuild(); });
             Tab(b, $"機器內模組（{pool.Candidates.Count(c => c.StartCells != null)}）", !showBag, () => { showBag = false; Rebuild(); });
@@ -230,6 +233,8 @@ namespace ModuleOptimizer.Mod.UI
             b.End();
 
             window = b.Show();
+            window.Get("leftColumn").SetImageColor(Color.clear);
+            window.Get("rightColumn").SetImageColor(Color.clear);
             grid = LayoutGridView.Bind(window, window.Get("path").text.font);
             grid.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
@@ -411,6 +416,7 @@ namespace ModuleOptimizer.Mod.UI
             b.BeginPanel(-1, 50, TextAnchor.MiddleLeft, 4, 0);
             b.BeginRow(8, TextAnchor.MiddleLeft);
             b.AddImage((Sprite)null!, ShapeIcon.Size, ShapeIcon.Size, iconId);
+            b.Last.SetFixedWidth(ShapeIcon.Size);
             Cell(b, row.Label, 40);
             b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
             // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
@@ -418,10 +424,10 @@ namespace ModuleOptimizer.Mod.UI
                 : !row.Fits ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>不能放進這台機器</color>"
                 : row.Location != machine.LocationPath ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>在 {LastPart(row.Location)}</color>"
                 : "";
-            Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 230);
+            Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 220);
             SingleLines(b.Last);
             var s = row.Module.BaseStats;
-            Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 140);
+            Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 130);
             SingleLines(b.Last);
             if (row.InMachine?.Uid != null)
             {
