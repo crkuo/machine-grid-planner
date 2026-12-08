@@ -100,8 +100,8 @@
 - [ ] 手動清單 1–7 全部通過（2026-12-08：1–4 通過；4a 的 M 鍵和 7 併入第 18 步的實測；5、6 等使用者下次正常睡覺存檔後，從記錄的「Bag loaded: N modules」確認，使用者不想為了測試睡覺）
 
 ## Step 18 — 視窗與設定（OptimizerWindow、SettingsRepository）
-- [ ] 照 `layout-design.png` 實作視窗
-- [ ] 實作 SettingsRepository
+- [x] 照 `layout-design.png` 實作視窗（遊戲內外觀待確認）
+- [x] 實作 SettingsRepository
 - [ ] 手動驗證情境 4、5
 
 ## Step 19 — 串接求解（開始、停止、即時更新）

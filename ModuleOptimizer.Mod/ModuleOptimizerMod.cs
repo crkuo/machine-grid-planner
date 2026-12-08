@@ -1,7 +1,9 @@
 using System;
+using System.Linq;
 using ModuleOptimizer.Core.Bags;
 using ModuleOptimizer.Core.Modules;
 using ModuleOptimizer.Core.Rules;
+using ModuleOptimizer.Core.Snapshots;
 using ModuleOptimizer.Mod.Debug;
 using ModuleOptimizer.Mod.Game;
 using ModuleOptimizer.Mod.Controls;
@@ -25,6 +27,7 @@ namespace ModuleOptimizer.Mod
         private GameInventoryReader reader = null!;
         private BagRepository bags = null!;
         private Toast toast = null!;
+        private OptimizerWindow optimizer = null!;
         private GameObject? host;
         private KeyCode spareKey = KeyCode.M;
         // Null until a run is loaded, and when the save's Bag could not be read (so it is never overwritten)
@@ -38,6 +41,8 @@ namespace ModuleOptimizer.Mod
             reader = new GameInventoryReader(rules);
             bags = new BagRepository(Id, decoder);
             toast = new Toast(Id);
+            optimizer = new OptimizerWindow(Id, rules, decoder, new SettingsRepository(Id, rules), bags, new ModBackgroundRunner(Id),
+                () => bag, Endpoint);
             spareKey = (KeyCode)PlayerPrefs.GetInt(SpareKeyPref, (int)KeyCode.M);
             log.Log("Loaded");
         }
@@ -49,7 +54,11 @@ namespace ModuleOptimizer.Mod
             var watcher = host.AddComponent<InputWatcher>();
             watcher.SpareKey = () => spareKey;
             watcher.OnPressed = () => Endpoint("key", OnKey);
-            watcher.OnFrame = () => toast.Tick();
+            watcher.OnFrame = () =>
+            {
+                toast.Tick();
+                Endpoint("search", optimizer.Tick);
+            };
 
             ModHook.OnGameLoadedInit += OnGameLoaded;
             ModHelper.AddGameOptionKeyBind(Id, ModHelper.OPTION_SECTION_KEYBIND, "spare_key",
@@ -69,6 +78,7 @@ namespace ModuleOptimizer.Mod
             ModHook.OnGameLoadedInit -= OnGameLoaded;
             ModHelper.RemoveGameOptions(Id);
             toast.Close();
+            optimizer.Close();
             if (host != null) UnityEngine.Object.Destroy(host);
             bag = null;
             log.Log("Disabled");
@@ -76,6 +86,7 @@ namespace ModuleOptimizer.Mod
 
         private void OnGameLoaded() => Endpoint("load", () =>
         {
+            optimizer.Close();
             bag = null;
             bag = bags.Load();
             log.Log($"Bag loaded: {bag.Entries.Count} modules");
@@ -100,12 +111,22 @@ namespace ModuleOptimizer.Mod
             toast.Show(Describe(action));
         }
 
-        // Step 18 opens the optimizer window here; until then it shows what the window would start from
         private void OpenMachine(GameItem machine)
         {
             var snapshot = reader.ReadMachine(machine)!;
             log.Log($"Machine {snapshot.Name} at {snapshot.LocationPath}: stage {snapshot.UpgradeStage?.ToString() ?? "none"}, {snapshot.Modules.Count} items in the bay");
-            toast.Show($"{snapshot.Name}：機器內 {snapshot.Modules.Count} 個物品");
+            // The bay the game reports is used; a layout the rules disagree with is worth knowing about
+            var expected = rules.LockedCells(rules.Tier(snapshot.Name, snapshot.UpgradeStage));
+            if (snapshot.BlockedCells != null && !snapshot.BlockedCells.SequenceEqual(expected))
+                log.Log($"Warning: {snapshot.Name}'s bay blocks {string.Join(",", snapshot.BlockedCells)}; its stage implies {string.Join(",", expected)}");
+            var owned = reader.OwnedById();
+            optimizer.Open(snapshot, uid => owned.TryGetValue(uid, out var item) ? Current(item) : null);
+        }
+
+        private CurrentItem Current(GameItem item)
+        {
+            var snapshot = reader.ReadItem(item);
+            return new CurrentItem(snapshot, reader.LocationPath(item), reader.IsStuckInMachine(item, snapshot));
         }
 
         private static string Describe(BagAction action)

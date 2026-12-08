@@ -38,7 +38,7 @@ namespace ModuleOptimizer.Core.Search
         public static CandidatePool Build(MachineSnapshot machine, Bag bag, MachineRules rules, ModuleDecoder decoder,
             Func<long, CurrentItem?> currentItemByUid)
         {
-            var start = Board.WithLocked(rules.LockedCells(rules.Tier(machine.Name, machine.UpgradeStage)));
+            var start = Board.WithLocked(machine.BlockedCells ?? rules.LockedCells(rules.Tier(machine.Name, machine.UpgradeStage)));
             var candidates = new List<Candidate>();
             var counted = new HashSet<long>();
             var machineNumber = 0;

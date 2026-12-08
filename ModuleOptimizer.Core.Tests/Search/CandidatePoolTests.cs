@@ -138,6 +138,16 @@ namespace ModuleOptimizer.Core.Tests.Search
             Assert.Equal(Board.Locked, pool.Start[21]);
         }
 
+        // The bay the game reports wins over the stage's layout: a furnace without a stage tag can still have an upgraded bay
+        [Fact]
+        public void TheBaysOwnBlockedCellsWin()
+        {
+            var machine = new MachineSnapshot(Furnace, "Base > Furnace 1", upgradeStage: null, new PlacedSnapshot[0], blockedCells: new[] { 0, 6, 28, 34 });
+            var pool = CandidatePool.Build(machine, new Bag(Decoder), Rules, Decoder, Nowhere);
+            var locked = Enumerable.Range(0, Board.CellCount).Where(c => pool.Start[c] == Board.Locked).ToList();
+            Assert.Equal(new[] { 0, 6, 28, 34 }, locked);
+        }
+
         [Fact]
         public void LockedCellsFollowTheUpgradeStage()
         {

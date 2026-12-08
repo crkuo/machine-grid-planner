@@ -405,6 +405,14 @@ Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgr
   - 換一個存檔，同種機器的設定仍然相同。
   - 沒改過的機器種類顯示網站的預設值。
 
+- **實作結果（2026-12-08）：**
+  - 視窗在玩家每次操作時整個重建（同一個 id 重開，保留拖曳後的位置）；搜尋中只更新盤面、比較值、擺放清單和狀態列，每秒最多 10 次。原因：官方元件沒有提供清掉內容再重登元件的方式，重登會在記錄裡留下大量警告。
+  - 盤面格子用無貼圖的 Image 上色，標籤是自己加在格子上的 TextMeshPro 文字，字型取自視窗裡的官方標籤。
+  - 封鎖格以遊戲回報的格子為準（`MachineSnapshot.BlockedCells`，Core 有測試），和規則不一致時寫警告到記錄。
+  - 屬性名稱用遊戲中文介面的「效能／品質／效率」（存檔裡的模組名稱）。
+  - 和設計圖不同：優先順序用下拉選單（1–3），不做拖曳；卡片沒有形狀小圖；「永遠置頂」和「選項…」沒做（備用鍵已在遊戲按鍵設定裡）。清空 Bag 要在 3 秒內按兩次。
+  - 第 19 步的開始、停止和即時更新一起做了，兩步一起在遊戲內驗證。
+
 ## Step 19 — 串接求解（開始、停止、即時更新）
 
 File(s)：`ModuleOptimizer.Mod/UI/OptimizerWindow.cs`、`ModuleOptimizer.Mod/ModuleOptimizerMod.cs`

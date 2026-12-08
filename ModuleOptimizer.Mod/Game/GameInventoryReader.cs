@@ -42,7 +42,7 @@ namespace ModuleOptimizer.Mod.Game
             var placed = new List<PlacedSnapshot>();
             foreach (var child in bay.childItems)
                 placed.Add(new PlacedSnapshot(ReadItem(child), CellsOf(child.modifiedShape)));
-            return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed);
+            return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed, BlockedCells(bay));
         }
 
         public bool HasModuleBay(GameItem item) => ModuleBay(item) != null;
@@ -98,6 +98,17 @@ namespace ModuleOptimizer.Mod.Game
         {
             var dict = machine.state?.dict;
             return dict != null && dict.TryGetValue(UpgradeStageTag, out var tag) && tag != null ? tag.valueInt : (int?)null;
+        }
+
+        // The 7x5 cells the bay does not have: outside its shape (the Evaporator's is 4x4) or marked 1 in it
+        private static IReadOnlyList<int> BlockedCells(GameGridInventory bay)
+        {
+            var shape = bay.inventoryShape;
+            var blocked = new List<int>();
+            for (var y = 0; y < 5; y++)
+                for (var x = 0; x < BoardWidth; x++)
+                    if (shape == null || x >= shape.width || y >= shape.height || shape.GetLocal(x, y) != 0) blocked.Add(y * BoardWidth + x);
+            return blocked;
         }
 
         private static ItemShape? ReadShape(GridShape? shape)

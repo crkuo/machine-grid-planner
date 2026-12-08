@@ -1,0 +1,498 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using ModuleOptimizer.Core.Bags;
+using ModuleOptimizer.Core.Boards;
+using ModuleOptimizer.Core.Modules;
+using ModuleOptimizer.Core.Presentation;
+using ModuleOptimizer.Core.Rules;
+using ModuleOptimizer.Core.Scoring;
+using ModuleOptimizer.Core.Search;
+using ModuleOptimizer.Core.Snapshots;
+using ModuleOptimizer.Mod.Storage;
+using UnityEngine;
+
+namespace ModuleOptimizer.Mod.UI
+{
+    /* The optimizer window for one machine: the board (current or optimized), the placement list, the comparison table with the
+     * settings, the Bag, and the search controls. It is rebuilt whole on every change the player makes; while a search runs only the
+     * board, the comparison values, the placement rows and the status bar are updated, at most ten times a second
+     */
+    public sealed class OptimizerWindow
+    {
+        private static readonly string[] StatNames = { "效能", "品質", "效率" };
+        private static readonly StatMode[] AllModes = { StatMode.Auto, StatMode.Target, StatMode.Off };
+        private enum CardFilter { All, Performance, Quality, Efficiency, Special, Placed }
+        private static readonly (CardFilter Filter, string Name)[] Filters =
+        {
+            (CardFilter.All, "全部"), (CardFilter.Performance, "效能"), (CardFilter.Quality, "品質"),
+            (CardFilter.Efficiency, "效率"), (CardFilter.Special, "特殊"), (CardFilter.Placed, "已放入"),
+        };
+        private const int Width = 1180;
+        private const int Height = 760;
+        private const float UpdateEvery = 0.1f;
+
+        private readonly string windowId;
+        private readonly MachineRules rules;
+        private readonly ModuleDecoder decoder;
+        private readonly SettingsRepository settingsRepo;
+        private readonly BagRepository bagRepo;
+        private readonly IBackgroundRunner runner;
+        private readonly Func<Bag?> currentBag;
+        // Wraps every button callback in the mod's endpoint, so a failure is logged and shown instead of lost in Unity's UI code
+        private readonly Action<string, Action> endpoint;
+
+        private MachineSnapshot machine = null!;
+        private Func<long, CurrentItem?> currentItem = null!;
+        private CandidatePool pool = null!;
+        private ObjectiveSettings settings = null!;
+        private BoardStats currentStats;
+        private Vector2 position = new Vector2(0, 20);
+
+        private bool showOptimized;
+        private bool showBag = true;
+        private CardFilter filter = CardFilter.All;
+        private float clearArmedUntil = -1f;
+
+        private ParallelSearch? search;
+        private SearchProgress? latest;
+        // The last finished search's result, kept until the inputs change
+        private SearchProgress? result;
+        private string? notice;
+        private float nextUpdate;
+
+        private CustomUIWindow? window;
+        private LayoutGridView? grid;
+
+        public OptimizerWindow(string modId, MachineRules rules, ModuleDecoder decoder, SettingsRepository settingsRepo, BagRepository bagRepo,
+            IBackgroundRunner runner, Func<Bag?> currentBag, Action<string, Action> endpoint)
+        {
+            windowId = modId + ".optimizer";
+            this.rules = rules;
+            this.decoder = decoder;
+            this.settingsRepo = settingsRepo;
+            this.bagRepo = bagRepo;
+            this.runner = runner;
+            this.currentBag = currentBag;
+            this.endpoint = endpoint;
+        }
+
+        public bool IsOpen => window != null && window.IsAlive;
+
+        public void Open(MachineSnapshot machine, Func<long, CurrentItem?> currentItem)
+        {
+            StopSearch();
+            this.machine = machine;
+            this.currentItem = currentItem;
+            settings = settingsRepo.Load(machine.Name);
+            showOptimized = false;
+            filter = CardFilter.All;
+            InputsChanged(null);
+        }
+
+        // Called every frame by the mod's component
+        public void Tick()
+        {
+            if (search == null || !IsOpen || Time.unscaledTime < nextUpdate) return;
+            nextUpdate = Time.unscaledTime + UpdateEvery;
+            latest = search.Poll(NowMs());
+            if (!latest.Finished) { ShowLive(latest); return; }
+            search = null;
+            if (latest.Error != null) throw new InvalidOperationException("The search failed: " + latest.Error.Message, latest.Error);
+            result = latest.Best != null ? latest : null;
+            notice = result == null ? "沒有找到可行的版面" : null;
+            Rebuild();
+        }
+
+        public void Close()
+        {
+            StopSearch();
+            CustomUIManager.Instance?.CloseWindow(windowId);
+            window = null;
+        }
+
+        private void StartSearch()
+        {
+            StopSearch();
+            result = null;
+            notice = null;
+            var workers = Math.Max(1, Math.Min(8, Environment.ProcessorCount - 2));
+            search = ParallelSearch.Start(pool.ToProblem(settings), workers, runner, Environment.TickCount, NowMs());
+            showOptimized = true;
+            Rebuild();
+        }
+
+        private void StopSearch()
+        {
+            search?.Stop();
+            // Leave the polling to Tick: the search reports its final best once its workers have ended
+        }
+
+        // The Bag, the settings or the machine changed: the old result no longer answers the question
+        private void InputsChanged(string? why)
+        {
+            if (search != null) { search.Stop(); search = null; }
+            result = null;
+            latest = null;
+            notice = why;
+            var bag = currentBag() ?? new Bag(decoder);
+            pool = CandidatePool.Build(machine, bag, rules, decoder, currentItem);
+            currentStats = new BoardStatsCalculator(pool.Candidates.Select(c => c.Module).ToList()).Calculate(pool.Start);
+            Rebuild();
+        }
+
+        private SearchProgress? Shown => search != null ? latest : result;
+
+        private void Rebuild()
+        {
+            if (window != null && window.IsAlive) position = window.Rect.anchoredPosition;
+            var bag = currentBag();
+            var shown = Shown;
+            var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
+            var bestStats = shown?.Best != null ? shown.Stats : currentStats;
+
+            var b = CustomUIManager.Window(windowId, $"Module Optimizer · {machine.Name}", CustomUIManager.LAYER_PAPER)
+                .UseMachineryStyle()
+                .SetSize(Width, Height)
+                .SetPosition(position)
+                .SetDraggable(true)
+                .SetCloseOnEscape(true)
+                .OnClose(() => endpoint("close", () => { StopSearch(); search = null; window = null; }));
+
+            b.AddLabel($"{machine.LocationPath} · {StageText()} · {pool.Candidates.Count} 個候選模組", "path");
+            b.BeginRow(16);
+
+            // Left: board, placement list, comparison and settings
+            b.BeginColumn(6);
+            b.BeginRow(4);
+            Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
+            Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
+            b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "", "boardNote");
+            b.End();
+            b.BeginRow(10);
+            LayoutGridView.Build(b);
+            b.BeginColumn(2);
+            b.AddLabel($"擺放順序（{pool.Candidates.Count}）");
+            b.BeginScroll(LayoutGridView.CellSize * 5);
+            for (var i = 0; i < pool.Candidates.Count; i++) b.AddLabel("", "place" + i);
+            b.End();
+            b.End();
+            b.End();
+            BuildComparison(b);
+            b.End();
+
+            // Right: the Bag and the machine's own modules
+            b.BeginColumn(6);
+            b.BeginRow(4);
+            Tab(b, $"我的 Bag（{bag?.Entries.Count ?? 0}）", showBag, () => { showBag = true; Rebuild(); });
+            Tab(b, $"機器內模組（{pool.Candidates.Count(c => c.StartCells != null)}）", !showBag, () => { showBag = false; Rebuild(); });
+            b.End();
+            b.AddLabel(bag == null
+                ? "Bag 還沒載入：請先載入存檔"
+                : "在模組上按滾輪（或備用鍵）加入 Bag；Bag 的變更會在下次存檔（睡覺）時保存", "bagHint");
+            b.BeginRow(4);
+            foreach (var (f, name) in Filters) Tab(b, name, filter == f, () => { filter = f; Rebuild(); });
+            b.End();
+            b.BeginScroll(400);
+            b.BeginGrid(3, 168, 92, 6);
+            foreach (var card in Cards(bag, shown?.Best)) BuildCard(b, card);
+            b.End();
+            b.End();
+            b.End();
+
+            b.End();
+
+            // Bottom: status and controls
+            b.BeginRow(10);
+            b.AddLabel("", "status");
+            b.AddProgressBar(0f, "stall");
+            b.End();
+            b.BeginRow(10);
+            Button(b, search == null ? "▶ 開始最佳化" : "▶ 重新開始", StartSearch, "start");
+            Button(b, "■ 停止", () => { StopSearch(); Rebuild(); }, "stop");
+            b.AddFlexibleSpace();
+            Button(b, Time.unscaledTime < clearArmedUntil ? "再按一次確認清空" : "清空 Bag…", ClearBag, "clear");
+            b.End();
+
+            window = b.Show();
+            grid = LayoutGridView.Bind(window, window.Get("path").text.font);
+            grid.Show(board, pool.Candidates);
+            window.Get("stop").SetInteractable(search != null);
+            window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
+            ShowValues(showOptimized && shown?.Best != null ? board : pool.Start, bestStats);
+            ShowStatus(shown);
+        }
+
+        private void BuildComparison(CustomUIBuilder b)
+        {
+            b.AddLabel("比較");
+            b.BeginRow(6);
+            Cell(b, "屬性", 60);
+            Cell(b, "目前", 70);
+            Cell(b, "最佳化後", 80);
+            Cell(b, "計分方式", 230);
+            Cell(b, "目標 %", 90);
+            Cell(b, "優先", 70);
+            b.End();
+            foreach (var s in Enumerable.Range(0, 3).OrderBy(s => settings.Priority[s]).ThenBy(s => s))
+            {
+                var stat = s;
+                b.BeginRow(6);
+                Cell(b, StatNames[stat], 60);
+                Cell(b, "", 70, "now" + stat);
+                Cell(b, "", 80, "after" + stat);
+                b.BeginRow(2);
+                foreach (var mode in AllModes)
+                {
+                    var m = mode;
+                    Tab(b, m.ToString(), settings.Modes[stat] == m, () => SetMode(stat, m));
+                }
+                b.End();
+                b.AddInput("—", settings.Targets[stat]?.ToString(CultureInfo.InvariantCulture) ?? "",
+                    text => endpoint("target", () => SetTarget(stat, text)), "target" + stat);
+                b.Last.SetPreferredSize(90, 30);
+                b.AddDropdown(new[] { "1", "2", "3" }, Math.Min(settings.Priority[stat], 3) - 1,
+                    index => endpoint("priority", () => SetPriority(stat, index + 1)), "priority" + stat);
+                b.Last.SetPreferredSize(70, 30);
+                b.End();
+            }
+            b.AddLabel("", "targets");
+        }
+
+        private void ShowValues(Board board, BoardStats shownStats)
+        {
+            var rows = ResultPresenter.Comparison(currentStats, shownStats, settings);
+            foreach (var row in rows)
+            {
+                window!.Get("now" + row.Stat).SetText(row.CurrentText);
+                window.Get("after" + row.Stat).SetText(row.BestText).SetTextColor(row.Best > row.Current ? Palette.Mint : Palette.Text);
+            }
+            var targets = ResultPresenter.Targets(shownStats, settings);
+            window!.Get("targets").SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
+                $"{(t.Met ? "已達成" : "未達成")}：{StatNames[t.Stat]} ≥ {t.Target.ToString(CultureInfo.InvariantCulture)}%")));
+
+            var placements = ResultPresenter.Placements(board, pool.Candidates);
+            for (var i = 0; i < pool.Candidates.Count; i++)
+                window.Get("place" + i).SetText(i < placements.Count ? $"{placements[i].Label,-4} {placements[i].Name}  {placements[i].Position}" : "");
+        }
+
+        private void ShowLive(SearchProgress progress)
+        {
+            if (progress.Best != null && showOptimized)
+            {
+                grid!.Show(progress.Best, pool.Candidates);
+                ShowValues(progress.Best, progress.Stats);
+                window!.Get("boardNote").SetText("");
+            }
+            ShowStatus(progress);
+        }
+
+        private void ShowStatus(SearchProgress? progress)
+        {
+            string text;
+            if (search != null && progress != null)
+                text = $"搜尋中：已評估 {progress.Evaluated:N0} 個版面 · 背景 {search.WorkerCount} 組搜尋";
+            else if (progress != null)
+                text = $"已完成：評估 {progress.Evaluated:N0} 個版面" + (notice != null ? " · " + notice : "");
+            else
+                text = notice ?? "按「開始最佳化」找出這台機器的最佳版面";
+            window!.Get("status").SetText(text);
+            var stall = search != null && progress != null ? (float)progress.StallProgress : 0f;
+            window.Get("stall").SetProgress(stall, search != null ? "停滯到滿格時自動結束" : "");
+        }
+
+        private sealed class Card
+        {
+            public Card(Module module, string label, string location, bool removable, int? bagNumber, bool placed, bool fits)
+            {
+                Module = module;
+                Label = label;
+                Location = location;
+                Removable = removable;
+                BagNumber = bagNumber;
+                Placed = placed;
+                Fits = fits;
+            }
+
+            public Module Module { get; }
+            public string Label { get; }
+            public string Location { get; }
+            public bool Removable { get; }
+            public int? BagNumber { get; }
+            public bool Placed { get; }
+            public bool Fits { get; }
+        }
+
+        private IEnumerable<Card> Cards(Bag? bag, Board? best)
+        {
+            var placed = new HashSet<int>();
+            if (best != null)
+                for (var c = 0; c < Board.CellCount; c++)
+                    if (best[c] >= 0) placed.Add(best[c]);
+
+            IEnumerable<Card> cards;
+            if (showBag)
+            {
+                cards = (bag?.Entries ?? (IReadOnlyList<BagEntry>)Array.Empty<BagEntry>()).Select(entry =>
+                {
+                    var index = IndexOf(c => c.BagNumber == entry.Number);
+                    var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
+                    var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
+                    return new Card(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), index >= 0);
+                });
+            }
+            else
+            {
+                cards = pool.Candidates.Select((c, i) => (c, i)).Where(p => p.c.StartCells != null)
+                    .Select(p => new Card(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), true));
+            }
+            return cards.Where(Matches);
+        }
+
+        private int IndexOf(Func<Candidate, bool> match)
+        {
+            for (var i = 0; i < pool.Candidates.Count; i++)
+                if (match(pool.Candidates[i])) return i;
+            return -1;
+        }
+
+        private bool Matches(Card card) => filter switch
+        {
+            CardFilter.Performance => card.Module.BaseStats.Performance > 0,
+            CardFilter.Quality => card.Module.BaseStats.Quality > 0,
+            CardFilter.Efficiency => card.Module.BaseStats.Efficiency > 0,
+            CardFilter.Special => rules.IsSpecial(card.Module) || card.Module.Effects.Count > 0,
+            CardFilter.Placed => card.Placed,
+            _ => true,
+        };
+
+        private void BuildCard(CustomUIBuilder b, Card card)
+        {
+            b.BeginPanel(168, 92, TextAnchor.UpperLeft, 6, 2);
+            b.BeginRow(4);
+            b.AddLabel(card.Label);
+            b.Last.SetTextColor(card.Placed ? Palette.Mint : Palette.Text);
+            b.AddFlexibleSpace();
+            if (card.Removable && card.BagNumber.HasValue)
+            {
+                var number = card.BagNumber.Value;
+                Button(b, "✕", () => RemoveFromBag(number), null, 28);
+            }
+            b.End();
+            b.AddLabel(card.Module.DisplayName);
+            var s = card.Module.BaseStats;
+            b.AddLabel($"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}");
+            var note = !card.Fits ? "不能放進這台機器"
+                : card.Location != machine.LocationPath ? "在 " + LastPart(card.Location)
+                : "";
+            if (note.Length > 0)
+            {
+                b.AddLabel(note);
+                b.Last.SetTextColor(card.Fits ? Palette.Dim : Palette.Warn);
+            }
+            b.End();
+        }
+
+        private void SetMode(int stat, StatMode mode)
+        {
+            var modes = (StatMode[])settings.Modes.Clone();
+            var targets = (double?[])settings.Targets.Clone();
+            modes[stat] = mode;
+            // A stat put on Target starts from what the machine has now
+            if (mode == StatMode.Target && !targets[stat].HasValue)
+                targets[stat] = Math.Truncate(Objective.Value(currentStats.Totals, stat));
+            SaveSettings(new ObjectiveSettings(modes, targets, settings.Priority));
+        }
+
+        private void SetTarget(int stat, string text)
+        {
+            var trimmed = text.Trim().TrimEnd('%').Trim();
+            if (trimmed.Length == 0 || !double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
+            {
+                notice = $"目標要填數字（{StatNames[stat]}）";
+                Rebuild();
+                return;
+            }
+            var modes = (StatMode[])settings.Modes.Clone();
+            var targets = (double?[])settings.Targets.Clone();
+            modes[stat] = StatMode.Target;
+            targets[stat] = value;
+            SaveSettings(new ObjectiveSettings(modes, targets, settings.Priority));
+        }
+
+        private void SetPriority(int stat, int rank)
+        {
+            var priority = (int[])settings.Priority.Clone();
+            priority[stat] = rank;
+            SaveSettings(new ObjectiveSettings(settings.Modes, settings.Targets, priority));
+        }
+
+        private void SaveSettings(ObjectiveSettings changed)
+        {
+            settings = changed;
+            settingsRepo.Save(machine.Name, settings);
+            InputsChanged(null);
+        }
+
+        private void RemoveFromBag(int number)
+        {
+            var bag = currentBag() ?? throw new InvalidOperationException("The Bag is not loaded");
+            bag.Remove(number);
+            bagRepo.Save(bag);
+            InputsChanged(null);
+        }
+
+        // Two presses within three seconds, so one stray click does not empty the Bag
+        private void ClearBag()
+        {
+            var bag = currentBag() ?? throw new InvalidOperationException("The Bag is not loaded");
+            if (Time.unscaledTime >= clearArmedUntil)
+            {
+                clearArmedUntil = Time.unscaledTime + 3f;
+                Rebuild();
+                return;
+            }
+            clearArmedUntil = -1f;
+            foreach (var number in bag.Entries.Select(e => e.Number).ToList()) bag.Remove(number);
+            bagRepo.Save(bag);
+            InputsChanged("Bag 已清空");
+        }
+
+        private void Tab(CustomUIBuilder b, string text, bool selected, Action onClick)
+        {
+            Button(b, text, onClick, null);
+            if (!selected) return;
+            b.Last.SetImageColor(Palette.Selected);
+            b.Last.SetTextColor(Palette.Mint);
+        }
+
+        private void Button(CustomUIBuilder b, string text, Action onClick, string? id, float width = -1f)
+        {
+            b.AddButton(text, () => endpoint(text, onClick), id!);
+            if (width > 0) b.Last.SetPreferredSize(width, 28);
+        }
+
+        private static void Cell(CustomUIBuilder b, string text, float width, string? id = null)
+        {
+            b.AddLabel(text, id!);
+            b.Last.SetFixedWidth(width);
+        }
+
+        private string StageText() => machine.UpgradeStage.HasValue ? $"擴充 {machine.UpgradeStage.Value} 次" : "沒有擴充資料";
+
+        private static string Whole(double value)
+        {
+            var whole = (long)Math.Truncate(value);
+            return (whole > 0 ? "+" : "") + whole.ToString(CultureInfo.InvariantCulture);
+        }
+
+        private static string LastPart(string path)
+        {
+            var i = path.LastIndexOf(" > ", StringComparison.Ordinal);
+            return i < 0 ? path : path.Substring(i + 3);
+        }
+
+        private static long NowMs() => (long)(Time.realtimeSinceStartupAsDouble * 1000);
+    }
+}

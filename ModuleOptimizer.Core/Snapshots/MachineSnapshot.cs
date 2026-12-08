@@ -6,8 +6,10 @@ namespace ModuleOptimizer.Core.Snapshots
     // A machine as the window opened it: what it is, how far it is upgraded, and what sits in its bay. Copied on the main thread
     public sealed class MachineSnapshot
     {
-        public MachineSnapshot(string name, string locationPath, int? upgradeStage, IReadOnlyList<PlacedSnapshot> modules)
+        public MachineSnapshot(string name, string locationPath, int? upgradeStage, IReadOnlyList<PlacedSnapshot> modules,
+            IReadOnlyList<int>? blockedCells = null)
         {
+            BlockedCells = blockedCells;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             LocationPath = locationPath ?? throw new ArgumentNullException(nameof(locationPath));
             UpgradeStage = upgradeStage;
@@ -19,6 +21,10 @@ namespace ModuleOptimizer.Core.Snapshots
         public string LocationPath { get; }
         public int? UpgradeStage { get; }
         public IReadOnlyList<PlacedSnapshot> Modules { get; }
+        /* The bay's missing cells as the game reports them (row-major, 7 a row), when known. They win over the layout the upgrade stage
+         * implies: the stage tag can be missing (a furnace in the player's save has none) while the bay is what the player sees
+         */
+        public IReadOnlyList<int>? BlockedCells { get; }
     }
 
     // An item in the bay and the cells it covers (row-major, 7 a row)
