@@ -250,7 +250,7 @@ namespace ModuleOptimizer.Mod.UI
         }
 
         // Column widths of the comparison table, shared by its header and its rows so they line up
-        private const float StatCol = 44f, NowCol = 66f, AfterCol = 70f, ModeCol = 50f, TargetCol = 66f, PriorityCol = 54f, RowHeight = 30f;
+        private const float StatCol = 44f, NowCol = 66f, AfterCol = 70f, ModeCol = 56f, TargetCol = 60f, PriorityCol = 54f, RowHeight = 30f;
         private const float ModeGap = 2f;
 
         private void BuildComparison(CustomUIBuilder b)
@@ -455,6 +455,8 @@ namespace ModuleOptimizer.Mod.UI
             var s = row.Module.BaseStats;
             Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 130);
             SingleLines(b.Last);
+            // The buttons sit at the row's right end
+            b.AddFlexibleSpace();
             if (row.InMachine?.Uid != null)
             {
                 var uid = row.InMachine.Uid.Value;
