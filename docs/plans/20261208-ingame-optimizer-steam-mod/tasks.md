@@ -14,7 +14,7 @@
 
 ## Step 1 — 建立 .NET 專案骨架（不加功能）
 - [x] 安裝 .NET 8 SDK（8.0.428，用官方 `dotnet-install.sh` 裝在不提交的 `.dotnet/`）
-- [x] 建 `ModuleOptimizer.sln`、三個 csproj、`Directory.Build.props`、`.gitignore`
+- [x] 建 `MachineGridPlanner.sln`、三個 csproj、`Directory.Build.props`、`.gitignore`
 - [x] `dotnet build` 成功（0 警告、0 錯誤），`dotnet test` 跑 0 個測試、結束碼 0；`golden/` 會複製到測試的輸出資料夾
 
 ## Step 2 — 從網站一次性匯出對照資料（已完成，網站不改動）
@@ -25,7 +25,7 @@
 ## Step 3 — 凍結的對照資料（已完成）
 - [x] `golden/orientations.json`、`decode.json`（2,011 筆）、`decode-save.json`（182 個模組 + 36 個看起來像模組的物品）、`board-stats.json`（300 個盤面）
 - [x] `golden/bench.json`：3 個情境的網站成績（各 3 次 × 10 秒）
-- [x] `ModuleOptimizer.Core/Data/machine-rules.json`：12 種機器、49 種模組、封鎖格、41 個物品名稱
+- [x] `MachineGridPlanner.Core/Data/machine-rules.json`：12 種機器、49 種模組、封鎖格、41 個物品名稱
 - [x] 連跑兩次輸出逐位元組相同；之後不再重新產生
 
 ## Step 4 — ModuleShapes
@@ -85,7 +85,7 @@
 - [x] Refactor：數值格式化只寫在一處
 
 ## Step 15 — 模組進入點與載入（只能在遊戲內驗證）
-- [x] 寫 manifest.xml、`ModuleOptimizerMod`、`ModBackgroundRunner`
+- [x] 寫 manifest.xml、`MachineGridPlannerMod`、`ModBackgroundRunner`
 - [x] `mod-scan` 不需要任何權限，也沒有 DEPRECATED 行（2026-12-08：第一次啟用時遊戲以完整規則審核，`trust=Match caps=none`；掃描報告全文沒存到，第 20 步發布前再跑一次 `mod-scan`）
 - [x] 啟用並重開遊戲後，ModLog 有載入紀錄
 

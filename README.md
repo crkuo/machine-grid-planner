@@ -2,7 +2,7 @@
 
 *Probably Stolen* 的遊戲內模組最佳化工具：用遊戲官方的模組載入器，透過 Steam 工作坊發布。在遊戲裡挑模組、對著機器按一個鍵，就能算出最好的擺法，不再需要存檔、匯入網站、再匯出回遊戲。
 
-規則和計分移植自既有的 *Probably Stolen* 模組最佳化網站。兩個 repo 互不依賴：網站算出的對照資料在 2026-12-08 一次性匯出到 `golden/` 和 `ModuleOptimizer.Core/Data/machine-rules.json` 後就凍結，C# 版必須和它逐項相同。從此本 repo 自己就是規則的標準，網站之後的改動不會自動帶過來。
+規則和計分移植自既有的 *Probably Stolen* 模組最佳化網站。兩個 repo 互不依賴：網站算出的對照資料在 2026-12-08 一次性匯出到 `golden/` 和 `MachineGridPlanner.Core/Data/machine-rules.json` 後就凍結，C# 版必須和它逐項相同。從此本 repo 自己就是規則的標準，網站之後的改動不會自動帶過來。
 
 ## 狀態
 
@@ -22,9 +22,9 @@
 
 | 路徑 | 內容 |
 |---|---|
-| `ModuleOptimizer.Core/` | 純邏輯，`netstandard2.1`。不參照遊戲、不開執行緒 |
-| `ModuleOptimizer.Core.Tests/` | xUnit 測試，`net8.0`，在 Linux 上也能跑 |
-| `ModuleOptimizer.Mod/` | 遊戲內的部分，參照遊戲的 DLL |
+| `MachineGridPlanner.Core/` | 純邏輯，`netstandard2.1`。不參照遊戲、不開執行緒 |
+| `MachineGridPlanner.Core.Tests/` | xUnit 測試，`net8.0`，在 Linux 上也能跑 |
+| `MachineGridPlanner.Mod/` | 遊戲內的部分，參照遊戲的 DLL |
 | `golden/` | 從網站一次性匯出、凍結的對照資料（解析、盤面數值、形狀方向、效能基準） |
 | `tools/diagrams/` | 產生版面設計圖和線框圖的腳本（draw.io） |
 | `tools/icons/` | 畫標題列圖示和工作坊預覽圖的腳本 |
@@ -41,10 +41,10 @@ bash dotnet-install.sh --channel 8.0 --install-dir .dotnet --no-path
 export DOTNET_ROOT=$PWD/.dotnet PATH=$PWD/.dotnet:$PATH
 
 dotnet build
-dotnet test ModuleOptimizer.Core.Tests --filter "Category!=Bench"
+dotnet test MachineGridPlanner.Core.Tests --filter "Category!=Bench"
 ```
 
-`ModuleOptimizer.Mod` 要參照遊戲本身的 DLL，所以要在裝了遊戲的 Windows 電腦上設定 `PS_MANAGED_DIR`，指到 `...\Probably Stolen_Data\Managed`。沒設定時，這個專案只會建出空的 DLL，Core 和測試照常建置。
+`MachineGridPlanner.Mod` 要參照遊戲本身的 DLL，所以要在裝了遊戲的 Windows 電腦上設定 `PS_MANAGED_DIR`，指到 `...\Probably Stolen_Data\Managed`。沒設定時，這個專案只會建出空的 DLL，Core 和測試照常建置。
 
 ## 平台限制
 
@@ -60,10 +60,10 @@ dotnet test ModuleOptimizer.Core.Tests --filter "Category!=Bench"
 PS_MANAGED_DIR=/path/to/Probably\ Stolen_Data/Managed build/package.sh
 ```
 
-產出 `dist/ModuleOptimizer/`：`manifest.xml`、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png`。沒有遊戲 DLL 建出的空 DLL 會被拒絕。預覽圖由 `python3 tools/icons/draw_preview.py` 產生。
+產出 `dist/MachineGridPlanner/`：`manifest.xml`、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png`。沒有遊戲 DLL 建出的空 DLL 會被拒絕。預覽圖由 `python3 tools/icons/draw_preview.py` 產生。
 
 上傳依官方文件〈Publishing with steamcmd〉，在有遊戲的 Windows 電腦上：
 
-1. 把 `dist/ModuleOptimizer` 複製到 Windows，複製 `build/workshop.vdf.template` 成 `module_optimizer.vdf`，把 `{{CONTENT_FOLDER}}` 換成那個資料夾的完整路徑（反斜線要寫兩次），`{{CHANGE_NOTE}}` 換成這版的說明。
-2. `steamcmd +login <帳號> +workshop_build_item "C:\path\to\module_optimizer.vdf" +quit`
+1. 把 `dist/MachineGridPlanner` 複製到 Windows，複製 `build/workshop.vdf.template` 成 `machine_grid_planner.vdf`，把 `{{CONTENT_FOLDER}}` 換成那個資料夾的完整路徑（反斜線要寫兩次），`{{CHANGE_NOTE}}` 換成這版的說明。
+2. `steamcmd +login <帳號> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
 3. steamcmd 會把新項目的 id 寫回 `publishedfileid`。保留這個檔，之後更新用同一個檔再跑一次。範本預設 `visibility` 為 `2`（隱藏），測試完再改成 `0`（公開）。

@@ -1,4 +1,4 @@
-"""Draws the Workshop preview image ModuleOptimizer.Mod/preview.png (640 x 360, under 1 MB).
+"""Draws the Workshop preview image MachineGridPlanner.Mod/preview.png (640 x 360, under 1 MB).
 
 A 7 x 5 board in the mod's own colours with a few modules on it, and the mod's name beside it. Original art: no game
 screenshot, no game sprite. Run from the repo root: python3 tools/icons/draw_preview.py
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-OUT = Path("ModuleOptimizer.Mod/preview.png")
+OUT = Path("MachineGridPlanner.Mod/preview.png")
 W, H = 640, 360
 
 BACKGROUND = (0x3A, 0x30, 0x3A)
@@ -80,8 +80,8 @@ def draw_board(d):
 
 def draw_text(d):
     x = BOARD_X + COLS * CELL + 36
-    d.text((x, 84), "Module", font=font(40, bold=True), fill=TEXT)
-    d.text((x, 130), "Optimizer", font=font(40, bold=True), fill=TEXT)
+    d.text((x, 84), "Machine Grid", font=font(34, bold=True), fill=TEXT)
+    d.text((x, 130), "Planner", font=font(34, bold=True), fill=TEXT)
     d.rectangle((x, 188, x + 60, 191), fill=MINT)
     lines = ["Best layout for one machine", "from your Bag of modules.", "", "Wheel-click to add  ·  Optimize", "Display only, never moves items"]
     small = font(15)

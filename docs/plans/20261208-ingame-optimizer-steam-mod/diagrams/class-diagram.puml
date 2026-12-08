@@ -4,7 +4,7 @@ set separator none
 top to bottom direction
 skinparam packageStyle rectangle
 
-package "ModuleOptimizer.Core（netstandard2.1；不參照遊戲、不開執行緒；在 Linux 跑測試）" as core {
+package "MachineGridPlanner.Core（netstandard2.1；不參照遊戲、不開執行緒；在 Linux 跑測試）" as core {
   package "Snapshots" {
     class ItemSnapshot <<DTO>> {
       +UniqueId: long?
@@ -132,8 +132,8 @@ package "ModuleOptimizer.Core（netstandard2.1；不參照遊戲、不開執行�
   }
 }
 
-package "ModuleOptimizer.Mod（netstandard2.1；參照遊戲 DLL；只能在遊戲內驗證）" as mod {
-  class ModuleOptimizerMod <<IMod>> {
+package "MachineGridPlanner.Mod（netstandard2.1；參照遊戲 DLL；只能在遊戲內驗證）" as mod {
+  class MachineGridPlannerMod <<IMod>> {
     +Init / OnEnable / OnDisable
   }
   class HoverTracker {
@@ -210,8 +210,8 @@ ParallelSearch ..> IBackgroundRunner
 ResultPresenter ..> CandidatePool
 ResultPresenter ..> ModuleShapes
 
-ModuleOptimizerMod --> InputWatcher
-ModuleOptimizerMod --> HoverTracker
+MachineGridPlannerMod --> InputWatcher
+MachineGridPlannerMod --> HoverTracker
 InputWatcher ..> HoverTracker
 InputWatcher --> OptimizerWindow
 InputWatcher --> Bag

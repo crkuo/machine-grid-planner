@@ -49,11 +49,11 @@
 
 ```
 ps-assembler/（本 repo）
-├── ModuleOptimizer.sln
+├── MachineGridPlanner.sln
 ├── Directory.Build.props            # 讀環境變數 PS_MANAGED_DIR，指到遊戲的 Managed 資料夾
-├── ModuleOptimizer.Core/            # netstandard2.1，不參照遊戲、不開執行緒
-├── ModuleOptimizer.Core.Tests/      # net8.0 + xUnit，在 Linux 上跑
-├── ModuleOptimizer.Mod/             # netstandard2.1，參照遊戲 DLL（Private=false）
+├── MachineGridPlanner.Core/            # netstandard2.1，不參照遊戲、不開執行緒
+├── MachineGridPlanner.Core.Tests/      # net8.0 + xUnit，在 Linux 上跑
+├── MachineGridPlanner.Mod/             # netstandard2.1，參照遊戲 DLL（Private=false）
 │   └── manifest.xml
 ├── golden/                          # 網站產生的對照測資（提交進 git）
 ├── tools/diagrams/                  # 產生設計圖和線框圖的腳本
@@ -94,7 +94,7 @@ Module/interface：無產品程式，產出的是 `game-api.md` 裡的結論。
 
 ## Step 1 — 建立 .NET 專案骨架（不加功能）
 
-File(s)：`ModuleOptimizer.sln`、`Directory.Build.props`、`ModuleOptimizer.Core/ModuleOptimizer.Core.csproj`、`ModuleOptimizer.Core.Tests/ModuleOptimizer.Core.Tests.csproj`、`ModuleOptimizer.Mod/ModuleOptimizer.Mod.csproj`、`.gitignore`
+File(s)：`MachineGridPlanner.sln`、`Directory.Build.props`、`MachineGridPlanner.Core/MachineGridPlanner.Core.csproj`、`MachineGridPlanner.Core.Tests/MachineGridPlanner.Core.Tests.csproj`、`MachineGridPlanner.Mod/MachineGridPlanner.Mod.csproj`、`.gitignore`
 Module/interface：無。
 
 - 前置條件：開發機要安裝 .NET 8 SDK（這台目前沒有）。
@@ -105,7 +105,7 @@ Module/interface：無。
 
 ## Step 2 — 從網站一次性匯出對照資料（已完成，網站不改動）
 
-File(s)：本 repo 的 `golden/`、`ModuleOptimizer.Core/Data/machine-rules.json`（產出）；匯出用的工具用完即刪，不在 repo 裡
+File(s)：本 repo 的 `golden/`、`MachineGridPlanner.Core/Data/machine-rules.json`（產出）；匯出用的工具用完即刪，不在 repo 裡
 Module/interface：沒有留下的程式。
 
 這一步是測試工具，不是產品功能。C# 版要對照的是網站實際在跑的程式，所以匯出時直接執行網站的程式：用網站自己裝好的 Vite 載入它的 `.ts`；模組解析寫在 React 元件裡，就把 `SaveFileImporter.tsx` 原封不動包成函式來跑。網站 repo 從頭到尾沒有改動。
@@ -116,7 +116,7 @@ Module/interface：沒有留下的程式。
 
 ## Step 3 — 凍結的對照資料（已完成）
 
-File(s)：`golden/orientations.json`、`golden/decode.json`、`golden/decode-save.json`、`golden/board-stats.json`、`golden/bench.json`、`ModuleOptimizer.Core/Data/machine-rules.json`
+File(s)：`golden/orientations.json`、`golden/decode.json`、`golden/decode-save.json`、`golden/board-stats.json`、`golden/bench.json`、`MachineGridPlanner.Core/Data/machine-rules.json`
 
 每個檔案的內容：
 
@@ -131,7 +131,7 @@ File(s)：`golden/orientations.json`、`golden/decode.json`、`golden/decode-sav
 
 ## Step 4 — ModuleShapes
 
-File(s)：`ModuleOptimizer.Core/Shapes/ModuleShapes.cs`、`ModuleOptimizer.Core.Tests/Shapes/ModuleShapesTests.cs`
+File(s)：`MachineGridPlanner.Core/Shapes/ModuleShapes.cs`、`MachineGridPlanner.Core.Tests/Shapes/ModuleShapesTests.cs`
 Module/interface：`ModuleShapes.Orientations(ModuleShape) → IReadOnlyList<Orientation>`，`Orientation` 裡有 `Cells: (int dx, int dy)[]`。
 
 - **Red：** `OrientationsMatchGolden`：讀 `golden/orientations.json`，逐一比對每種形狀的方向數量和每個方向的格子。
@@ -140,7 +140,7 @@ Module/interface：`ModuleShapes.Orientations(ModuleShape) → IReadOnlyList<Ori
 
 ## Step 5 — ItemSnapshot 與 ModuleDecoder
 
-File(s)：`ModuleOptimizer.Core/Snapshots/ItemSnapshot.cs`、`ModuleOptimizer.Core/Modules/Module.cs`、`ModuleOptimizer.Core/Modules/ModuleDecoder.cs`、`ModuleOptimizer.Core.Tests/Modules/ModuleDecoderTests.cs`
+File(s)：`MachineGridPlanner.Core/Snapshots/ItemSnapshot.cs`、`MachineGridPlanner.Core/Modules/Module.cs`、`MachineGridPlanner.Core/Modules/ModuleDecoder.cs`、`MachineGridPlanner.Core.Tests/Modules/ModuleDecoderTests.cs`
 Module/interface：`ModuleDecoder.Decode(ItemSnapshot, bool stuck) → Module?`、`ModuleDecoder.IsModule(ItemSnapshot) → bool`。
 
 - **Red：**
@@ -158,7 +158,7 @@ Module/interface：`ModuleDecoder.Decode(ItemSnapshot, bool stuck) → Module?`�
 
 ## Step 6 — MachineRules（含資料產生腳本）
 
-File(s)：`ModuleOptimizer.Core/Data/machine-rules.json`（第 3 步已產出，嵌入為資源）、`ModuleOptimizer.Core/Rules/MachineRules.cs`、`ModuleOptimizer.Core.Tests/Rules/MachineRulesTests.cs`
+File(s)：`MachineGridPlanner.Core/Data/machine-rules.json`（第 3 步已產出，嵌入為資源）、`MachineGridPlanner.Core/Rules/MachineRules.cs`、`MachineGridPlanner.Core.Tests/Rules/MachineRulesTests.cs`
 Module/interface：`MachineRules.Load()`、`Defaults(machineType) → ObjectiveSettings`、`Fits(Module, machineType) → bool`、`IsSpecial(Module) → bool`、`LockedCells(machineType, tier) → int[]`、`NameOf(identifier) → string`。
 
 - **Red：**
@@ -175,7 +175,7 @@ Module/interface：`MachineRules.Load()`、`Defaults(machineType) → ObjectiveS
 
 ## Step 7 — BoardStatsCalculator
 
-File(s)：`ModuleOptimizer.Core/Boards/BoardStatsCalculator.cs`、`ModuleOptimizer.Core/Boards/Board.cs`、`ModuleOptimizer.Core/Boards/BoardStats.cs`、`ModuleOptimizer.Core/Modules/ItemStats.cs`、`ModuleOptimizer.Core.Tests/Boards/BoardStatsCalculatorTests.cs`
+File(s)：`MachineGridPlanner.Core/Boards/BoardStatsCalculator.cs`、`MachineGridPlanner.Core/Boards/Board.cs`、`MachineGridPlanner.Core/Boards/BoardStats.cs`、`MachineGridPlanner.Core/Modules/ItemStats.cs`、`MachineGridPlanner.Core.Tests/Boards/BoardStatsCalculatorTests.cs`
 Module/interface：`BoardStatsCalculator.Calculate(Board, IReadOnlyList<Candidate>) → BoardStats`，回傳總和與每個模組的數值。`Board` 是 35 格的 `short[]`，-1 表示空格、-2 表示封鎖，和 `typedCore.ts` 同一套表示法。
 
 - **Red：** `MatchesGoldenBoards`：`golden/board-stats.json` 的 300 個盤面，總和與每個模組的數值都要逐項相等。
@@ -183,14 +183,14 @@ Module/interface：`BoardStatsCalculator.Calculate(Board, IReadOnlyList<Candidat
 - **Refactor：** 每種位置效果（Node、Receiver、Side Mount、Top Mount、Negative Feedback）各寫成一個方法。跑一次 profile，確認計算過程不會配置新的記憶體，因為搜尋時這裡會被呼叫非常多次。
 
 **實作結果（2026-12-08）：**
-- 檔案放在 `ModuleOptimizer.Core/Boards/`（`Board.cs`、`BoardStats.cs`、`BoardStatsCalculator.cs`），命名空間 `Boards`，不是 `Stats/`：數值型別本身就叫 `Stats`，命名空間同名會互相遮蔽。測試在 `ModuleOptimizer.Core.Tests/Boards/`。
+- 檔案放在 `MachineGridPlanner.Core/Boards/`（`Board.cs`、`BoardStats.cs`、`BoardStatsCalculator.cs`），命名空間 `Boards`，不是 `Stats/`：數值型別本身就叫 `Stats`，命名空間同名會互相遮蔽。測試在 `MachineGridPlanner.Core.Tests/Boards/`。
 - 介面改成 `new BoardStatsCalculator(IReadOnlyList<Module>)` 再 `Calculate(Board, Stats[]? pieceStats)`：建構時先算好每個模組自己的數值（網站的 `precomputed`），盤面格子存的是模組在清單裡的索引。計算器持有工作用的緩衝區，所以每個搜尋執行緒各用一個。`Candidate` 到第 13 步才有，計算器只需要模組本身。
 - 模組自己的數值（網站 `computeItemStats` 和 `roundStat`）放在 `Modules/ItemStats.cs`。
 - 結果：`board-stats.json` 300 個盤面的總和、每塊數值和各項計數全部一致。故意把 Top Mount 的判斷改錯時，有 40 個盤面不符，表示測試抓得到錯誤。另加 `CalculateAllocatesNothing`：建好計算器後，1,000 次計算配置 0 位元組。
 
 ## Step 8 — ObjectiveSettings 與 Objective
 
-File(s)：`ModuleOptimizer.Core/Scoring/ObjectiveSettings.cs`、`ModuleOptimizer.Core/Scoring/Objective.cs`、`ModuleOptimizer.Core/Scoring/TierScore.cs`、`ModuleOptimizer.Core.Tests/Scoring/ObjectiveTests.cs`
+File(s)：`MachineGridPlanner.Core/Scoring/ObjectiveSettings.cs`、`MachineGridPlanner.Core/Scoring/Objective.cs`、`MachineGridPlanner.Core/Scoring/TierScore.cs`、`MachineGridPlanner.Core.Tests/Scoring/ObjectiveTests.cs`
 Module/interface：`ObjectiveSettings { Priority, Modes, Targets }` 加上 `ToJson`/`FromJson`；`Objective.Score(BoardStats, placedCount, bonuses) → TierScore`；`TierScore : IComparable<TierScore>`。
 
 - **Red：**
@@ -203,14 +203,14 @@ Module/interface：`ObjectiveSettings { Priority, Modes, Targets }` 加上 `ToJs
 - **Refactor：** 加分常數集中放在 `Objective`，並附上和網站對應的註解。
 
 **實作結果（2026-12-08）：**
-- 檔案放在 `ModuleOptimizer.Core/Scoring/`（命名空間 `Scoring`），理由和第 7 步一樣：類別 `Objective` 不能和命名空間同名。
+- 檔案放在 `MachineGridPlanner.Core/Scoring/`（命名空間 `Scoring`），理由和第 7 步一樣：類別 `Objective` 不能和命名空間同名。
 - 介面改成 `new Objective(ObjectiveSettings, IReadOnlyList<Module>, MachineRules)` 再 `Score(Board, BoardStats) → TierScore`：平手時要看盤面上「有哪些模組」（Overclock、還在成長的 Learning Algorithm、只設目標時持有模組的價值），所以要盤面本身，不能只給數量和加分。
 - `ObjectiveSettings` 用 `StatMode { Auto, Target, Off }` 表示每個屬性，另有 `FromDefaults(MachineDefaults)`。
 - 第一版不含網站的 `cheapEnergyAt`（耗能已低於每天 4 點後，Efficiency 再多就幾乎不加分）。效能基準 `bench.json` 也是在不含它的設定下錄的，兩邊一致。之後要加，屬於設定擴充。
 
 ## Step 9 — SearchSession（單盤面搜尋）
 
-File(s)：`ModuleOptimizer.Core/Search/SearchSession.cs`、`ModuleOptimizer.Core/Search/SearchTuning.cs`、`ModuleOptimizer.Core.Tests/Search/SearchSessionTests.cs`、`ModuleOptimizer.Core.Tests/Search/SearchBenchmarkTests.cs`
+File(s)：`MachineGridPlanner.Core/Search/SearchSession.cs`、`MachineGridPlanner.Core/Search/SearchTuning.cs`、`MachineGridPlanner.Core.Tests/Search/SearchSessionTests.cs`、`MachineGridPlanner.Core.Tests/Search/SearchBenchmarkTests.cs`
 Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool, Objective, MachineRules, string machineType, int seed, SearchTuning)`、`Step(int iterations)`、`Best`、`BestScore`。（實作時改為 `new SearchSession(SearchProblem, int seed, SearchTuning)`，見下方實作結果）
 
 - **Red：**
@@ -233,7 +233,7 @@ Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool
 
 ## Step 10 — BestRecord 與 StallClock
 
-File(s)：`ModuleOptimizer.Core/Search/BestRecord.cs`、`ModuleOptimizer.Core/Search/StallClock.cs`、`ModuleOptimizer.Core.Tests/Search/BestRecordTests.cs`、`ModuleOptimizer.Core.Tests/Search/StallClockTests.cs`
+File(s)：`MachineGridPlanner.Core/Search/BestRecord.cs`、`MachineGridPlanner.Core/Search/StallClock.cs`、`MachineGridPlanner.Core.Tests/Search/BestRecordTests.cs`、`MachineGridPlanner.Core.Tests/Search/StallClockTests.cs`
 Module/interface：`BestRecord.Offer(Board, TierScore) → bool`、`Snapshot()`；`StallClock(StallWindow window)` 有 `Observe(TierScore, long nowMs)`、`Progress(long nowMs) → double`、`Due(long nowMs) → bool`。
 
 - **Red：**
@@ -249,7 +249,7 @@ Module/interface：`BestRecord.Offer(Board, TierScore) → bool`、`Snapshot()`�
 
 ## Step 11 — IBackgroundRunner 與 ParallelSearch
 
-File(s)：`ModuleOptimizer.Core/Search/IBackgroundRunner.cs`、`ModuleOptimizer.Core/Search/ParallelSearch.cs`、`ModuleOptimizer.Core.Tests/Search/ParallelSearchTests.cs`、`ModuleOptimizer.Core.Tests/Support/TaskBackgroundRunner.cs`
+File(s)：`MachineGridPlanner.Core/Search/IBackgroundRunner.cs`、`MachineGridPlanner.Core/Search/ParallelSearch.cs`、`MachineGridPlanner.Core.Tests/Search/ParallelSearchTests.cs`、`MachineGridPlanner.Core.Tests/Support/TaskBackgroundRunner.cs`
 Module/interface：
 
 - `IBackgroundRunner.Run(Action<CancellationToken> work, Action onFinished)`、`OnMainThread(Action)`。
@@ -281,7 +281,7 @@ Module/interface：
 
 ## Step 12 — Bag 與 BagToggleRule
 
-File(s)：`ModuleOptimizer.Core/Bag/Bag.cs`、`ModuleOptimizer.Core/Bag/BagEntry.cs`、`ModuleOptimizer.Core/Bag/BagToggleRule.cs`、`ModuleOptimizer.Core.Tests/Bag/BagTests.cs`
+File(s)：`MachineGridPlanner.Core/Bag/Bag.cs`、`MachineGridPlanner.Core/Bag/BagEntry.cs`、`MachineGridPlanner.Core/Bag/BagToggleRule.cs`、`MachineGridPlanner.Core.Tests/Bag/BagTests.cs`
 Module/interface：`Bag.Toggle(ItemSnapshot) → BagAction`，`BagAction` 有三種結果：`Added(number)`、`Removed(number)`、`Rejected(reason)`。另有 `Bag.Remove(number)`、`Bag.ToJson()`、`Bag.FromJson(string)`。
 
 - **Red：**
@@ -294,7 +294,7 @@ Module/interface：`Bag.Toggle(ItemSnapshot) → BagAction`，`BagAction` 有三
 - **Refactor：** 移除時只依 uid 或編號，不依名稱。
 
 - **實作結果（2026-12-08）：**
-  - **資料夾和命名空間叫 `Bags`，不是 `Bag`：** 和 `Stats`、`Objective` 一樣，命名空間和類別同名會編譯錯誤。檔案在 `ModuleOptimizer.Core/Bags/`（`Bag`、`BagEntry`、`BagAction`、`BagToggleRule`），測試在 `ModuleOptimizer.Core.Tests/Bags/BagTests.cs`。
+  - **資料夾和命名空間叫 `Bags`，不是 `Bag`：** 和 `Stats`、`Objective` 一樣，命名空間和類別同名會編譯錯誤。檔案在 `MachineGridPlanner.Core/Bags/`（`Bag`、`BagEntry`、`BagAction`、`BagToggleRule`），測試在 `MachineGridPlanner.Core.Tests/Bags/BagTests.cs`。
   - **`Toggle` 多收位置路徑：** `Toggle(ItemSnapshot item, string locationPath)`，加入時把位置存進 `BagEntry`。
   - **多一種拒絕原因：** 除了「不是模組」，沒有 uid 的物品也拒絕（`NoUniqueId`），否則之後找不回它，也分不出兩件一樣的模組。
   - **快照用存檔的 JSON 格式存：** 新增 `SaveItemJson.Write`，和 `Parse` 互為反向；測試確認存檔裡 218 件物品寫出再讀回，解析結果都不變。
@@ -303,7 +303,7 @@ Module/interface：`Bag.Toggle(ItemSnapshot) → BagAction`，`BagAction` 有三
 
 ## Step 13 — CandidatePool
 
-File(s)：`ModuleOptimizer.Core/Snapshots/MachineSnapshot.cs`、`ModuleOptimizer.Core/Search/CandidatePool.cs`、`ModuleOptimizer.Core.Tests/Search/CandidatePoolTests.cs`
+File(s)：`MachineGridPlanner.Core/Snapshots/MachineSnapshot.cs`、`MachineGridPlanner.Core/Search/CandidatePool.cs`、`MachineGridPlanner.Core.Tests/Search/CandidatePoolTests.cs`
 Module/interface：`CandidatePool.Build(MachineSnapshot, Bag, MachineRules, Func<int, ItemSnapshot?> currentItemByUid) → IReadOnlyList<Candidate>`，`Candidate { Module, Label, LocationPath, StartCell? }`。
 
 - **Red：**
@@ -325,7 +325,7 @@ Module/interface：`CandidatePool.Build(MachineSnapshot, Bag, MachineRules, Func
 
 ## Step 14 — ResultPresenter
 
-File(s)：`ModuleOptimizer.Core/Presentation/ResultPresenter.cs`、`ModuleOptimizer.Core.Tests/Presentation/ResultPresenterTests.cs`
+File(s)：`MachineGridPlanner.Core/Presentation/ResultPresenter.cs`、`MachineGridPlanner.Core.Tests/Presentation/ResultPresenterTests.cs`
 Module/interface：`ResultPresenter.Comparison(BoardStats current, BoardStats best, ObjectiveSettings) → ComparisonRow[]`、`Placements(Board best, IReadOnlyList<Candidate>) → PlacementRow[]`、`TargetsReached(...) → string[]`。
 
 - **Red：**
@@ -344,25 +344,25 @@ Module/interface：`ResultPresenter.Comparison(BoardStats current, BoardStats be
 
 ## Step 15 — 模組進入點與載入（只能在遊戲內驗證）
 
-File(s)：`ModuleOptimizer.Mod/manifest.xml`、`ModuleOptimizer.Mod/ModuleOptimizerMod.cs`、`ModuleOptimizer.Mod/ModBackgroundRunner.cs`
-Module/interface：`ModuleOptimizerMod : IMod`；`ModBackgroundRunner : IBackgroundRunner`，內部呼叫 `ModHelper.RunInBackground` 和 `RunOnMainThread`。
+File(s)：`MachineGridPlanner.Mod/manifest.xml`、`MachineGridPlanner.Mod/MachineGridPlannerMod.cs`、`MachineGridPlanner.Mod/ModBackgroundRunner.cs`
+Module/interface：`MachineGridPlannerMod : IMod`；`ModBackgroundRunner : IBackgroundRunner`，內部呼叫 `ModHelper.RunInBackground` 和 `RunOnMainThread`。
 
-- manifest 內容：`<ID>module_optimizer</ID>`（實際名稱上架前再確認），`<GameVersions>` 寫第 0 步確認的版本，`<Assemblies>` 列出 Core 和 Mod 兩個 DLL，`<Capabilities/>` 留空。
-- 這一步沒有可在遊戲外測試的邏輯。手動驗證：F8 執行 `mod-scan module_optimizer`，declared 和 detected 都是空的，沒有 `DEPRECATED` 行；啟用並重開遊戲後，ModLog 有載入紀錄。
+- manifest 內容：`<ID>machine_grid_planner</ID>`（實際名稱上架前再確認），`<GameVersions>` 寫第 0 步確認的版本，`<Assemblies>` 列出 Core 和 Mod 兩個 DLL，`<Capabilities/>` 留空。
+- 這一步沒有可在遊戲外測試的邏輯。手動驗證：F8 執行 `mod-scan machine_grid_planner`，declared 和 detected 都是空的，沒有 `DEPRECATED` 行；啟用並重開遊戲後，ModLog 有載入紀錄。
 
 ## Step 16 — GameInventoryReader
 
-File(s)：`ModuleOptimizer.Mod/Game/GameInventoryReader.cs`、`ModuleOptimizer.Mod/Debug/SnapshotDump.cs`
+File(s)：`MachineGridPlanner.Mod/Game/GameInventoryReader.cs`、`MachineGridPlanner.Mod/Debug/SnapshotDump.cs`
 Module/interface：`ReadItem(GameItem) → ItemSnapshot`、`ReadMachine(GameItem) → MachineSnapshot?`，機器內模組用 `MachineHelper.GetModuleInv`。
 
-- **Red（遊戲讀到的和存檔寫的對照）：** 在 F9 加一個 debug 按鈕「Dump snapshots」，把所有機器和背包模組的快照寫進模組資料夾的 `snapshots.json`。再寫一個測試 `ModuleOptimizer.Core.Tests/Modules/DumpCrossCheckTests.cs`：如果 `scratch/` 裡有 dump 檔和同一時間存下的存檔，就把 dump 和存檔裡的物品都用 `ModuleDecoder` 解出來（存檔物品的欄位和快照相同，`decode-save.json` 已證明 `ModuleDecoder` 能直接解存檔物品），依 uid 逐件比對。兩邊一致，代表 `GameInventoryReader` 從遊戲物件讀到的欄位和存檔寫下的一樣。沒有這兩個檔案時，這個測試標成 Skip。
+- **Red（遊戲讀到的和存檔寫的對照）：** 在 F9 加一個 debug 按鈕「Dump snapshots」，把所有機器和背包模組的快照寫進模組資料夾的 `snapshots.json`。再寫一個測試 `MachineGridPlanner.Core.Tests/Modules/DumpCrossCheckTests.cs`：如果 `scratch/` 裡有 dump 檔和同一時間存下的存檔，就把 dump 和存檔裡的物品都用 `ModuleDecoder` 解出來（存檔物品的欄位和快照相同，`decode-save.json` 已證明 `ModuleDecoder` 能直接解存檔物品），依 uid 逐件比對。兩邊一致，代表 `GameInventoryReader` 從遊戲物件讀到的欄位和存檔寫下的一樣。沒有這兩個檔案時，這個測試標成 Skip。
 - **Green：** 依 `game-api.md` 實作讀取。
 - **Refactor：** 遊戲的 API 名稱只出現在這個檔案。
 
 ## Step 17 — 加入／移出 Bag（HoverTracker、InputWatcher、Toast、BagRepository）
 
-File(s)：`ModuleOptimizer.Mod/Input/HoverTracker.cs`、`ModuleOptimizer.Mod/Input/InputWatcher.cs`、`ModuleOptimizer.Mod/UI/Toast.cs`、`ModuleOptimizer.Mod/Storage/BagRepository.cs`
-Module/interface：`HoverTracker.Hovered`；`InputWatcher` 是模組自己的 MonoBehaviour；`BagRepository.Load()`、`Save(Bag)`，Bag 以 JSON 存在 `SetModData("module_optimizer", "bag", ...)`。
+File(s)：`MachineGridPlanner.Mod/Input/HoverTracker.cs`、`MachineGridPlanner.Mod/Input/InputWatcher.cs`、`MachineGridPlanner.Mod/UI/Toast.cs`、`MachineGridPlanner.Mod/Storage/BagRepository.cs`
+Module/interface：`HoverTracker.Hovered`；`InputWatcher` 是模組自己的 MonoBehaviour；`BagRepository.Load()`、`Save(Bag)`，Bag 以 JSON 存在 `SetModData("machine_grid_planner", "bag", ...)`。
 
 所有判斷邏輯已經在 Step 12 測過。這一步只做串接，用手動清單驗證情境 1–3：
 
@@ -376,20 +376,20 @@ Module/interface：`HoverTracker.Hovered`；`InputWatcher` 是模組自己的 Mo
 7. 玩家正在設定按鍵時（`SuppressHotkeys`），滾輪和備用鍵都沒有反應。
 
 **實作結果（2026-12-08，第 15–17 步一起做，遊戲內驗證待做）：**
-- 檔案和計畫不同的地方：`Input/` 改名 `Controls/`（命名空間 `ModuleOptimizer.Mod.Input` 會蓋掉 Unity 的 `Input`）；`HoverTracker` 放在 `Game/`，不是在按鍵當下以外記住任何東西，而是提供 `ItemUnderMouse()` 和 `WindowOwnerUnderMouse()`（第 0 步第四輪的做法）。
-- `ModuleOptimizerMod` 是唯一的 endpoint：按鍵處理、`OnGameLoadedInit`、F9 按鈕在這裡 catch，完整例外寫進 ModLog，訊息顯示在 Toast。
+- 檔案和計畫不同的地方：`Input/` 改名 `Controls/`（命名空間 `MachineGridPlanner.Mod.Input` 會蓋掉 Unity 的 `Input`）；`HoverTracker` 放在 `Game/`，不是在按鍵當下以外記住任何東西，而是提供 `ItemUnderMouse()` 和 `WindowOwnerUnderMouse()`（第 0 步第四輪的做法）。
+- `MachineGridPlannerMod` 是唯一的 endpoint：按鍵處理、`OnGameLoadedInit`、F9 按鈕在這裡 catch，完整例外寫進 ModLog，訊息顯示在 Toast。
 - 備用鍵的值由模組自己存在 `PlayerPrefs`（官方文件：「You own the value」）。
 - 存檔的 Bag 讀不出來時，`bag` 保持 null、拒絕加入，避免把存檔裡的 Bag 蓋掉。
 - 第 16 步的 `DumpCrossCheckTests` 用 `Support/SaveFileItems` 讀存檔（照網站 `readSaveInventory` 的做法）；用第 13 號存檔自己做成的假 dump 跑過一次，163 個模組全部一致，確認對照程式本身沒問題。
 - 第 18 步之前，滑鼠停在機器上按鍵只顯示「機器名稱：機器內 N 個物品」並寫記錄。
-- F9 另有「Module Optimizer: scan」，把掃描報告寫進記錄。
-- 部署：`scratch/win/deploy-mod.sh`（不提交）建置後用 scp 放進遊戲的 `Mods/ModuleOptimizer/`。
+- F9 另有「Machine Grid Planner: scan」，把掃描報告寫進記錄。
+- 部署：`scratch/win/deploy-mod.sh`（不提交）建置後用 scp 放進遊戲的 `Mods/MachineGridPlanner/`。
 - **Bag 編號改成重用最小的空號（使用者實測後決定）：** 原本號碼只增不減，移出再加入的模組會拿到新號碼（#2、#3），使用者覺得不符預期。改成加入時拿最小的空號；還在 Bag 裡的模組號碼不變（盤面和擺放清單靠它對照）。存檔格式改為 2（不再存 `nextNumber`），仍能讀格式 1。
 - **Bag 只在遊戲存檔（睡覺）時保存：** 這是 `SetModData` 的行為，使用者認為「可以改進，但可接受」。第 18 步在 Bag 面板加一行說明「Bag 的變更會在下次存檔（睡覺）時保存」。之後若要改成立即寫檔，需要依存檔分開的檔案，並把該存檔沒有的模組標成「這個存檔裡找不到」。
 
 ## Step 18 — 視窗與設定（OptimizerWindow、SettingsRepository）
 
-File(s)：`ModuleOptimizer.Mod/UI/OptimizerWindow.cs`、`ModuleOptimizer.Mod/UI/LayoutGridView.cs`、`ModuleOptimizer.Mod/Storage/SettingsRepository.cs`
+File(s)：`MachineGridPlanner.Mod/UI/OptimizerWindow.cs`、`MachineGridPlanner.Mod/UI/LayoutGridView.cs`、`MachineGridPlanner.Mod/Storage/SettingsRepository.cs`
 Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgress)`；`SettingsRepository.Load(machineType)`、`Save(machineType, ObjectiveSettings)`，設定存在 `WriteModDataFileText("settings.json")`。
 
 - 只能在遊戲內驗證：要顯示的內容都由 Step 14 的 `ResultPresenter` 產生並已測過，這一步只負責把它畫出來，不另寫單元測試，改用下面的手動清單。
@@ -425,7 +425,7 @@ Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgr
 
 ## Step 19 — 串接求解（開始、停止、即時更新）
 
-File(s)：`ModuleOptimizer.Mod/UI/OptimizerWindow.cs`、`ModuleOptimizer.Mod/ModuleOptimizerMod.cs`
+File(s)：`MachineGridPlanner.Mod/UI/OptimizerWindow.cs`、`MachineGridPlanner.Mod/MachineGridPlannerMod.cs`
 Module/interface：沿用前面的介面：`CandidatePool.Build` → `ParallelSearch.Start` → 用 `ResultPresenter` 更新畫面。
 
 - 只能在遊戲內驗證：求解、停滯判斷、取消都已在 Step 9–11 用 `TaskBackgroundRunner` 測過，這一步只換成遊戲的 runner 並串上視窗，所以用下面的手動清單驗證。
@@ -440,8 +440,8 @@ Module/interface：沿用前面的介面：`CandidatePool.Build` → `ParallelSe
 
 ## Step 20 — 打包與發布到 Steam 工作坊
 
-File(s)：`build/package.sh`、`build/workshop.vdf.template`、`ModuleOptimizer.Mod/preview.png`、`tools/icons/draw_preview.py`、`README.md`。（原本規劃 Windows 的 `package.ps1`；實際上建置一直在 Linux 上做，所以改成 bash，Windows 那端只負責跑 steamcmd。）網站 repo 不由本計畫修改；要不要在網站的 README 連到工作坊頁面，由使用者自己決定
-Module/interface：`package.sh` 建置 Release，把 manifest、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png` 放進 `dist/ModuleOptimizer/`；Mod DLL 太小（沒有遊戲 DLL 建出的空殼）或預覽圖超過 1 MB 都會拒絕打包。
+File(s)：`build/package.sh`、`build/workshop.vdf.template`、`MachineGridPlanner.Mod/preview.png`、`tools/icons/draw_preview.py`、`README.md`。（原本規劃 Windows 的 `package.ps1`；實際上建置一直在 Linux 上做，所以改成 bash，Windows 那端只負責跑 steamcmd。）網站 repo 不由本計畫修改；要不要在網站的 README 連到工作坊頁面，由使用者自己決定
+Module/interface：`package.sh` 建置 Release，把 manifest、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png` 放進 `dist/MachineGridPlanner/`；Mod DLL 太小（沒有遊戲 DLL 建出的空殼）或預覽圖超過 1 MB 都會拒絕打包。
 
 - 這一步是打包與發布，不改變任何功能，所以沒有新的測試。
 - 發布前必須先完成 Context 的授權確認。
@@ -455,13 +455,13 @@ Module/interface：`package.sh` 建置 Release，把 manifest、兩個 DLL、`Te
 ```bash
 # Core (Step 4–14; runs on Linux; golden/ and machine-rules.json are frozen data, never regenerated)
 cd ~/ps-assembler
-dotnet test ModuleOptimizer.Core.Tests --filter "Category!=Bench"
-dotnet test ModuleOptimizer.Core.Tests --filter "Category=Bench"   # benchmark, run manually
+dotnet test MachineGridPlanner.Core.Tests --filter "Category!=Bench"
+dotnet test MachineGridPlanner.Core.Tests --filter "Category=Bench"   # benchmark, run manually
 
 # Mod (Step 15–20; Windows with the game installed)
 set PS_MANAGED_DIR=...\Probably Stolen_Data\Managed
 dotnet build ~/ps-assembler -c Release
-# In game: F8 → mod-scan module_optimizer, then the manual checklists of Step 17–19
+# In game: F8 → mod-scan machine_grid_planner, then the manual checklists of Step 17–19
 ```
 
 The diagrams render with `java -DPLANTUML_LIMIT_SIZE=8192 -jar ~/plantuml.jar -tpng diagrams/*.puml`. The layout design and the wireframe come from `tools/diagrams/gen_design.py` and `gen_wireframe.py` (draw.io): `python3 tools/diagrams/gen_design.py <out>.drawio`, then `xvfb-run -a drawio --export`.

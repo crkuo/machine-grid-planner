@@ -149,7 +149,7 @@ C# 只讀這份檔案，規則不寫死在程式裡。
 
 這段是純函式，所以顯示內容可以在遊戲外測試；`OptimizerWindow` 只負責把這些資料畫出來。
 
-## ModuleOptimizerMod
+## MachineGridPlannerMod
 
 **Serves scenario(s):** 1–7、9
 **Why this shape:** 官方載入器要求的 `IMod` 進入點，只負責註冊 hook、建立 `InputWatcher`、讀設定，不放邏輯。
