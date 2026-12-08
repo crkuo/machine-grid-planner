@@ -398,6 +398,7 @@ Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgr
   - 右欄：Bag 分頁（我的 Bag／機器內模組）、篩選、卡片和 ✕、捲軸。
   - 底部：狀態列、停滯倒數條，以及開始、停止、清空 Bag 三個按鈕。
 - 盤面用官方元件還是 `UnityEngine.UI`，依第 0h 步的結論。
+- **封鎖格對照（第 17 步實測發現）：** 有一台熔爐沒有 `MODULE_UPGRADE_STAGE_INT`，規則會當成基本格子。開視窗時把規則算出的封鎖格和機器實際的 `inventoryShape` 比對，不一致就寫警告到記錄，並以 `inventoryShape` 為準。
 - 手動驗證情境 4、5：
   - 開視窗後，機器種類、擴充階段和目前版面都正確。
   - 改設定、關掉遊戲再開，設定還在。
