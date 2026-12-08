@@ -1,0 +1,11 @@
+"workshopitem"
+{
+    "appid"            "4348910"
+    "publishedfileid"  "0"
+    "contentfolder"    "{{CONTENT_FOLDER}}"
+    "previewfile"      "{{CONTENT_FOLDER}}\\preview.png"
+    "visibility"       "2"
+    "title"            "Module Optimizer"
+    "description"      "Finds the best module layout for one machine, from the modules already in it and the ones you collect in your Bag.\n\n[b]How to use[/b]\n[list]\n[*]Hover a module and press the mouse wheel (or M) to add it to your Bag or take it out. Box-select several items and press the wheel to add them all.\n[*]Hover a machine, or the title bar of its window, and press the wheel to open the optimizer.\n[*]Pick how each stat is scored (Auto, Target or Off), then press Optimize.\n[*]Shrink the window to a see-through board you can lay over the machine and place the modules by hand.\n[/list]\n\n[b]Display only.[/b] The mod never moves your items. The Bag is saved with your save slot when you sleep.\n\nEnglish and Chinese, following the game's language. Needs no special permissions."
+    "changenote"       "{{CHANGE_NOTE}}"
+}

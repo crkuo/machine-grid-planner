@@ -104,7 +104,7 @@
 - [x] 實作 SettingsRepository
 - [ ] 手動驗證情境 4、5
 - [x] 使用者追加：點盤面鎖定、框選批次加入（遊戲內已確認）、縮小／放大與透明度、中英文語系
-- [ ] 遊戲內確認：縮小視窗的新尺寸與置中的滑桿、提示訊息標題、英文介面的欄寬
+- [x] 遊戲內確認：縮小視窗的新尺寸與置中的滑桿、提示訊息標題、英文介面的欄寬（2026-12-08 使用者確認）
 
 ## Step 19 — 串接求解（開始、停止、即時更新）
 - [ ] 串起 CandidatePool → ParallelSearch → ResultPresenter
@@ -113,9 +113,9 @@
 - [ ] 遊戲內跑 `bench.json` 的 3 個情境，達到第 9 步的標準；必要時調整 StallWindow 和 worker 數
 
 ## Step 20 — 打包與發布到 Steam 工作坊
-- [ ] 確認原作者 repo 的授權允許重新散布，或取得同意
-- [ ] 寫 `package.ps1`、`workshop.vdf.template`、`preview.png`；套件要包含 `Textures/Items/` 和 `Localization/`
-- [ ] 寫本 repo 的 README（網站 repo 不由本計畫修改）
+- [ ] 確認原作者 repo 的授權允許重新散布，或取得同意（2026-12-08 查過：原 repo 和 Razboy20 的 fork 都沒有 LICENSE，`package.json` 也沒有 license 欄位，預設保留所有權利，需要使用者向原作者取得同意）
+- [x] 寫 `build/package.sh`（改用 bash：建置本來就在 Linux 上做）、`build/workshop.vdf.template`、`preview.png`（`tools/icons/draw_preview.py` 產生）；套件包含 `Textures/Items/` 和 `Localization/`；manifest 加上 `<GameVersions>0.46D</GameVersions>`
+- [x] 寫本 repo 的 README（網站 repo 不由本計畫修改）
 - [ ] 用 steamcmd 上傳；用另一個帳號訂閱後跑一次第 17–19 步的清單
 
 ## Verification

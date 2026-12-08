@@ -440,8 +440,8 @@ Module/interface：沿用前面的介面：`CandidatePool.Build` → `ParallelSe
 
 ## Step 20 — 打包與發布到 Steam 工作坊
 
-File(s)：`build/package.ps1`（Windows）、`build/workshop.vdf.template`、`ModuleOptimizer.Mod/preview.png`、`README.md`。網站 repo 不由本計畫修改；要不要在網站的 README 連到工作坊頁面，由使用者自己決定
-Module/interface：`package.ps1` 建置 Release，把 manifest、兩個 DLL 和 `preview.png` 放進 `dist/ModuleOptimizer/`。
+File(s)：`build/package.sh`、`build/workshop.vdf.template`、`ModuleOptimizer.Mod/preview.png`、`tools/icons/draw_preview.py`、`README.md`。（原本規劃 Windows 的 `package.ps1`；實際上建置一直在 Linux 上做，所以改成 bash，Windows 那端只負責跑 steamcmd。）網站 repo 不由本計畫修改；要不要在網站的 README 連到工作坊頁面，由使用者自己決定
+Module/interface：`package.sh` 建置 Release，把 manifest、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png` 放進 `dist/ModuleOptimizer/`；Mod DLL 太小（沒有遊戲 DLL 建出的空殼）或預覽圖超過 1 MB 都會拒絕打包。
 
 - 這一步是打包與發布，不改變任何功能，所以沒有新的測試。
 - 發布前必須先完成 Context 的授權確認。
