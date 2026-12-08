@@ -114,8 +114,7 @@ package "ModuleOptimizer.Core（netstandard2.1；不參照遊戲、不開執行�
       +Progress(nowMs) / Due(nowMs)
     }
     interface IBackgroundRunner {
-      +Run(work(CancellationToken), onFinished)
-      +OnMainThread(action)
+      +Run(work(CancellationToken), onFinished): bool
     }
     class ParallelSearch {
       +Start(problem, workers, runner, seed, nowMs)

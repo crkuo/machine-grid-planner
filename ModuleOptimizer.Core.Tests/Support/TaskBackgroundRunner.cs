@@ -6,8 +6,9 @@ using ModuleOptimizer.Core.Search;
 
 namespace ModuleOptimizer.Core.Tests.Support
 {
-    /* The game's ModHelper.RunInBackground stood in by Task.Run (only in the test project: the mod itself may not start threads). Work
-     * that is done, and anything sent to the main thread, waits in a queue until the test, playing the main thread, calls Pump
+    /* The game's ModHelper.RunInBackground stood in by Task.Run (only in the test project: the mod itself may not start threads), down to
+     * its quirks (docs/game-api.md): work that throws is logged and dropped, and onFinished only follows work that ended normally and
+     * was not cancelled. An onFinished waits in a queue until the test, playing the main thread, calls Pump
      */
     public sealed class TaskBackgroundRunner : IBackgroundRunner
     {
@@ -18,22 +19,27 @@ namespace ModuleOptimizer.Core.Tests.Support
         public int Running => Volatile.Read(ref running);
         public int MainThreadId { get; } = Environment.CurrentManagedThreadId;
         public int PostedToMainThread { get; private set; }
+        // What the game would have written to its log
+        public ConcurrentQueue<Exception> Logged { get; } = new ConcurrentQueue<Exception>();
 
-        public void Run(Action<CancellationToken> work, Action onFinished)
+        public bool Run(Action<CancellationToken> work, Action? onFinished)
         {
+            // The game refuses work for a mod that is not running
+            if (disabled.IsCancellationRequested) return false;
             Interlocked.Increment(ref running);
             Task.Run(() =>
             {
-                try { work(disabled.Token); }
-                finally
+                try
                 {
-                    Interlocked.Decrement(ref running);
-                    mainThread.Enqueue(onFinished);
+                    work(disabled.Token);
+                    if (onFinished != null && !disabled.IsCancellationRequested) mainThread.Enqueue(onFinished);
                 }
+                catch (OperationCanceledException) { }
+                catch (Exception e) { Logged.Enqueue(e); }
+                finally { Interlocked.Decrement(ref running); }
             });
+            return true;
         }
-
-        public void OnMainThread(Action action) => mainThread.Enqueue(action);
 
         // What the game does when the mod is turned off: every token is cancelled
         public void DisableMod() => disabled.Cancel();

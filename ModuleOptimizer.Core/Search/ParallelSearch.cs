@@ -21,6 +21,9 @@ namespace ModuleOptimizer.Core.Search
         private readonly TierScore?[] workerBest;
         private readonly object workerGate = new object();
         private volatile bool stopRequested;
+        private int started;
+        private int exited;
+        private System.Exception? error;
         private bool stalled;
         private SearchProgress? final;
 
@@ -36,8 +39,6 @@ namespace ModuleOptimizer.Core.Search
 
         public SearchProblem Problem { get; }
         public int WorkerCount { get; }
-        // Workers whose end has reached the main thread
-        public int FinishedWorkers { get; private set; }
 
         // Each worker's own best so far
         public TierScore[] WorkerBestScores
@@ -53,8 +54,13 @@ namespace ModuleOptimizer.Core.Search
             }
         }
 
-        // Call on the main thread
-        public static ParallelSearch Start(SearchProblem problem, int workers, IBackgroundRunner runner, int seed, long nowMs)
+        // Call on the main thread. Throws InvalidOperationException when the game runs none of the workers (the mod is not running)
+        public static ParallelSearch Start(SearchProblem problem, int workers, IBackgroundRunner runner, int seed, long nowMs) =>
+            Start(problem, workers, runner, seed, nowMs, null);
+
+        // `beforeBatch(worker, batch)`: the tests' way into a worker's loop (to make one fail)
+        internal static ParallelSearch Start(SearchProblem problem, int workers, IBackgroundRunner runner, int seed, long nowMs,
+            System.Action<int, int>? beforeBatch)
         {
             if (workers < 1) throw new System.ArgumentOutOfRangeException(nameof(workers), workers, "At least one worker");
             var search = new ParallelSearch(problem, workers, nowMs);
@@ -62,8 +68,12 @@ namespace ModuleOptimizer.Core.Search
             {
                 var index = i;
                 var session = new SearchSession(problem, seed + i, SearchTuning.Presets[i % SearchTuning.Presets.Count]);
-                runner.Run(token => search.Work(index, session, token), () => search.FinishedWorkers++);
+                // Counted before it can run, so a worker that ends at once is never seen ending before it started
+                Interlocked.Increment(ref search.started);
+                if (!runner.Run(token => search.Work(index, session, token, beforeBatch), null)) Interlocked.Decrement(ref search.started);
             }
+            if (Volatile.Read(ref search.started) == 0)
+                throw new System.InvalidOperationException("The game ran none of the search's workers: the mod is not running");
             return search;
         }
 
@@ -88,8 +98,9 @@ namespace ModuleOptimizer.Core.Search
             for (var i = 0; i < evaluated.Length; i++) total += Interlocked.Read(ref evaluated[i]);
             var stallProgress = stalled ? 1 : snapshot == null ? 0 : stall.Progress(nowMs);
 
-            if (FinishedWorkers < WorkerCount)
-                return new SearchProgress(snapshot?.Board, snapshot?.Stats ?? default, snapshot?.Score, total, stallProgress, stalled, false);
+            var failure = Volatile.Read(ref error);
+            if (Volatile.Read(ref exited) < Volatile.Read(ref started))
+                return new SearchProgress(snapshot?.Board, snapshot?.Stats ?? default, snapshot?.Score, total, stallProgress, stalled, false, failure);
 
             Board? shown = null;
             BoardStats stats = default;
@@ -98,22 +109,39 @@ namespace ModuleOptimizer.Core.Search
                 shown = reporter.ForReport(snapshot.Board);
                 stats = new BoardStatsCalculator(Problem.Modules).Calculate(shown);
             }
-            final = new SearchProgress(shown, stats, snapshot?.Score, total, stallProgress, stalled, true);
+            final = new SearchProgress(shown, stats, snapshot?.Score, total, stallProgress, stalled, true, failure);
             return final;
         }
 
-        private void Work(int index, SearchSession session, CancellationToken token)
+        /* A worker: batches until stopped, cancelled or failed. It counts its own end, since the game sends no onFinished after work that
+         * threw or was cancelled. An exception stops the other workers, is kept for Poll, and goes on to the game, which logs it
+         */
+        private void Work(int index, SearchSession session, CancellationToken token, System.Action<int, int>? beforeBatch)
         {
-            TierScore? offered = null;
-            while (!stopRequested && !token.IsCancellationRequested)
+            try
             {
-                session.Step(Batch);
-                Interlocked.Exchange(ref evaluated[index], session.Evaluated);
-                var score = session.BestScore;
-                if (offered.HasValue && score.CompareTo(offered.Value) <= 0) continue;
-                offered = score;
-                lock (workerGate) workerBest[index] = score;
-                record.Offer(session.Best, session.BestStats, score);
+                TierScore? offered = null;
+                for (var batch = 0; !stopRequested && !token.IsCancellationRequested; batch++)
+                {
+                    beforeBatch?.Invoke(index, batch);
+                    session.Step(Batch);
+                    Interlocked.Exchange(ref evaluated[index], session.Evaluated);
+                    var score = session.BestScore;
+                    if (offered.HasValue && score.CompareTo(offered.Value) <= 0) continue;
+                    offered = score;
+                    lock (workerGate) workerBest[index] = score;
+                    record.Offer(session.Best, session.BestStats, score);
+                }
+            }
+            catch (System.Exception e)
+            {
+                Interlocked.CompareExchange(ref error, e, null);
+                stopRequested = true;
+                throw;
+            }
+            finally
+            {
+                Interlocked.Increment(ref exited);
             }
         }
     }

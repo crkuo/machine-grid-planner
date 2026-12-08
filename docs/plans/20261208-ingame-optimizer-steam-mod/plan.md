@@ -265,6 +265,12 @@ Module/interface：
   - **結束時的版面經過 `SearchSession.ForReport` 處理**（只有目標的機器換回較弱的模組、空格放進閒置的 Learning Algorithm 超頻模組），和網站最後顯示的版面一致。
   - **沒有移植網站的 migration**（落後的搜尋 5 秒沒進步就從紀錄重來）：單台機器的搜尋在最後一次進步後最多 5 秒就停滯結束，migration 來不及發揮作用。
   - **「同步 runner 結果固定」改成「1 個 worker 的結果等於同 seed 的 `SearchSession` 跑同樣次數」：** 同步 runner 會把無限迴圈跑在呼叫端，測不了。新測試一樣能確認結果可重現，也順便驗證 worker 的接線沒有改變搜尋本身。
+  - **依第 0 步查到的遊戲行為修正（2026-12-08）：** 遊戲的 `RunInBackground` 在工作丟出例外或被取消時，不會呼叫 `onFinished`；原本靠 `onFinished` 數結束的 worker，遇到這兩種情況搜尋會永遠停在「搜尋中」。改成：
+    - worker 在 `finally` 裡自己記錄已結束，`Finished` 是「已結束的 worker 數 = 實際啟動的 worker 數」，不再需要 `onFinished`。
+    - worker 丟出的第一個例外記在 `SearchProgress.Error`，其他 worker 跟著停下；例外照樣往外丟，讓遊戲寫進記錄檔。
+    - `IBackgroundRunner.Run` 改成回傳 bool（遊戲在模組沒執行時回傳 false）；一個 worker 都沒啟動時，`Start` 丟 `InvalidOperationException`，由 Mod 端的進入點接住。拿掉沒人用的 `OnMainThread`。
+    - 測試用的 `TaskBackgroundRunner` 照遊戲的行為：例外記進 `Logged`、不呼叫 `onFinished`；被取消也不呼叫。新增「worker 失敗」和「沒有 worker 啟動」兩個測試；「進度經由主執行緒送出」的測試拿掉，因為 `Poll` 本來就在主執行緒。
+    - Core 的 Newtonsoft.Json 參照從 13.0.3 改成遊戲內建的 13.0.2。
   - **Core 用到的同步工具：** `lock`（`Monitor`）、`Interlocked`、`volatile` 和 `CancellationToken`。它們不建立執行緒，但會不會被 `mod-scan` 擋要在第 0 步一起確認。測試 `CoreStartsNoThreads` 會掃描 Core 的原始碼，出現 `Task.Run`、`new Thread`、`ThreadPool` 等就失敗（已用故意放入的 `Task.Run` 確認會抓到）。
 
 ## Step 12 — Bag 與 BagToggleRule

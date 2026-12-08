@@ -100,7 +100,7 @@
 - `ModHelper.RunOnMainThread(modId, action)`：排進主執行緒佇列，每幀最多處理 256 個。
 - 不能自己開執行緒、計時器、`Task.Run`（12/10 起拒絕）。
 
-**對第 11 步的影響：** `ParallelSearch` 現在靠 `onFinished` 數「結束的 worker」，worker 一旦丟例外或被取消，`Finished` 永遠不會變成 true。要改成 worker 自己在結束時（`finally`）記錄已結束，例外也記下來，由 `Poll` 回報給視窗；`IBackgroundRunner.Run` 也要回傳 bool。測試用的 `TaskBackgroundRunner` 要照遊戲的行為：例外或取消時不呼叫 `onFinished`。
+**對第 11 步的影響（已修正，見 plan.md 第 11 步）：** `ParallelSearch` 原本靠 `onFinished` 數「結束的 worker」，worker 一旦丟例外或被取消，`Finished` 永遠不會變成 true。要改成 worker 自己在結束時（`finally`）記錄已結束，例外也記下來，由 `Poll` 回報給視窗；`IBackgroundRunner.Run` 也要回傳 bool。測試用的 `TaskBackgroundRunner` 要照遊戲的行為：例外或取消時不呼叫 `onFinished`。
 
 ## 存資料
 

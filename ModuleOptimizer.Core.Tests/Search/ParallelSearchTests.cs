@@ -79,7 +79,11 @@ namespace ModuleOptimizer.Core.Tests.Search
             runner.DisableMod();
             Until(() => runner.Running == 0, 1000, runner);
             runner.Pump();
-            Assert.True(search.Poll(2).Finished);
+            // The game sends no onFinished for cancelled work; the search knows its workers have ended all the same
+            Assert.Equal(0, runner.PostedToMainThread);
+            var progress = search.Poll(2);
+            Assert.True(progress.Finished);
+            Assert.Null(progress.Error);
         }
 
         // No significant progress for the stall window: it stops by itself and says so
@@ -93,22 +97,32 @@ namespace ModuleOptimizer.Core.Tests.Search
             Until(() => search.Poll(now += 1000).Finished, 5000, runner);
             var progress = search.Poll(now);
             Assert.True(progress.Stalled);
+            Assert.Null(progress.Error);
             Assert.Equal(1, progress.StallProgress);
             Until(() => runner.Running == 0, 1000, runner);
         }
 
-        // The worker callbacks come back through the runner's main thread
+        // A worker that throws ends the search: the error reaches the window, the other workers stop, and the game still logs it
         [Fact]
-        public void WorkersReportOnTheMainThread()
+        public void AFailingWorkerEndsTheSearchWithItsError()
         {
             var runner = new TaskBackgroundRunner();
-            var search = ParallelSearch.Start(Problem(2), workers: 3, runner, seed: 1, nowMs: 0);
-            Until(() => search.Poll(1).Evaluated > 0, 5000, runner);
-            search.Stop();
-            Until(() => runner.Running == 0, 1000, runner);
-            runner.Pump();
-            Assert.Equal(3, search.FinishedWorkers);
-            Assert.True(runner.PostedToMainThread >= 3);
+            var search = ParallelSearch.Start(Problem(2), workers: 3, runner, seed: 1, nowMs: 0,
+                beforeBatch: (worker, batch) => { if (worker == 1 && batch == 5) throw new InvalidOperationException("worker 1 broke"); });
+            Until(() => runner.Running == 0, 2000, runner);
+            var progress = search.Poll(1);
+            Assert.True(progress.Finished);
+            Assert.Equal("worker 1 broke", progress.Error?.Message);
+            Assert.Contains(runner.Logged, e => e.Message == "worker 1 broke");
+        }
+
+        // A mod the game is not running gets no workers: that is an error for the caller, not a search that never ends
+        [Fact]
+        public void NoWorkerStartedIsAnError()
+        {
+            var runner = new TaskBackgroundRunner();
+            runner.DisableMod();
+            Assert.Throws<InvalidOperationException>(() => ParallelSearch.Start(Problem(1), workers: 2, runner, seed: 1, nowMs: 0));
         }
 
         // One worker gives exactly what one SearchSession gives with the same seed, tuning and iterations
