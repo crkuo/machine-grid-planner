@@ -1,0 +1,109 @@
+# 遊戲 API 實測結果（計畫第 0 步）
+
+遊戲版本 0.46D（Steam build 26525552），2026-12-08 查。來源：
+
+- 官方模組文件 `dragonpan2/probably-stolen-modding` 的 `ModdingGuide.md` 和範例模組 `LearnerMod`。
+- 反編譯遊戲的 `Assembly-CSharp.dll`。反編譯出來的程式碼只放在本機 `scratch/game/`，不提交；這份文件只記結論和 API 名稱。
+
+狀態：✅ 已確認　🔶 讀程式碼確認、還要在遊戲內實測　⏳ 還沒查
+
+## 第 0 步檢查表
+
+| # | 項目 | 狀態 | 結論 |
+|---|---|---|---|
+| a | Mono 或 IL2CPP | ✅ | **Mono**。遊戲資料夾有 `MonoBleedingEdge/` 和 `Probably Stolen_Data/Managed/`，沒有 `GameAssembly.dll`。模組直接參照 `Managed/` 裡的 DLL 編譯。 |
+| b | Newtonsoft.Json 版本 | ✅ | 遊戲內建 **13.0.2**（另有 Harmony 2.4.2）。Core 參照 13.0.x、編譯時不複製。 |
+| c | 物品欄位 | 🔶 | 見下方「物品」。 |
+| d | 機器內模組的格位、擴充階段 | 🔶 | 見下方「機器的模組格子」。 |
+| e | `RunInBackground` 能否平行 | 🔶 | 每次呼叫各開一個 `Task.Run`，應該能平行；實際加速要在遊戲內量。 |
+| f | 讀 CPU 核心數是否通過掃描 | ⏳ | 要在遊戲內跑 `mod-scan`。 |
+| g | Alt+左鍵 會不會讓遊戲拿起物品 | ✅（衝突） | **會衝突**：左 Alt 是遊戲的「快速移到倉庫」，Alt+點擊會把物品搬走。另外 **O 是「顯示操作提示」**。見下方「按鍵」。 |
+| h | `CustomUIManager` 能否畫盤面 | 🔶 | 有 `BeginGrid(columns, cellWidth, cellHeight)`、`AddImage`、`BeginPanel(..., id)`，元素可以 `SetImageColor`、`SetText`、`SetTooltip`。7×5 彩色格子應該做得到，跨格模組和格子上的 #標籤要做雛形確認。 |
+| i | 最小模組的 `mod-scan` | ⏳ | 要在遊戲內跑。 |
+
+## 模組的形式
+
+- 一個模組是一個資料夾：`manifest.xml` 加上 DLL。本機開發放在遊戲資料夾的 `Mods/<名稱>/`；工作坊的模組由 Steam 下載，載入器兩邊都會掃。
+- `manifest.xml` 必填：`ID`、`Name`、`Author`、`ModVersion`、`Description`、`GameVersions`、`Prerequisites`、`Assemblies`、`Capabilities`。
+- 進入點實作 `IMod`：`Init(ModManifest)`、`OnEnable()`、`OnDisable()`。記錄用 `new ModLog(manifest)`。
+- 開發工具：遊戲資料夾放一個空的 `dev.txt` 後重開，F8 是主控台（可下 `mod-scan`），F9 是除錯選單，模組可以加自己的按鈕（`ModHelper.AddDebugFunction`）。
+- 遊戲的記錄檔：`%USERPROFILE%\AppData\LocalLow\Questing Goose Studio\Probably Stolen\Player.log`。另有 `mod-audit.log` 記錄每次載入了哪些模組、核准狀態和宣告的權限。
+
+## 物品（`GameItem`）
+
+| 需要的資料 | API |
+|---|---|
+| uid | `uniqueId`（**int**；0 代表還沒指派） |
+| 種類 | `identifier`（例如 `system_module_fineness`） |
+| 名稱 | `name`、`GetDisplayName()` |
+| 標籤 | `state.dict`：`Dictionary<string, TagState>`；`IsTag(key)`、`GetTagReadonly(key)` |
+| 單一標籤的值 | `TagState`：`identifier`、`valueString`、`valueInt`、`valueBool`、`valueEnabled`（另有 float、long、double） |
+| 形狀（未旋轉） | `shape`：`width`、`height`、`GetLocal(x, y)` |
+| 在格子裡的形狀 | `modifiedShape`：`minX`、`minY`（左上角）、`orientation`、`flipped`、`Get(globalX, globalY)`（1 代表佔用） |
+| 所在位置 | `parentInventory` → `GetParentItem()`，一路往上可以組出路徑 |
+
+存檔裡的 `_keys` / `_values` 就是 `state.dict` 序列化的結果，所以 `ItemSnapshot` 直接從 `state.dict` 抄，不用改 `ModuleDecoder`。卡住的模組用 `MODULE_STUCK_TAG` 判斷，和網站相同。
+
+## 機器的模組格子
+
+- `MachineHelper.GetModuleInv(machine)` 回傳 `GameGridInventory`；`childItems` 是格子裡的物品。
+- 每件物品佔的格子：在 `modifiedShape.minX..maxX`、`minY..maxY` 範圍內，`modifiedShape.Get(x, y) != 0` 的格子。這樣直接得到 `PlacedSnapshot.Cells`，不用自己算旋轉。
+- 擴充階段：機器的標籤 `MODULE_UPGRADE_STAGE_INT`（0、1、2）。格子本身的形狀在 `GameGridInventory.inventoryShape`。遊戲用的三組封鎖格（`"1"` 代表封鎖）：
+  - 階段 0：`10000010001000001110000010001000001`（封鎖 0、6、10、16、17、18、24、28、34）
+  - 階段 1：`10000010000000000000000000001000001`（封鎖 0、6、28、34）
+  - 階段 2：全開
+
+  和 `machine-rules.json` 從網站匯出的封鎖格完全一致。
+- 機器運作中，格子會被鎖住（`LOCKED_WORKING_TAG`）；我們只讀不改，不受影響。
+
+## 滑鼠停在哪個物品上
+
+遊戲沒有公開的「目前滑鼠停留物品」。官方提供的是 `ModHook.OnCreateTooltipEarly` / `OnCreateTooltipLate`（參數 `RichTextBuilder, GameItem`），遊戲建立物品說明框時觸發。做法：記下最後一個觸發的物品和時間，按快捷鍵時取用。要在遊戲內確認：說明框出現前按鍵（滑鼠剛移過去）時的行為，以及滑鼠移開後要不要清掉。
+
+## 按鍵
+
+遊戲預設綁定（`KeyBindHelper`，玩家可以在選項裡改）：
+
+| 鍵 | 用途 |
+|---|---|
+| E / Q | 旋轉 |
+| F、滑鼠中鍵 | 翻面 |
+| R | 重設方向 |
+| 滑鼠右鍵 | 次要點擊 |
+| Delete | 丟棄 |
+| S | 排序選單 |
+| 左 Ctrl | 快速移到背包 |
+| 左 Shift | 快速移到展示櫃 |
+| **左 Alt** | **快速移到倉庫** |
+| P | 釘選模式 |
+| K | 開啟選項 |
+| **O** | **顯示操作提示** |
+| Space | 下一句對話 |
+| B | 叫下一位客人 |
+
+另外拖曳時按住 Alt 是「只拿一個」、Shift 是「拿一半」。
+
+遊戲程式碼裡完全沒出現的按鍵：**M、N、J、I、U、W**，以及 F1、F3–F7、F10–F12（F8、F9 是開發工具）。
+
+模組可以用 `ModHelper.AddGameOptionKeyBind(modId, ModHelper.OPTION_SECTION_KEYBIND, ...)` 把自己的快捷鍵放進遊戲的按鍵設定，玩家可以改鍵；限制是不能綁 Escape 和滑鼠左鍵，也不能和其他按鍵設定重複。輪詢時要略過 `KeyBindHelper.SuppressHotkeys` 為 true 的時候（玩家正在設定按鍵）。
+
+## 背景工作
+
+- `ModHelper.RunInBackground(modId, Action<CancellationToken> work, Action onFinished = null) → bool`：每次呼叫用一個 `Task.Run`，所以多次呼叫會在執行緒池上平行跑。模組沒在執行時回傳 false，什麼都不做。
+- **`onFinished` 只在 `work` 正常結束、而且沒被取消時才會排到主執行緒。** `work` 丟出例外時，遊戲記一行錯誤就結束，不呼叫 `onFinished`；被取消時也不呼叫。
+- `ModHelper.RunOnMainThread(modId, action)`：排進主執行緒佇列，每幀最多處理 256 個。
+- 不能自己開執行緒、計時器、`Task.Run`（12/10 起拒絕）。
+
+**對第 11 步的影響：** `ParallelSearch` 現在靠 `onFinished` 數「結束的 worker」，worker 一旦丟例外或被取消，`Finished` 永遠不會變成 true。要改成 worker 自己在結束時（`finally`）記錄已結束，例外也記下來，由 `Poll` 回報給視窗；`IBackgroundRunner.Run` 也要回傳 bool。測試用的 `TaskBackgroundRunner` 要照遊戲的行為：例外或取消時不呼叫 `onFinished`。
+
+## 存資料
+
+- Bag（每個存檔一份）：`ModHelper.SetModData(modId, key, string)` / `GetModData(modId, key, fallback)`。跟著存檔每晚寫入；要在 `ModHook.OnGameLoadedInit` 之後才能讀寫，主選單時寫入無效。
+- 設定（所有存檔共用）：`ModHelper.WriteModDataFileText(modId, relativePath, text)` / `ReadModDataFileText`，寫在存檔資料夾下模組自己的資料夾，不需要 `files` 權限。
+
+## 視窗
+
+- `CustomUIManager.Window(id, title, layer)` 開始一個視窗，鏈式加元件後 `Show()`；`UseMachineryStyle()` 可以做出機器視窗的外觀。
+- 版面：`BeginRow`、`BeginColumn`、`BeginPanel(width, height, ..., id)`、`BeginGrid(columns, cellWidth, cellHeight, spacing)`、`BeginScroll`、`BeginTabs` / `BeginTab`。
+- 元件：`AddLabel`、`AddHeader`、`AddButton`、`AddImage`、`AddToggle`、`AddSlider`、`AddInput`、`AddDropdown`、`AddProgressBar` 等，帶 `id` 的元件之後可以用 `window.Get(id)` 更新（`SetText`、`SetImageColor`、`SetProgress`、`SetTooltip`、`SetVisible`）。
+- 場景圖層上的視窗會隨場景銷毀，需要時在 `ModHook.OnGameLoadedNormal` 之後重建。
