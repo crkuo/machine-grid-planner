@@ -87,6 +87,8 @@
 
 遊戲程式碼裡完全沒出現的按鍵：**M、N、J、I、U、W**，以及 F1、F3–F7、F10–F12（F8、F9 是開發工具）。
 
+**Ctrl+右鍵（候選）：** 右鍵（`secondary_click`）在物品上會打開物品選單，判斷時不看 Ctrl、Shift、Alt 有沒有按著，所以 Ctrl+右鍵 一樣會打開選單；遊戲裡沒有其他地方用到 Ctrl+右鍵。選單有公開的關閉方法 `ItemContextHandler.current.Stop()`，模組偵測到 Ctrl+右鍵 後可以把它關掉（呼叫遊戲的公開方法，不用 Harmony）。要在遊戲內確認：選單會不會閃一下、關掉的時機（要在遊戲開選單之後，例如下一幀）。偵測右鍵要用 `KeyBindHelper.GetKeyDown(KeyBindHelper.SECONDARY_CLICK)`，玩家改了右鍵的綁定也跟得上。
+
 模組可以用 `ModHelper.AddGameOptionKeyBind(modId, ModHelper.OPTION_SECTION_KEYBIND, ...)` 把自己的快捷鍵放進遊戲的按鍵設定，玩家可以改鍵；限制是不能綁 Escape 和滑鼠左鍵，也不能和其他按鍵設定重複。輪詢時要略過 `KeyBindHelper.SuppressHotkeys` 為 true 的時候（玩家正在設定按鍵）。
 
 ## 背景工作
