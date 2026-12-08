@@ -303,8 +303,8 @@ namespace ModuleOptimizer.Mod.UI
         // The official scroll view's bar is as thick as a button; the module list wants a slim one
         private const float ScrollbarWidth = 10f;
 
-        /* Lays the official scroll view out by hand: rows from the frame's left edge to just before the bar, the bar the same distance
-         * from the top and the bottom, a line between them. The view would otherwise resize its viewport itself (and pad both sides)
+        /* Lays the official scroll view out by hand: the rows with the same small gap to the frame and to the bar, the bar the same
+         * distance from the top and the bottom. The view would otherwise resize its viewport itself (and pad both sides)
          */
         private static void ThinScrollbars(CustomUIWindow window)
         {
@@ -315,7 +315,7 @@ namespace ModuleOptimizer.Mod.UI
 
                 var bar = (RectTransform)scroll.verticalScrollbar.transform;
                 Place(bar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-ScrollbarWidth - BarInset, BarInset), new Vector2(-BarInset, -BarInset));
-                Place(scroll.viewport, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-ScrollbarWidth - BarInset - RowsToBar, 0f));
+                Place(scroll.viewport, Vector2.zero, Vector2.one, new Vector2(RowsGap, 0f), new Vector2(-ScrollbarWidth - BarInset - RowsGap, 0f));
                 // The content spans the viewport's width; only its height follows the rows
                 var content = scroll.content;
                 content.anchorMin = new Vector2(0f, 1f);
@@ -333,23 +333,17 @@ namespace ModuleOptimizer.Mod.UI
                     rows.childForceExpandWidth = true;
                 }
 
-                // A dark track, a light handle, and a line between the list and the bar
+                // A dark track and a light handle
                 var track = scroll.verticalScrollbar.GetComponent<UnityEngine.UI.Image>();
                 if (track != null) track.color = Palette.LockedCell;
                 var handle = scroll.verticalScrollbar.handleRect != null ? scroll.verticalScrollbar.handleRect.GetComponent<UnityEngine.UI.Image>() : null;
                 if (handle != null) handle.color = Palette.Dim;
-                var divider = new GameObject("divider", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-                divider.transform.SetParent(scroll.transform, false);
-                Place((RectTransform)divider.transform, new Vector2(1f, 0f), new Vector2(1f, 1f),
-                    new Vector2(-ScrollbarWidth - BarInset - RowsToBar / 2f - 1f, 0f), new Vector2(-ScrollbarWidth - BarInset - RowsToBar / 2f + 1f, 0f));
-                var lineImage = divider.GetComponent<UnityEngine.UI.Image>();
-                lineImage.color = Palette.Edge;
-                lineImage.raycastTarget = false;
             }
         }
 
         private const float BarInset = 3f;
-        private const float RowsToBar = 8f;
+        // Between the frame and the rows on the left, and between the rows and the bar on the right
+        private const float RowsGap = 6f;
 
         private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
         {
