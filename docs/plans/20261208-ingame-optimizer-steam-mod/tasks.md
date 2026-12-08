@@ -1,8 +1,8 @@
 # Tasks：遊戲內單機最佳化（Steam 模組）
 
 ## Step 0 — 實測遊戲 API 與平台邊界（spike，不屬於 TDD）
-- [ ] a：確認遊戲是 Mono 還是 IL2CPP，記下 Managed 資料夾的路徑
-- [ ] b：記下遊戲內建 Newtonsoft.Json 的版本
+- [x] a：確認遊戲是 Mono 還是 IL2CPP，記下 Managed 資料夾的路徑
+- [x] b：記下遊戲內建 Newtonsoft.Json 的版本
 - [ ] c：用 F9 debug 按鈕印出 GameItem 的欄位（uniqueId、identifier、形狀、標籤、上層容器）
 - [ ] d：用 `MachineHelper.GetModuleInv` 讀出機器內模組的格位、方向和擴充階段，和網站匯入同一個存檔的結果比對
 - [ ] e：同時開 1、2、4、8 個 `RunInBackground` 純計算工作，各自計時
