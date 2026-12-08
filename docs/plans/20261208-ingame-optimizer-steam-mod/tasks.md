@@ -93,7 +93,7 @@
 - [x] Red：寫 `DumpCrossCheckTests`（遊戲 dump 和同一時間的存檔，都用 `ModuleDecoder` 解出來逐件比對；沒有檔案時 Skip）
 - [x] Green：依 `game-api.md` 實作讀取，並加上 F9「Dump snapshots」按鈕
 - [x] Refactor：遊戲的 API 名稱只出現在這個檔案
-- [ ] 用真實存檔跑一次對照，結果全部一致
+- [x] 用真實存檔跑一次對照，結果全部一致（2026-12-08：第 13 號存檔，遊戲內 dump 185 個模組、37 台機器，全部一致）
 
 ## Step 17 — 加入／移出 Bag（HoverTracker、InputWatcher、Toast、BagRepository）
 - [x] 實作 HoverTracker、InputWatcher、Toast、BagRepository
