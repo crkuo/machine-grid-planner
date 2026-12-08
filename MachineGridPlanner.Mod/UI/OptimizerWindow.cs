@@ -289,6 +289,8 @@ namespace MachineGridPlanner.Mod.UI
                     () => SetUseOtherMachines(!UseOtherMachines));
                 b.End();
             }
+            // Under the switch, so the switch sits as close to the table as its rows sit to each other
+            b.AddLabel("", "targets");
             b.End();
 
             // Right: the Bag and the machine's own modules
@@ -396,7 +398,6 @@ namespace MachineGridPlanner.Mod.UI
                 FixSize(b.Last, PriorityCol, RowHeight);
                 b.End();
             }
-            b.AddLabel("", "targets");
         }
 
         /* The official dropdown draws its arrow on a darker square a little taller than the field, which sticks out of the table row.
