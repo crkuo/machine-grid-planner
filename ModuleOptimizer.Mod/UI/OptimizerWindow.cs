@@ -243,6 +243,7 @@ namespace ModuleOptimizer.Mod.UI
             window.Get("leftColumn").SetImageColor(Color.clear);
             window.Get("rightColumn").SetImageColor(Color.clear);
             ThinScrollbars(window);
+            LogScrollLayout(window);
             for (var stat = 0; stat < 3; stat++)
             {
                 // Left as the game draws it when on Target; a darker, locked block otherwise
@@ -302,37 +303,86 @@ namespace ModuleOptimizer.Mod.UI
         // The official scroll view's bar is as thick as a button; the module list wants a slim one
         private const float ScrollbarWidth = 10f;
 
+        /* Lays the official scroll view out by hand: rows from the frame's left edge to just before the bar, the bar the same distance
+         * from the top and the bottom, a line between them. The view would otherwise resize its viewport itself (and pad both sides)
+         */
         private static void ThinScrollbars(CustomUIWindow window)
         {
             foreach (var scroll in window.root.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(true))
             {
-                if (scroll.verticalScrollbar == null) continue;
+                if (scroll.verticalScrollbar == null || scroll.viewport == null || scroll.content == null) continue;
+                scroll.verticalScrollbarVisibility = UnityEngine.UI.ScrollRect.ScrollbarVisibility.Permanent;
+
                 var bar = (RectTransform)scroll.verticalScrollbar.transform;
-                bar.sizeDelta = new Vector2(ScrollbarWidth, bar.sizeDelta.y);
-                // Rows flush with the frame on the left, and up to the bar on the right (the official view pads both sides)
-                if (scroll.viewport != null)
+                Place(bar, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-ScrollbarWidth - BarInset, BarInset), new Vector2(-BarInset, -BarInset));
+                Place(scroll.viewport, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(-ScrollbarWidth - BarInset - RowsToBar, 0f));
+                // The content spans the viewport's width; only its height follows the rows
+                var content = scroll.content;
+                content.anchorMin = new Vector2(0f, 1f);
+                content.anchorMax = new Vector2(1f, 1f);
+                content.pivot = new Vector2(0.5f, 1f);
+                content.offsetMin = new Vector2(0f, content.offsetMin.y);
+                content.offsetMax = new Vector2(0f, content.offsetMax.y);
+                var fitter = content.GetComponent<UnityEngine.UI.ContentSizeFitter>();
+                if (fitter != null) fitter.horizontalFit = UnityEngine.UI.ContentSizeFitter.FitMode.Unconstrained;
+                var rows = content.GetComponent<UnityEngine.UI.VerticalLayoutGroup>();
+                if (rows != null)
                 {
-                    scroll.viewport.offsetMin = new Vector2(0f, scroll.viewport.offsetMin.y);
-                    scroll.viewport.offsetMax = new Vector2(-(ScrollbarWidth + 6f), scroll.viewport.offsetMax.y);
+                    rows.padding = new RectOffset(0, 0, rows.padding.top, rows.padding.bottom);
+                    rows.childControlWidth = true;
+                    rows.childForceExpandWidth = true;
                 }
-                var rows = scroll.content != null ? scroll.content.GetComponent<UnityEngine.UI.VerticalLayoutGroup>() : null;
-                if (rows != null) rows.padding = new RectOffset(0, 0, rows.padding.top, rows.padding.bottom);
+
                 // A dark track, a light handle, and a line between the list and the bar
                 var track = scroll.verticalScrollbar.GetComponent<UnityEngine.UI.Image>();
                 if (track != null) track.color = Palette.LockedCell;
                 var handle = scroll.verticalScrollbar.handleRect != null ? scroll.verticalScrollbar.handleRect.GetComponent<UnityEngine.UI.Image>() : null;
                 if (handle != null) handle.color = Palette.Dim;
                 var divider = new GameObject("divider", typeof(RectTransform), typeof(UnityEngine.UI.Image));
-                divider.transform.SetParent(bar, false);
-                var line = (RectTransform)divider.transform;
-                line.anchorMin = new Vector2(0f, 0f);
-                line.anchorMax = new Vector2(0f, 1f);
-                line.pivot = new Vector2(1f, 0.5f);
-                line.sizeDelta = new Vector2(2f, 0f);
-                line.anchoredPosition = new Vector2(-3f, 0f);
+                divider.transform.SetParent(scroll.transform, false);
+                Place((RectTransform)divider.transform, new Vector2(1f, 0f), new Vector2(1f, 1f),
+                    new Vector2(-ScrollbarWidth - BarInset - RowsToBar / 2f - 1f, 0f), new Vector2(-ScrollbarWidth - BarInset - RowsToBar / 2f + 1f, 0f));
                 var lineImage = divider.GetComponent<UnityEngine.UI.Image>();
                 lineImage.color = Palette.Edge;
                 lineImage.raycastTarget = false;
+            }
+        }
+
+        private const float BarInset = 3f;
+        private const float RowsToBar = 8f;
+
+        private static void Place(RectTransform rect, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax)
+        {
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.offsetMin = offsetMin;
+            rect.offsetMax = offsetMax;
+        }
+
+        // The scroll view's parts as laid out, into the log once a session: what to adjust when it looks wrong
+        private bool layoutLogged;
+
+        private void LogScrollLayout(CustomUIWindow window)
+        {
+            if (layoutLogged) return;
+            layoutLogged = true;
+            Canvas.ForceUpdateCanvases();
+            foreach (var scroll in window.root.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(true))
+            {
+                var lines = new System.Text.StringBuilder("Scroll layout");
+                void Add(string what, RectTransform? r)
+                {
+                    if (r == null) { lines.Append($"\n  {what}: none"); return; }
+                    var world = new Vector3[4];
+                    r.GetWorldCorners(world);
+                    lines.Append($"\n  {what}: rect {r.rect.width:F0}x{r.rect.height:F0} anchors {r.anchorMin}-{r.anchorMax} offsets {r.offsetMin}/{r.offsetMax} corners {world[0]}..{world[2]}");
+                }
+                Add("view", (RectTransform)scroll.transform);
+                Add("viewport", scroll.viewport);
+                Add("content", scroll.content);
+                Add("bar", scroll.verticalScrollbar != null ? (RectTransform)scroll.verticalScrollbar.transform : null);
+                if (scroll.content != null && scroll.content.childCount > 0) Add("first row", (RectTransform)scroll.content.GetChild(0));
+                log(lines.ToString());
             }
         }
 
