@@ -14,12 +14,15 @@ namespace ModuleOptimizer.Mod.UI
         public void Show(string text)
         {
             if (CustomUIManager.Instance == null) return;
-            CustomUIManager.Window(windowId, null, CustomUIManager.LAYER_OVERLAY)
+            var window = CustomUIManager.Window(windowId, null, CustomUIManager.LAYER_OVERLAY)
                 .UseMachineryStyle()
                 .SetSize(360, 60)
                 .SetPosition(new Vector2(0, 360))
                 .AddLabel(text)
                 .Show();
+            // Every window gets the frame's close cross; a message that closes by itself has no use for it
+            var cross = window?.frame?.closeButton;
+            if (cross != null) cross.gameObject.SetActive(false);
             closeAt = Time.unscaledTime + Seconds;
         }
 
