@@ -4,13 +4,13 @@
 - [x] a：確認遊戲是 Mono 還是 IL2CPP，記下 Managed 資料夾的路徑
 - [x] b：記下遊戲內建 Newtonsoft.Json 的版本
 - [x] c：用 F9 debug 按鈕印出 GameItem 的欄位（uniqueId、identifier、形狀、標籤、上層容器）
-- [ ] d：用 `MachineHelper.GetModuleInv` 讀出機器內模組的格位、方向和擴充階段，和網站匯入同一個存檔的結果比對
+- [x] d：用 `MachineHelper.GetModuleInv` 讀出機器內模組的格位、方向和擴充階段，和網站匯入同一個存檔的結果比對
 - [x] e：同時開 1、2、4、8 個 `RunInBackground` 純計算工作，各自計時
 - [x] f：用 `mod-scan` 確認讀 CPU 核心數會不會被擋
 - [x] g：實測滾輪按下、M 不會觸發遊戲本身的操作（程式碼已查過，見 `docs/game-api.md`）
-- [ ] h：用 `CustomUIManager` 做 7×5 彩色盤面的雛形
+- [x] h：用 `CustomUIManager` 做 7×5 彩色盤面的雛形
 - [x] i：最小模組 `mod-scan` 不需要任何權限
-- [ ] 把以上結論寫進 `docs/game-api.md`，判斷要不要繼續
+- [x] 把以上結論寫進 `docs/game-api.md`，判斷要不要繼續
 
 ## Step 1 — 建立 .NET 專案骨架（不加功能）
 - [x] 安裝 .NET 8 SDK（8.0.428，用官方 `dotnet-install.sh` 裝在不提交的 `.dotnet/`）

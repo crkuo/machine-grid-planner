@@ -123,7 +123,11 @@
 - **e 平行 ✅：** 同一份純計算工作，同時開 1、2、4、8 個 `RunInBackground`，牆上時間都是 360 ms 左右（每個工作 350 ms），也就是 8 個工作真的同時跑在不同核心上。
 - **f CPU 核心數 ✅：** `Environment.ProcessorCount` 和 `SystemInfo.processorCount` 都是 16。模組啟用時遊戲的掃描結果是 `caps=none`、`trust=Match`，也就是用到的東西都不需要權限；第二輪讓模組自己呼叫 `ModSecurityDebug.Scan`（就是 `mod-scan` 的內容），結果 `declared: none`、`detected: none`、「manifest covers everything detected」。
 - **g 按鍵 ✅：** 沒拿東西時按滾輪、按 M 都只觸發我們的偵測；拿著物品時按滾輪，`IsDraggingItem` 為 true（照常翻面，我們略過）。
-- **h 視窗 🔶：** `UseMachineryStyle()` 的視窗和遊戲機器視窗外觀一致，`BeginGrid(7, …)` 排出 7×5 格、格內 `#n` 標籤置中。但**面板**（`BeginPanel`）的底圖是深色，`SetImageColor` 是相乘，染出來的顏色暗而髒；**無底圖的圖片**（`AddImage(null)`）染色後顏色準確鮮明。所以盤面的彩色格子用圖片，或在 `CurrentContainer` 底下直接放 `UnityEngine.UI` 的 Image（可以把跨格的模組畫成一整塊）。`UnityEngine.UI` 屬於免權限的命名空間。
+- **h 視窗 ✅（做法已定）：** `UseMachineryStyle()` 的視窗和遊戲機器視窗外觀一致，`BeginGrid(7, …)` 排出 7×5 格、格內 `#n` 標籤置中。但**面板**（`BeginPanel`）的底圖是深色，`SetImageColor` 是相乘，染出來的顏色暗而髒；**無底圖的圖片**（`AddImage(null)`）染色後顏色準確鮮明。所以盤面的彩色格子用圖片，或在 `CurrentContainer` 底下直接放 `UnityEngine.UI` 的 Image（可以把跨格的模組畫成一整塊）。`UnityEngine.UI` 屬於免權限的命名空間。
 - **i 掃描 ✅：** 同上，測試模組用到的所有東西（`RunInBackground`、`RaycastElement`、`EventSystem.RaycastAll`、自己的 `MonoBehaviour` 加 `DontDestroyOnLoad`、`Stopwatch`、`ModHelper` 的檔案讀寫、`CustomUIManager`）都不需要權限。`mod-scan` 只把結果印在 F8 主控台，不寫進記錄檔。
-- **d 機器（第三輪）：** 滑鼠停在**儲藏區裡的機器物品**上按 M，`GetModuleInv` 直接讀到模組格子（機器視窗沒開也可以）：格子形狀 `inventoryShape` 裡 `1` 是封鎖格，模組佔的格子算得出來（例如警報器的發射模組佔 (1,0)–(1,3)）。警報器沒有 `MODULE_UPGRADE_STAGE_INT` 標籤（讀成 -1），封鎖格要以 `inventoryShape` 為準，不能只靠擴充階段。滑鼠停在**機器視窗**的空白格時要靠視窗找機器，還沒拿到資料；儲藏區視窗的 `parentItems` 是空的。
-- **待確認：** 中文字在我們視窗裡的字型（記錄裡有 `OfficeCodePro` 字型缺中文字的警告，來源還不確定）。
+- **d 機器（第三輪）：** 滑鼠停在**儲藏區裡的機器物品**上按 M，`GetModuleInv` 直接讀到模組格子（機器視窗沒開也可以）：格子形狀 `inventoryShape` 裡 `1` 是封鎖格，模組佔的格子算得出來（例如警報器的發射模組佔 (1,0)–(1,3)）。警報器沒有 `MODULE_UPGRADE_STAGE_INT` 標籤（讀成 -1），封鎖格要以 `inventoryShape` 為準，不能只靠擴充階段。滑鼠停在**機器視窗**的空白格或標題列時，`RaycastElement<GameItem>` 是空的，但命中節點的 `TreeNodeRender.FindParentWindow().parentItems` 就是那台機器（第四輪：3D 打印機 #7807）；儲藏區這類非機器視窗的 `parentItems` 是空的。所以找「滑鼠下的機器」的順序是：先看命中的物品本身有沒有模組格子，沒有就看命中節點所在視窗的 `parentItems`。
+- **d 和存檔比對 ✅：** 3D 打印機 #7807 的 7 個模組，遊戲內讀到的 `minX`、`minY`、方向、翻面，和第 13 號存檔（第 118 天）完全相同。
+- **擴充階段要從 `state.dict` 讀：** 打印機的 `MODULE_UPGRADE_STAGE_INT` 值是 2，但這個標籤是**停用**的（`valueEnabled=false`）。`GameItem.IsTag` 只認啟用中的標籤，所以會說沒有；網站和存檔則直接讀值。模組要和存檔一樣直接讀 `state.dict` 裡的值（`ItemSnapshot` 本來就這樣抄），不能用 `IsTag`。讀出的階段 2 對應全開的格子，和遊戲的 `inventoryShape` 一致。警報器沒有這個標籤，但它不是最佳化的對象。
+- **留到第 17 步確認：** 跨格模組畫成一整塊（`CurrentContainer` 底下放 `UnityEngine.UI` 的 Image），以及中文字在我們視窗裡的字型（記錄裡有 `OfficeCodePro` 字型缺中文字的警告，來源還不確定）。
+
+**第 0 步結論：繼續。** c、d 都讀得到資料；平行搜尋可以用多核心，worker 數可以依 `Environment.ProcessorCount` 決定；整個模組不需要申請任何權限；按鍵用滾輪加 M 備用。

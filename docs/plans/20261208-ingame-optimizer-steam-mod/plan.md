@@ -86,6 +86,12 @@ Module/interface：無產品程式，產出的是 `game-api.md` 裡的結論。
 
 **是否繼續：** c 或 d 讀不到資料就停下來，回報使用者。e 不能平行時，`ParallelSearch` 仍照計畫寫，worker 數設為 1。h 做不到時，改用 `UnityEngine.UI`。
 
+**實測結果（2026-12-08）：** 全部完成，結論和數據在 `docs/game-api.md` 的「第 0 步遊戲內實測」。影響後續步驟的有：
+- 第 15–16 步：滑鼠下的機器先看命中的物品，沒有就看命中節點所在視窗的 `parentItems`（滑鼠停在機器視窗的空白格或標題列時）。擴充階段從 `state.dict` 讀值，不能用 `IsTag`（標籤可能停用但值仍有效）。d 改成和存檔比對（網站已切開），7 個模組全部相同。
+- 第 11 步：8 個背景工作真的同時跑，worker 數可以依 `Environment.ProcessorCount` 決定，不會被掃描擋。
+- 第 17 步：彩色格子用無底圖的 Image 染色，不用面板（面板底圖深色，染色相乘後又暗又髒）；跨格模組畫成一整塊、中文字型留到第 17 步確認。
+- Mod 專案要多參照 `UnityEngine.TextRenderingModule`（`TextAnchor` 在裡面），已加。
+
 ## Step 1 — 建立 .NET 專案骨架（不加功能）
 
 File(s)：`ModuleOptimizer.sln`、`Directory.Build.props`、`ModuleOptimizer.Core/ModuleOptimizer.Core.csproj`、`ModuleOptimizer.Core.Tests/ModuleOptimizer.Core.Tests.csproj`、`ModuleOptimizer.Mod/ModuleOptimizer.Mod.csproj`、`.gitignore`
