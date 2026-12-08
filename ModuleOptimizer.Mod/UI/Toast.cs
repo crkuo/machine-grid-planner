@@ -14,9 +14,10 @@ namespace ModuleOptimizer.Mod.UI
         public void Show(string text)
         {
             if (CustomUIManager.Instance == null) return;
-            var window = CustomUIManager.Window(windowId, null, CustomUIManager.LAYER_OVERLAY)
+            // Without a title the frame shows its placeholder "Title"
+            var window = CustomUIManager.Window(windowId, "Module Optimizer", CustomUIManager.LAYER_OVERLAY)
                 .UseMachineryStyle()
-                .SetSize(360, 60)
+                .SetSize(360, 72)
                 .SetPosition(new Vector2(0, 360))
                 .AddLabel(text)
                 .Show();
