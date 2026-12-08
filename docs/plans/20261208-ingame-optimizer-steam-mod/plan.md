@@ -415,6 +415,13 @@ Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgr
   - **使用者看過第一版後的調整：** 拿掉擺放順序清單（使用者認為多餘；`ResultPresenter.Placements` 暫時沒有地方用）；Bag 和機器內模組從卡片改成一行一個的清單，每行前面有模組形狀小圖（方形、L 形…）；盤面上每個模組畫出外框，同色模組相鄰也分得出來；Bag 說明縮成一行。
   - **鎖定（使用者要求新增）：** 機器裡的模組可以按「鎖定」，搜尋時它一定留在這台機器（位置仍可調整，等同網站的 locked）。Core：`Module.Locked()`、`CandidatePool.ToProblem(settings, lockedUids)`，只對本來就在這台機器的模組生效；測試 `PlayerLocksKeepModulesInTheMachine`、`LockedModulesNeverLeave`。鎖定清單依存檔記錄（`LockRepository`，`SetModData("locks")`，和 Bag 一樣在睡覺存檔時保存）；盤面上鎖定的模組用薄荷綠外框。
   - 開始最佳化沒反應的原因：用同一個 id 重開視窗會先關掉舊視窗並執行它的 `onClose`，而 `onClose` 會停止搜尋。重建時忽略這個 `onClose`。
+  - **之後使用者要求的功能（2026-12-08）：**
+    - **點盤面鎖定：** 點盤面上的模組就能鎖定／解鎖，和清單的鎖定按鈕相同。遊戲的純圖片預設不接收滑鼠，格子要設 `raycastTarget`。
+    - **框選批次加入：** 用遊戲的框選選取多個物品後按滾輪（或備用鍵），全部模組一次加入 Bag；只加不移，非模組略過。遊戲把選取存在 `ItemMultiSelectHandler` 的私有欄位，用字面名稱的反射讀取（遊戲型別，依官方規則不需權限）；欄位不見時丟例外，不會默默失效。拖曳整組物品時滾輪照舊翻面。
+    - **縮小／放大：** 同一個視窗切換成只剩盤面的小視窗，可調透明度（20–100%），點擊穿透到下面的機器視窗，方便照著手動擺放；標題列、✕、縮小／放大和透明度列仍可點。按鈕是複製遊戲關閉鈕、換上自己畫的像素圖示（`Textures/Items/title_*.png`，由 `tools/icons/draw_title_icons.py` 產生），放在 ✕ 左邊。
+    - **語系：** 所有文字改由 `Localization/en.csv`、`zh.csv` 經 `ModHelper.GetLocalized` 取得，跟著遊戲語系；沒有對應檔案的語系用英文。模組和機器名稱改用遊戲自己的顯示名稱（`GetDisplayName`，`CurrentItem.DisplayName`）。視窗開著時切換語系會重建。遊戲只有一種中文（代碼 `zh`），使用者的遊戲顯示繁體，所以 `zh.csv` 用繁體。
+    - **其他：** 清單捲軸改細、兩側留 6 px；清單數值改成模組套用自身效果（過載、退化）後的數值，和遊戲提示一致；同名同位置的兩台機器用實際格子判斷模組在哪台；Bag 變更時開著的視窗立即更新，並說明 Bag 模組沒被採用的原因；提示訊息的標題縮小。
+    - **對第 20 步的影響：** 打包時要一併放入 `Textures/Items/` 和 `Localization/` 兩個資料夾。
 
 ## Step 19 — 串接求解（開始、停止、即時更新）
 
