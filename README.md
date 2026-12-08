@@ -1,40 +1,44 @@
-# ps-assembler
+# Machine Grid Planner
 
-*Probably Stolen* 的遊戲內模組最佳化工具：用遊戲官方的模組載入器，透過 Steam 工作坊發布。在遊戲裡挑模組、對著機器按一個鍵，就能算出最好的擺法，不再需要存檔、匯入網站、再匯出回遊戲。
+**English** · [繁體中文](README.zh-TW.md)
 
-規則和計分移植自既有的 *Probably Stolen* 模組最佳化網站。兩個 repo 互不依賴：網站算出的對照資料在 2026-12-08 一次性匯出到 `golden/` 和 `MachineGridPlanner.Core/Data/machine-rules.json` 後就凍結，C# 版必須和它逐項相同。從此本 repo 自己就是規則的標準，網站之後的改動不會自動帶過來。
+An in-game module layout planner for *Probably Stolen*, built on the game's official mod loader and meant for the Steam Workshop. Collect modules in the game, press one key on a machine, and it shows the best way to fill that machine's grid. No more saving, importing the save into a website and exporting it back.
 
-## 狀態
+![Preview](MachineGridPlanner.Mod/preview.png)
 
-功能已完成並在遊戲 0.46D 實測，尚未發布到 Steam 工作坊。計畫在 [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md)，進度看該資料夾的 `tasks.md`。
+The rules and scoring are ported from an existing *Probably Stolen* module optimizer website. The two repos don't depend on each other. Reference results computed by the website were exported once on 2026-12-08 into `golden/` and `MachineGridPlanner.Core/Data/machine-rules.json` and then frozen; the C# port must match them exactly. From then on this repo is the authority for its own rules, and later changes to the website don't carry over.
 
-## 怎麼用
+## Status
 
-- **加入 Bag：** 滑鼠停在模組上按滾輪（或備用鍵 M，可在遊戲的按鍵設定改）。再按一次移出。框選多個物品後按滾輪，會一次全部加入。
-- **開啟最佳化：** 滑鼠停在機器上、機器視窗的空格子或標題列上按滾輪。
-- **設定：** 每項屬性選自動、目標或關閉，可設目標 % 和優先順序。設定依機器種類保存，所有存檔共用。
-- **鎖定：** 點盤面上的模組或清單的「鎖定」，讓它一定留在這台機器裡。
-- **縮小：** 標題列 ✕ 旁的按鈕把視窗縮成只有盤面的半透明版面，可以疊在機器視窗上照著擺。
-- **只顯示：** 模組不會搬動任何物品。Bag 和鎖定跟著存檔，睡覺存檔時一起保存。
-- 介面跟著遊戲語系，支援英文和中文。
+Feature complete and tested in game version 0.46D. Not published to the Steam Workshop yet. The plan is in [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md), and progress is tracked in that folder's `tasks.md`. The plan documents are in Chinese.
 
-## 結構
+## How to use
 
-| 路徑 | 內容 |
+- **Add to the Bag:** hover a module and press the mouse wheel (or the spare key M, which you can rebind in the game's key settings). Press again to take it out. Box-select several items and press the wheel to add them all at once.
+- **Open the planner:** hover a machine, an empty cell of its window, or its window's title bar, and press the wheel.
+- **Settings:** choose Auto, Target or Off for each stat, with a target % and a priority. Settings are kept per machine type and shared by all saves.
+- **Lock:** click a module on the board, or its Lock button in the list, to keep it in this machine.
+- **Shrink:** the button next to ✕ in the title bar shrinks the window to a see-through board you can lay over the machine's window and copy by hand.
+- **Display only:** the mod never moves items. The Bag and locks are stored in your save and kept when the game saves at night.
+- The interface follows the game's language: English or Chinese.
+
+## Layout
+
+| Path | Contents |
 |---|---|
-| `MachineGridPlanner.Core/` | 純邏輯，`netstandard2.1`。不參照遊戲、不開執行緒 |
-| `MachineGridPlanner.Core.Tests/` | xUnit 測試，`net8.0`，在 Linux 上也能跑 |
-| `MachineGridPlanner.Mod/` | 遊戲內的部分，參照遊戲的 DLL |
-| `golden/` | 從網站一次性匯出、凍結的對照資料（解析、盤面數值、形狀方向、效能基準） |
-| `tools/diagrams/` | 產生版面設計圖和線框圖的腳本（draw.io） |
-| `tools/icons/` | 畫標題列圖示和工作坊預覽圖的腳本 |
-| `build/` | 打包腳本和工作坊描述檔範本 |
-| `docs/` | 計畫、遊戲 API 實測結論 |
-| `scratch/` | 暫存檔，不提交 |
+| `MachineGridPlanner.Core/` | Pure logic, `netstandard2.1`. Doesn't reference the game or start threads |
+| `MachineGridPlanner.Core.Tests/` | xUnit tests, `net8.0`; they run on Linux too |
+| `MachineGridPlanner.Mod/` | The in-game part; references the game's DLLs |
+| `golden/` | Reference data exported once from the website and frozen (decoding, board stats, shape orientations, benchmark) |
+| `tools/diagrams/` | Scripts that draw the layout design and wireframe (draw.io) |
+| `tools/icons/` | Scripts that draw the title-bar icons and the Workshop preview image |
+| `build/` | Package script and Workshop description template |
+| `docs/` | Plan and notes on the game's mod API |
+| `scratch/` | Scratch files, not committed |
 
-## 建置
+## Building
 
-需要 .NET 8 SDK。沒有裝在系統上的話，可以用官方的 [dotnet-install.sh](https://dot.net/v1/dotnet-install.sh) 裝在 repo 裡（`.dotnet/` 不會提交）：
+Needs the .NET 8 SDK. If it isn't installed system-wide, the official [dotnet-install.sh](https://dot.net/v1/dotnet-install.sh) can install it inside the repo (`.dotnet/` isn't committed):
 
 ```bash
 bash dotnet-install.sh --channel 8.0 --install-dir .dotnet --no-path
@@ -44,26 +48,34 @@ dotnet build
 dotnet test MachineGridPlanner.Core.Tests --filter "Category!=Bench"
 ```
 
-`MachineGridPlanner.Mod` 要參照遊戲本身的 DLL，所以要在裝了遊戲的 Windows 電腦上設定 `PS_MANAGED_DIR`，指到 `...\Probably Stolen_Data\Managed`。沒設定時，這個專案只會建出空的 DLL，Core 和測試照常建置。
+`MachineGridPlanner.Mod` references the game's own DLLs, so set `PS_MANAGED_DIR` to the game's `...\Probably Stolen_Data\Managed` folder (or a copy of it). Without it, that project builds an empty DLL; Core and the tests build as usual.
 
-## 平台限制
+## Platform limits
 
-依官方模組文件（[dragonpan2/probably-stolen-modding](https://github.com/dragonpan2/probably-stolen-modding)），2026-12-10 的遊戲更新起：
+From the official modding guide ([dragonpan2/probably-stolen-modding](https://github.com/dragonpan2/probably-stolen-modding)), as of the 2026-12-10 game update:
 
-- 不能自己開執行緒。背景工作改用 `ModHelper.RunInBackground`。
-- 不能用反射存取遊戲以外的型別，也不能用原生程式或動態載入的程式碼。
-- 遊戲內建的函式庫（例如 `Newtonsoft.Json`、`0Harmony`）不能自己另附一份。
+- Mods can't start their own threads. Background work goes through `ModHelper.RunInBackground`.
+- No reflection on types outside the game, no native code and no dynamically loaded code.
+- Libraries the game already ships (such as `Newtonsoft.Json` and `0Harmony`) must not be bundled again.
 
-## 發布
+The game's own scanner (`mod-scan machine_grid_planner`) reports that this mod needs no capabilities.
+
+## Publishing
 
 ```bash
 PS_MANAGED_DIR=/path/to/Probably\ Stolen_Data/Managed build/package.sh
 ```
 
-產出 `dist/MachineGridPlanner/`：`manifest.xml`、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png`。沒有遊戲 DLL 建出的空 DLL 會被拒絕。預覽圖由 `python3 tools/icons/draw_preview.py` 產生。
+This produces `dist/MachineGridPlanner/` with `manifest.xml`, both DLLs, `Textures/Items/`, `Localization/` and `preview.png`. An empty DLL (built without the game's DLLs) is refused. The preview image is drawn by `python3 tools/icons/draw_preview.py`.
 
-上傳依官方文件〈Publishing with steamcmd〉，在有遊戲的 Windows 電腦上：
+Upload follows the official guide's "Publishing with steamcmd", on a Windows PC that has the game:
 
-1. 把 `dist/MachineGridPlanner` 複製到 Windows，複製 `build/workshop.vdf.template` 成 `machine_grid_planner.vdf`，把 `{{CONTENT_FOLDER}}` 換成那個資料夾的完整路徑（反斜線要寫兩次），`{{CHANGE_NOTE}}` 換成這版的說明。
-2. `steamcmd +login <帳號> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
-3. steamcmd 會把新項目的 id 寫回 `publishedfileid`。保留這個檔，之後更新用同一個檔再跑一次。範本預設 `visibility` 為 `2`（隱藏），測試完再改成 `0`（公開）。
+1. Copy `dist/MachineGridPlanner` to Windows. Copy `build/workshop.vdf.template` to `machine_grid_planner.vdf`, replace `{{CONTENT_FOLDER}}` with that folder's full path (with doubled backslashes) and `{{CHANGE_NOTE}}` with this version's notes.
+2. `steamcmd +login <account> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
+3. steamcmd writes the new item's id back into `publishedfileid`. Keep the file: running the same command again updates the item. The template starts with `visibility` `2` (hidden); change it to `0` (public) after testing.
+
+
+## Credits
+
+- **[Razboy20](https://github.com/Razboy20/probably-stolen-module-optimization)**'s rewritten solver, an iterated local search over placements, inspired the search approach.
+- *Probably Stolen* is © Questing Goose Studio. This is an unofficial fan mod.
