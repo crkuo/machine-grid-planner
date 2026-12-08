@@ -27,7 +27,7 @@ window_title,Module Optimizer · {0}
 compact_title,Layout · {0}
 opacity,Opacity
 path_line,{0} · {1} · {2} candidate modules
-stage,upgraded {0}×
+stage,upgrade level {0}
 stage_unknown,no upgrade data
 tab_optimized,Optimized
 tab_current,Current
