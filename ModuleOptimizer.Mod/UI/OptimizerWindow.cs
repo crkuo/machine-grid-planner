@@ -471,6 +471,12 @@ namespace ModuleOptimizer.Mod.UI
         {
             foreach (var button in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
             {
+                // A layout group on the button (room for an icon on the left) would place the label itself, with its padding
+                foreach (var group in button.GetComponentsInChildren<UnityEngine.UI.HorizontalOrVerticalLayoutGroup>(true))
+                {
+                    group.padding = new RectOffset(0, 0, group.padding.top, group.padding.bottom);
+                    group.childAlignment = TextAnchor.MiddleCenter;
+                }
                 foreach (var label in button.GetComponentsInChildren<TMPro.TMP_Text>(true))
                 {
                     label.alignment = TMPro.TextAlignmentOptions.Center;
