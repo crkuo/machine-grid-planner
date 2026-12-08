@@ -4,7 +4,7 @@
   <Name>Machine Grid Planner</Name>
   <Author>CrKuo</Author>
   <ModVersion>0.2.0</ModVersion>
-  <Description>Finds the best module layout for one machine, from the modules in it and the ones you put in your Bag. Display only: it never moves items.</Description>
+  <Description>Finds the best module layout for one machine, from the modules in it and the ones you put on your shortlist. Display only: it never moves items.</Description>
   <GameVersions>
     <Version>0.46D</Version>
   </GameVersions>
