@@ -242,6 +242,7 @@ namespace ModuleOptimizer.Mod.UI
             window = b.Show();
             window.Get("leftColumn").SetImageColor(Color.clear);
             window.Get("rightColumn").SetImageColor(Color.clear);
+            ThinScrollbars(window);
             for (var stat = 0; stat < 3; stat++)
             {
                 // Left as the game draws it when on Target; a darker, locked block otherwise
@@ -296,6 +297,19 @@ namespace ModuleOptimizer.Mod.UI
                 b.End();
             }
             b.AddLabel("", "targets");
+        }
+
+        // The official scroll view's bar is as thick as a button; the module list wants a slim one
+        private const float ScrollbarWidth = 10f;
+
+        private static void ThinScrollbars(CustomUIWindow window)
+        {
+            foreach (var scroll in window.root.GetComponentsInChildren<UnityEngine.UI.ScrollRect>(true))
+            {
+                if (scroll.verticalScrollbar == null) continue;
+                var bar = (RectTransform)scroll.verticalScrollbar.transform;
+                bar.sizeDelta = new Vector2(ScrollbarWidth, bar.sizeDelta.y);
+            }
         }
 
         // The official input and dropdown bring layout sizes of their own: these win over them
