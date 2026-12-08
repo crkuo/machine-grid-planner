@@ -15,7 +15,7 @@
     <ProjectReference Include="..\MachineGridPlanner.Core\MachineGridPlanner.Core.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <!-- Golden fixtures exported from the website (plan Step 3) -->
+    <!-- Golden fixtures exported from the website  -->
     <None Include="..\golden\**\*.json" LinkBase="golden" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

@@ -2,11 +2,9 @@
 
 [English](development.md) · **繁體中文**
 
-給建置和打包 Machine Grid Planner 的人看。玩家只需要看 [README](../README.zh-TW.md)。
+給建置和打包 Machine Grid Planner 的人看。玩家只需要看 [README](../README.zh-TW.md) 和[使用指南](user-guide.md)（英文）。
 
 規則和計分移植自既有的 *Probably Stolen* 模組最佳化網站。網站程式算出的對照資料在 2026-12-08 一次性匯出到 `golden/` 和 `MachineGridPlanner.Core/Data/machine-rules.json` 後就凍結，C# 版必須和它逐項相同。本 repo 不依賴任何網站程式，自己就是規則的標準，網站之後的改動不會自動帶過來。
-
-計畫在 [`plans/20261208-ingame-optimizer-steam-mod/`](plans/20261208-ingame-optimizer-steam-mod/plan.md)，進度看該資料夾的 `tasks.md`。
 
 ## 結構
 
@@ -16,10 +14,10 @@
 | `MachineGridPlanner.Core.Tests/` | xUnit 測試，`net8.0`，在 Linux 上也能跑 |
 | `MachineGridPlanner.Mod/` | 遊戲內的部分，參照遊戲的 DLL |
 | `golden/` | 從網站一次性匯出、凍結的對照資料（解析、盤面數值、形狀方向、效能基準） |
-| `tools/diagrams/` | 產生版面設計圖和線框圖的腳本（draw.io） |
+| `tools/guide/` | 繪製使用指南的圖（draw.io）；`export.sh` 會重新產生到 `docs/images/` |
 | `tools/icons/` | 畫標題列圖示和工作坊預覽圖的腳本 |
 | `build/` | 打包腳本和工作坊描述檔範本 |
-| `docs/` | 計畫、遊戲 API 實測結論 |
+| `docs/` | 使用指南與其圖（`images/`）、遊戲 API 實測結論 |
 | `scratch/` | 暫存檔，不提交 |
 
 ## 建置

@@ -6,7 +6,7 @@ using Newtonsoft.Json.Linq;
 
 namespace MachineGridPlanner.Mod.Debug
 {
-    /* F9 "Dump snapshots" (plan Step 16): every owned module and every machine with a bay, as the reader copies them, written to the
+    /* F9 "Dump snapshots": every owned module and every machine with a bay, as the reader copies them, written to the
      * mod's data folder. DumpCrossCheckTests compares the file with a save written at the same time
      */
     public static class SnapshotDump

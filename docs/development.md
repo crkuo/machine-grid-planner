@@ -2,11 +2,9 @@
 
 **English** · [繁體中文](development.zh-TW.md)
 
-For building and packaging Machine Grid Planner. Players only need the [README](../README.md).
+For building and packaging Machine Grid Planner. Players only need the [README](../README.md) and the [User Guide](user-guide.md).
 
 The rules and scoring are ported from an existing *Probably Stolen* module optimizer website. Reference results from the website's code were exported once on 2026-12-08 into `golden/` and `MachineGridPlanner.Core/Data/machine-rules.json` and then frozen; the C# port must match them exactly. This repo doesn't depend on any website code: it is the authority for its own rules, and later changes to the website don't carry over.
-
-The plan is in [`plans/20261208-ingame-optimizer-steam-mod/`](plans/20261208-ingame-optimizer-steam-mod/plan.md), and progress is tracked in that folder's `tasks.md`. The plan documents are in Chinese.
 
 ## Layout
 
@@ -16,10 +14,10 @@ The plan is in [`plans/20261208-ingame-optimizer-steam-mod/`](plans/20261208-ing
 | `MachineGridPlanner.Core.Tests/` | xUnit tests, `net8.0`; they run on Linux too |
 | `MachineGridPlanner.Mod/` | The in-game part; references the game's DLLs |
 | `golden/` | Reference data exported once from the website and frozen (decoding, board stats, shape orientations, benchmark) |
-| `tools/diagrams/` | Scripts that draw the layout design and wireframe (draw.io) |
+| `tools/guide/` | Draws the user guide's figures (draw.io); `export.sh` regenerates them into `docs/images/` |
 | `tools/icons/` | Scripts that draw the title-bar icons and the Workshop preview image |
 | `build/` | Package script and Workshop description template |
-| `docs/` | Plan and notes on the game's mod API |
+| `docs/` | User guide and its figures (`images/`), and notes on the game's mod API |
 | `scratch/` | Scratch files, not committed |
 
 ## Building

@@ -4,7 +4,7 @@ using Newtonsoft.Json.Linq;
 
 namespace MachineGridPlanner.Core.Snapshots
 {
-    // Reads an item the way a save (Easy Save 3 JSON) writes it: the golden fixtures and the Step 16 cross-check use this format
+    // Reads an item the way a save (Easy Save 3 JSON) writes it: the golden fixtures and the dump cross-check use this format
     public static class SaveItemJson
     {
         public static ItemSnapshot Parse(JObject item)

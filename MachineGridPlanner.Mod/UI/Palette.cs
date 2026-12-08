@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MachineGridPlanner.Mod.UI
 {
-    // The window's colours, from layout-design.png (itself taken from the game's machine windows)
+    // The window's colours, taken from the game's machine windows
     internal static class Palette
     {
         public static readonly Color EmptyCell = Hex(0x2E262E);
@@ -14,7 +14,7 @@ namespace MachineGridPlanner.Mod.UI
         public static readonly Color Text = Hex(0xE0DAD5);
         public static readonly Color Dim = Hex(0xB3CBC2);
         public static readonly Color Warn = Hex(0xC47959);
-        // The light inner edge of the design's inset frames (layout-design.png)
+        // The light inner edge of inset frames
         public static readonly Color Edge = Hex(0x76646F);
 
         // Toned-down module colours, as the website draws them

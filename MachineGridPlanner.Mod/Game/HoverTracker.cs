@@ -7,7 +7,7 @@ namespace MachineGridPlanner.Mod.Game
 {
     /* What is under the mouse, asked at the moment a key goes down. An item comes from the game's own lookup (RenderHandler.RaycastElement,
      * as its quick-move does). Over an empty cell or the title bar of a machine's window there is no item, so the machine comes from the
-     * window the hit belongs to (docs/game-api.md, Step 0 round 4)
+     * window the hit belongs to (docs/game-api.md)
      */
     public static class HoverTracker
     {

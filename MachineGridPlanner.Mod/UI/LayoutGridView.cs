@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace MachineGridPlanner.Mod.UI
 {
-    /* The 7x5 board. Cells are plain images (the official panels tint muddy, step 0h); each carries a label of its own, made here
+    /* The 7x5 board. Cells are plain images (the official panels tint muddy); each carries a label of its own, made here
      * because the official kit has no text over an image, and four edges that outline a module where its neighbour is something else,
      * so two modules of one colour side by side still read as two. A module's label goes on the cell nearest its middle
      */

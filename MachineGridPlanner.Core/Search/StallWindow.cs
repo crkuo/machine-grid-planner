@@ -14,7 +14,7 @@ namespace MachineGridPlanner.Core.Search
         public long MaxMs { get; }
         public double AfterShare { get; }
 
-        // The website's (stall.ts STALL_MIN_MS, STALL_MAX_MS, STALL_AFTER_SHARE); Step 19 tunes it for the game
+        // The website's (stall.ts STALL_MIN_MS, STALL_MAX_MS, STALL_AFTER_SHARE); not yet tuned for the game
         public static readonly StallWindow Default = new StallWindow(2000, 5000, 0.5);
 
         public double ThresholdMs(long runMs) => System.Math.Min(MaxMs, System.Math.Max(MinMs, runMs * AfterShare));

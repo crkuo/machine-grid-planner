@@ -9,7 +9,7 @@ using Xunit;
 
 namespace MachineGridPlanner.Core.Tests.Modules
 {
-    /* Plan Step 16: what the mod reads off the game's items against what the game wrote to its save at the same moment. Put the F9
+    /* What the mod reads off the game's items against what the game wrote to its save at the same moment. Put the F9
      * "dump snapshots" file (snapshots.json) and the save made just before it (any *.es3) in scratch/game/crosscheck/; without them the
      * test is skipped. Both sides go through ModuleDecoder and must give the same module for every uid
      */

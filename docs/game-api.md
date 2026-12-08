@@ -1,4 +1,4 @@
-# Game API findings (plan Step 0)
+# Game API findings
 
 Game version 0.46D (Steam build 26525552), checked on 2026-12-08. Sources:
 
@@ -7,7 +7,7 @@ Game version 0.46D (Steam build 26525552), checked on 2026-12-08. Sources:
 
 Status: ✅ confirmed　🔶 confirmed from the code, still to test in the game　⏳ not checked yet
 
-## Step 0 checklist
+## Checklist
 
 | # | Item | Status | Conclusion |
 |---|---|---|---|
@@ -100,7 +100,7 @@ A mod can put its own hotkey in the game's key settings with `ModHelper.AddGameO
 - `ModHelper.RunOnMainThread(modId, action)`: queues onto the main thread, at most 256 per frame.
 - Mods can't start their own threads, timers or `Task.Run` (refused from 12/10).
 
-**Effect on Step 11 (fixed; see plan.md Step 11):** `ParallelSearch` counted finished workers through `onFinished`, so once a worker threw or was cancelled, `Finished` never became true. Workers now record their own end (`finally`) and any exception, which `Poll` reports to the window; `IBackgroundRunner.Run` returns bool. The test runner `TaskBackgroundRunner` behaves like the game: no `onFinished` on exception or cancellation.
+**Effect on the parallel search (fixed):** `ParallelSearch` counted finished workers through `onFinished`, so once a worker threw or was cancelled, `Finished` never became true. Workers now record their own end (`finally`) and any exception, which `Poll` reports to the window; `IBackgroundRunner.Run` returns bool. The test runner `TaskBackgroundRunner` behaves like the game: no `onFinished` on exception or cancellation.
 
 ## Storing data
 
@@ -115,7 +115,7 @@ A mod can put its own hotkey in the game's key settings with `ModHelper.AddGameO
 - Elements: `AddLabel`, `AddHeader`, `AddButton`, `AddImage`, `AddToggle`, `AddSlider`, `AddInput`, `AddDropdown`, `AddProgressBar` and more; elements with an `id` can be updated later through `window.Get(id)` (`SetText`, `SetImageColor`, `SetProgress`, `SetTooltip`, `SetVisible`).
 - Windows on the scene layer are destroyed with the scene; rebuild them after `ModHook.OnGameLoadedNormal` when needed.
 
-## Step 0 in-game tests (2026-12-08, 0.46D, Ryzen 7 9800X3D)
+## In-game tests (2026-12-08, 0.46D, Ryzen 7 9800X3D)
 
 Run in the game with a throwaway test mod (`scratch/spike-mod/`, not committed).
 
@@ -129,6 +129,6 @@ Run in the game with a throwaway test mod (`scratch/spike-mod/`, not committed).
 - **d Machines (round three):** hovering a **machine item in storage** and pressing M, `GetModuleInv` reads the module grid directly (even with the machine window closed): in the grid shape `inventoryShape`, `1` is a blocked cell, and the cells modules occupy can be computed (for example the alarm's transmitter module occupies (1,0)–(1,3)). The alarm has no `MODULE_UPGRADE_STAGE_INT` tag (read as -1), so blocked cells must follow `inventoryShape`, not just the upgrade stage. When the mouse is on an empty cell or the title bar of a **machine window**, `RaycastElement<GameItem>` is empty, but the hit node's `TreeNodeRender.FindParentWindow().parentItems` is that machine (round four: 3D printer #7807); non-machine windows such as storage have empty `parentItems`. So "the machine under the mouse" is found by first checking whether the hit item itself has a module grid, and otherwise the `parentItems` of the window holding the hit node.
 - **d Compared with the save ✅:** for the 7 modules in 3D printer #7807, the `minX`, `minY`, orientation and flip read in the game are identical to save 13 (day 118).
 - **The upgrade stage must be read from `state.dict`:** the printer's `MODULE_UPGRADE_STAGE_INT` value is 2, but the tag is **disabled** (`valueEnabled=false`). `GameItem.IsTag` only recognizes enabled tags, so it says there's none; the website and the save read the value directly. The mod reads the value from `state.dict` the same way the save does (as `ItemSnapshot` already copies it), never with `IsTag`. Stage 2 maps to the fully open grid, matching the game's `inventoryShape`. The alarm has no such tag, but it isn't something the optimizer handles.
-- **Left for Step 17:** drawing modules spanning cells as one block (`UnityEngine.UI` Images under `CurrentContainer`), and the font for Chinese text in our window (the log warns that the `OfficeCodePro` font lacks Chinese characters; the source isn't clear yet).
+- **Left for the planner window:** drawing modules spanning cells as one block (`UnityEngine.UI` Images under `CurrentContainer`), and the font for Chinese text in our window (the log warns that the `OfficeCodePro` font lacks Chinese characters; the source isn't clear yet).
 
-**Step 0 conclusion: go ahead.** Both c and d can read the data; the parallel search can use several cores, with the worker count following `Environment.ProcessorCount`; the mod needs no capability at all; the controls are the wheel plus M as a backup.
+**Conclusion: go ahead.** Both c and d can read the data; the parallel search can use several cores, with the worker count following `Environment.ProcessorCount`; the mod needs no capability at all; the controls are the wheel plus M as a backup.
