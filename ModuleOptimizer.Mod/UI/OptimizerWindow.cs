@@ -377,7 +377,7 @@ namespace ModuleOptimizer.Mod.UI
             if (card.Removable && card.BagNumber.HasValue)
             {
                 var number = card.BagNumber.Value;
-                Button(b, "✕", () => RemoveFromBag(number), null, 28);
+                Button(b, "移出", () => RemoveFromBag(number), null, 48);
             }
             b.End();
             b.AddLabel(card.Module.DisplayName);

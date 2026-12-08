@@ -95,11 +95,15 @@ namespace ModuleOptimizer.Mod
         private void OnKey()
         {
             var item = HoverTracker.ItemUnderMouse();
-            if (item != null && reader.HasModuleBay(item)) { OpenMachine(item); return; }
+            if (item != null && IsSupportedMachine(item)) { OpenMachine(item); return; }
+            // Storage and machines the rules do not cover (a tape player) have a grid too, but nothing to optimize
+            if (item != null && reader.HasModuleBay(item)) { toast.Show($"{reader.MachineName(item)} 不在支援的機器清單"); return; }
             if (item != null) { ToggleBag(item); return; }
-            var machine = HoverTracker.WindowOwnerUnderMouse(reader.HasModuleBay);
+            var machine = HoverTracker.WindowOwnerUnderMouse(IsSupportedMachine);
             if (machine != null) OpenMachine(machine);
         }
+
+        private bool IsSupportedMachine(GameItem item) => rules.NameOf(item.identifier) != null && reader.HasModuleBay(item);
 
         private void ToggleBag(GameItem item)
         {
