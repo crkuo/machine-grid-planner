@@ -58,7 +58,9 @@
 
 ## 滑鼠停在哪個物品上
 
-遊戲沒有公開的「目前滑鼠停留物品」。官方提供的是 `ModHook.OnCreateTooltipEarly` / `OnCreateTooltipLate`（參數 `RichTextBuilder, GameItem`），遊戲建立物品說明框時觸發。做法：記下最後一個觸發的物品和時間，按快捷鍵時取用。要在遊戲內確認：說明框出現前按鍵（滑鼠剛移過去）時的行為，以及滑鼠移開後要不要清掉。
+遊戲自己用 `RenderHandler.RaycastElement<GameItem>(Input.mousePosition)` 找滑鼠下的物品（公開的靜態方法，快速移動的處理就是這樣做）。按快捷鍵當下呼叫一次就好，不用等說明框出現。這是讀取遊戲型別，不需要申請權限；要在 `mod-scan` 確認。
+
+備用做法：`ModHook.OnCreateTooltipEarly` / `OnCreateTooltipLate`（參數 `RichTextBuilder, GameItem`），遊戲建立物品說明框時觸發，記下最後一個物品。
 
 ## 按鍵
 
@@ -81,7 +83,7 @@
 | Space | 下一句對話 |
 | B | 叫下一位客人 |
 
-另外拖曳時按住 Alt 是「只拿一個」、Shift 是「拿一半」。
+另外拖曳時按住 Alt 是「只拿一個」、Shift 是「拿一半」。快速移動的做法是：按住修飾鍵（Ctrl、Shift、Alt）再點物品，放開滑鼠時把物品移走；所以 **Ctrl、Shift、Alt 加左鍵都已經有用途**。
 
 遊戲程式碼裡完全沒出現的按鍵：**M、N、J、I、U、W**，以及 F1、F3–F7、F10–F12（F8、F9 是開發工具）。
 
