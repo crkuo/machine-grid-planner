@@ -65,7 +65,9 @@ namespace ModuleOptimizer.Mod
                 Endpoint("search", optimizer.Tick);
             };
 
-            ModHook.OnGameLoadedInit += OnGameLoaded;
+            ModHook.OnGameLoadedInit += OnGameLoading;
+            ModHook.OnGameLoadedEarly += OnGameLoaded;
+            ModHook.OnNewGameStarted += OnNewGame;
             ModHelper.AddGameOptionKeyBind(Id, ModHelper.OPTION_SECTION_KEYBIND, "spare_key",
                 () => Loc.T("keybind_name"), () => spareKey,
                 k => { spareKey = k; PlayerPrefs.SetInt(SpareKeyPref, (int)k); },
@@ -80,7 +82,9 @@ namespace ModuleOptimizer.Mod
 
         public void OnDisable()
         {
-            ModHook.OnGameLoadedInit -= OnGameLoaded;
+            ModHook.OnGameLoadedInit -= OnGameLoading;
+            ModHook.OnGameLoadedEarly -= OnGameLoaded;
+            ModHook.OnNewGameStarted -= OnNewGame;
             ModHelper.RemoveGameOptions(Id);
             toast.Close();
             optimizer.Close();
@@ -90,15 +94,28 @@ namespace ModuleOptimizer.Mod
             log.Log("Disabled");
         }
 
-        private void OnGameLoaded() => Endpoint("load", () =>
+        /* The game fires OnGameLoadedInit before it reads the save (PlayerStore.LoadGame: the hook, then ES3.LoadInto), so the mod
+         * data is not there yet: reading the Bag there gave an empty one after every sleep. Drop the old run's Bag there, and read
+         * the save's in OnGameLoadedEarly, which fires right after the save is read
+         */
+        private void OnGameLoading() => Endpoint("loading", () =>
         {
             optimizer.Close();
             bag = null;
             locks = null;
+        });
+
+        private void OnGameLoaded() => Endpoint("load", LoadBag);
+
+        // A new run has no save to read: an empty Bag (and no locks) from its own empty store
+        private void OnNewGame(string scenario) => Endpoint("new game", LoadBag);
+
+        private void LoadBag()
+        {
             bag = bags.Load();
             locks = lockRepo.Load();
             log.Log($"Bag loaded: {bag.Entries.Count} modules, {locks.Count} locked");
-        });
+        }
 
         private void OnKey()
         {

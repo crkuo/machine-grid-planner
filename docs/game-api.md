@@ -104,7 +104,7 @@
 
 ## 存資料
 
-- Bag（每個存檔一份）：`ModHelper.SetModData(modId, key, string)` / `GetModData(modId, key, fallback)`。跟著存檔每晚寫入；要在 `ModHook.OnGameLoadedInit` 之後才能讀寫，主選單時寫入無效。
+- Bag（每個存檔一份）：`ModHelper.SetModData(modId, key, string)` / `GetModData(modId, key, fallback)`。跟著存檔每晚寫入；主選單時寫入無效。**讀取要等 `ModHook.OnGameLoadedEarly`**：官方文件說從 `OnGameLoadedInit` 起就能讀，但遊戲在 `PlayerStore.LoadGame` 裡先觸發 `OnGameLoadedInit`、之後才 `ES3.LoadInto("playerStore")`，所以在 Init 讀到的是空的（實測：睡覺後 Bag 變成 0，存檔裡其實有）。`OnGameLoadedEarly` 在讀檔之後觸發；新遊戲另有 `OnNewGameStarted`。
 - 設定（所有存檔共用）：`ModHelper.WriteModDataFileText(modId, relativePath, text)` / `ReadModDataFileText`，寫在存檔資料夾下模組自己的資料夾，不需要 `files` 權限。
 
 ## 視窗

@@ -4,7 +4,7 @@ using ModuleOptimizer.Core.Modules;
 namespace ModuleOptimizer.Mod.Storage
 {
     /* The Bag lives in the save (ModHelper.SetModData): one Bag a save slot, written with the game's nightly save. Only usable while a
-     * run is loaded (from ModHook.OnGameLoadedInit on)
+     * run is loaded, and read from ModHook.OnGameLoadedEarly on: the game fires OnGameLoadedInit before it reads the save
      */
     public sealed class BagRepository
     {
