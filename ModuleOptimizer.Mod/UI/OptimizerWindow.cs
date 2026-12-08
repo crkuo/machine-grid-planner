@@ -194,7 +194,7 @@ namespace ModuleOptimizer.Mod.UI
             b.BeginRow(4);
             Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
             Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
-            b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "", "boardNote");
+            b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "點盤面上的模組可鎖定／解鎖", "boardNote");
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
@@ -240,7 +240,7 @@ namespace ModuleOptimizer.Mod.UI
                 // Left as the game draws it when on Target; a darker, locked block otherwise
                 if (settings.Modes[stat] != StatMode.Target) window.Get("target" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
             }
-            grid = LayoutGridView.Bind(window, window.Get("path").text.font);
+            grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
             grid.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
             window.Get("stop").SetInteractable(search != null);
@@ -325,7 +325,7 @@ namespace ModuleOptimizer.Mod.UI
             {
                 grid!.Show(progress.Best, pool.Candidates, LockedIndexes());
                 ShowValues(progress.Stats);
-                window!.Get("boardNote").SetText("");
+                window!.Get("boardNote").SetText("點盤面上的模組可鎖定／解鎖");
             }
             ShowStatus(progress);
         }
@@ -406,6 +406,15 @@ namespace ModuleOptimizer.Mod.UI
         {
             var locks = currentLocks();
             return new HashSet<int>(Enumerable.Range(0, pool.Candidates.Count).Where(i => CandidatePool.IsLockedHere(pool.Candidates[i], locks)));
+        }
+
+        // A click on the board: lock or unlock the module, if it is one of this machine's
+        private void ModuleClicked(int index)
+        {
+            var candidate = pool.Candidates[index];
+            if (candidate.StartCells != null && candidate.Uid.HasValue) { ToggleLock(candidate.Uid.Value); return; }
+            notice = $"{candidate.Label} 還不在這台機器裡，只能鎖定機器裡的模組";
+            ShowStatus(Shown);
         }
 
         // Lock or unlock a module of this machine: a locked one stays in it, the search only moves it around

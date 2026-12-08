@@ -26,6 +26,8 @@ namespace ModuleOptimizer.Mod.UI
             (0, 1, new Vector2(0, 0), new Vector2(1, 0)), (-1, 0, new Vector2(0, 0), new Vector2(0, 1)),
         };
         private readonly GameObject[,] edges = new GameObject[Board.CellCount, 4];
+        // What the board shows now, so a click can be told which module it hit
+        private Board? shown;
 
         private LayoutGridView() { }
 
@@ -36,13 +38,23 @@ namespace ModuleOptimizer.Mod.UI
             builder.End();
         }
 
-        // After the window is shown: find the cells and give each a label in the window's own font
-        public static LayoutGridView Bind(CustomUIWindow window, TMP_FontAsset font)
+        /* After the window is shown: find the cells and give each a label in the window's own font. `onModuleClicked` gets the index
+         * (into the candidates) of the module whose cell was clicked
+         */
+        public static LayoutGridView Bind(CustomUIWindow window, TMP_FontAsset font, System.Action<int> onModuleClicked)
         {
             var view = new LayoutGridView();
             for (var c = 0; c < Board.CellCount; c++)
             {
                 view.cells[c] = window.Get(CellId(c)).image;
+                var cell = c;
+                var button = view.cells[c].gameObject.AddComponent<Button>();
+                button.transition = Selectable.Transition.None;
+                button.onClick.AddListener(() =>
+                {
+                    var module = view.shown != null ? view.shown[cell] : Board.Empty;
+                    if (module >= 0) onModuleClicked(module);
+                });
                 var go = new GameObject("label", typeof(RectTransform));
                 go.transform.SetParent(view.cells[c].transform, false);
                 var rect = (RectTransform)go.transform;
@@ -65,6 +77,7 @@ namespace ModuleOptimizer.Mod.UI
         // `locked`: candidate indexes the player locked, outlined in mint all round
         public void Show(Board board, IReadOnlyList<Candidate> candidates, ICollection<int> locked)
         {
+            shown = board.Clone();
             var cellsOf = new Dictionary<int, List<int>>();
             for (var c = 0; c < Board.CellCount; c++)
             {
