@@ -6,7 +6,7 @@ An in-game module layout planner for *Probably Stolen*, built on the game's offi
 
 ![Preview](MachineGridPlanner.Mod/preview.png)
 
-The rules and scoring are ported from an existing *Probably Stolen* module optimizer website. The two repos don't depend on each other. Reference results computed by the website were exported once on 2026-12-08 into `golden/` and `MachineGridPlanner.Core/Data/machine-rules.json` and then frozen; the C# port must match them exactly. From then on this repo is the authority for its own rules, and later changes to the website don't carry over.
+The rules and scoring are ported from an existing *Probably Stolen* module optimizer website. Reference results from the website's code were exported once on 2026-12-08 into `golden/` and `MachineGridPlanner.Core/Data/machine-rules.json` and then frozen; the C# port must match them exactly. This repo doesn't depend on any website code: it is the authority for its own rules, and later changes to the website don't carry over.
 
 ## Status
 
