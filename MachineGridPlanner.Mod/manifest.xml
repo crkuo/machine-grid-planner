@@ -2,8 +2,8 @@
 <Manifest>
   <ID>machine_grid_planner</ID>
   <Name>Machine Grid Planner</Name>
-  <Author>ps-assembler</Author>
-  <ModVersion>0.1.0</ModVersion>
+  <Author>CrKuo</Author>
+  <ModVersion>0.1.1</ModVersion>
   <Description>Finds the best module layout for one machine, from the modules in it and the ones you put in your Bag. Display only: it never moves items.</Description>
   <GameVersions>
     <Version>0.46D</Version>
