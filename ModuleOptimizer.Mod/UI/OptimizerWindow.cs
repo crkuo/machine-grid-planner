@@ -104,6 +104,13 @@ namespace ModuleOptimizer.Mod.UI
             InputsChanged(null);
         }
 
+        // The Bag changed outside the window (the wheel on a module): its candidates are rebuilt, and a running search is stopped
+        public void BagChanged()
+        {
+            if (!IsOpen) return;
+            InputsChanged(search != null || result != null ? "Bag 已變更，請重新開始最佳化" : null);
+        }
+
         // Called every frame by the mod's component
         public void Tick()
         {
@@ -346,7 +353,7 @@ namespace ModuleOptimizer.Mod.UI
 
         private sealed class ModuleRow
         {
-            public ModuleRow(Module module, string label, string location, bool removable, int? bagNumber, bool placed, bool fits,
+            public ModuleRow(Module module, string label, string location, bool removable, int? bagNumber, bool placed, string? excluded,
                 Candidate? inMachine, bool locked)
             {
                 InMachine = inMachine;
@@ -357,7 +364,7 @@ namespace ModuleOptimizer.Mod.UI
                 Removable = removable;
                 BagNumber = bagNumber;
                 Placed = placed;
-                Fits = fits;
+                Excluded = excluded;
             }
 
             public Module Module { get; }
@@ -366,7 +373,8 @@ namespace ModuleOptimizer.Mod.UI
             public bool Removable { get; }
             public int? BagNumber { get; }
             public bool Placed { get; }
-            public bool Fits { get; }
+            // Why the optimizer leaves this Bag module out, or null when it is a candidate
+            public string? Excluded { get; }
             // The candidate when the module is in this machine (only those can be locked)
             public Candidate? InMachine { get; }
             public bool Locked { get; }
@@ -386,17 +394,18 @@ namespace ModuleOptimizer.Mod.UI
                 rows = (bag?.Entries ?? (IReadOnlyList<BagEntry>)Array.Empty<BagEntry>()).Select(entry =>
                 {
                     var index = IndexOf(c => c.BagNumber == entry.Number);
+                    var why = index >= 0 ? null : WhyNotACandidate(entry);
                     var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
                     var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
                     var inMachine = index >= 0 && pool.Candidates[index].StartCells != null ? pool.Candidates[index] : null;
-                    return new ModuleRow(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), index >= 0,
+                    return new ModuleRow(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), why,
                         inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks));
                 });
             }
             else
             {
                 rows = pool.Candidates.Select((c, i) => (c, i)).Where(p => p.c.StartCells != null)
-                    .Select(p => new ModuleRow(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), true,
+                    .Select(p => new ModuleRow(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), null,
                         p.c, CandidatePool.IsLockedHere(p.c, locks)));
             }
             return rows.Where(Matches);
@@ -429,6 +438,18 @@ namespace ModuleOptimizer.Mod.UI
             InputsChanged(null);
         }
 
+        // The same tests CandidatePool.Build makes, in words
+        private string WhyNotACandidate(BagEntry entry)
+        {
+            var current = currentItem(entry.Uid);
+            if (current != null && current.StuckInMachine) return "卡在其他機器裡，拿不出來";
+            var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
+            if (module == null) return "已經不是模組";
+            if (!rules.Fits(module, machine.Name)) return "不能放進這台機器";
+            if (rules.IsSpecial(module)) return "特殊模組，不參與最佳化";
+            return "請重新開啟視窗";
+        }
+
         private int IndexOf(Func<Candidate, bool> match)
         {
             for (var i = 0; i < pool.Candidates.Count; i++)
@@ -459,7 +480,7 @@ namespace ModuleOptimizer.Mod.UI
             b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
             // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
             var note = row.Locked ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>鎖定在這台機器</color>"
-                : !row.Fits ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>不能放進這台機器</color>"
+                : row.Excluded != null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>{row.Excluded}</color>"
                 : row.Location != machine.LocationPath ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>在 {LastPart(row.Location)}</color>"
                 : "";
             Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 220);

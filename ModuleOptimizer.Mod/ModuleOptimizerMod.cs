@@ -118,7 +118,11 @@ namespace ModuleOptimizer.Mod
             if (bag == null) { toast.Show("Bag 還沒載入（請先載入存檔）"); return; }
             var location = reader.LocationPath(item);
             var action = bag.Toggle(reader.ReadItem(item), location);
-            if (action.Kind != BagActionKind.Rejected) bags.Save(bag);
+            if (action.Kind != BagActionKind.Rejected)
+            {
+                bags.Save(bag);
+                optimizer.BagChanged();
+            }
             log.Log($"Bag {action} for {item.identifier} uid {item.uniqueId} at {location}; Bag holds {bag.Entries.Count}");
             toast.Show(Describe(action));
         }
