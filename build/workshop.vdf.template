@@ -6,11 +6,7 @@
     "previewfile"      "{{PREVIEW_FILE}}"
     "visibility"       "2"
     "title"            "Machine Grid Planner"
-    "description"      "[img]https://raw.githubusercontent.com/crkuo/machine-grid-planner/main/docs/images/workshop/step1-add.gif[/img]
-[img]https://raw.githubusercontent.com/crkuo/machine-grid-planner/main/docs/images/workshop/step2-open.gif[/img]
-[img]https://raw.githubusercontent.com/crkuo/machine-grid-planner/main/docs/images/workshop/step3-optimize.gif[/img]
-
-Finds the best module layout for one machine, from the modules already in it and the ones you collect in your Bag.
+    "description"      "Finds the best module layout for one machine, from the modules already in it and the ones you collect in your Bag.
 
 [b]How to use[/b]
 [list]
@@ -23,8 +19,6 @@ Finds the best module layout for one machine, from the modules already in it and
 [b]Display only.[/b] The mod never moves your items. The Bag is saved with your save slot when you sleep.
 
 English and Chinese, following the game's language. Needs no special permissions.
-
-User guide with pictures: https://github.com/crkuo/machine-grid-planner/blob/main/docs/user-guide.md
 
 Mouse icon in the animations: Input Overlay by univrsal (GPL-2.0)."
     "changenote"       "{{CHANGE_NOTE}}"
