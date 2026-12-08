@@ -147,7 +147,7 @@ namespace MachineGridPlanner.Mod.UI
             Rebuild();
         }
 
-        // The board the full window shows (optimized or current), with an opacity slider and 放大 to go back
+        // The board the full window shows (optimized or current), with an opacity slider and the expand icon to go back
         private void RebuildCompact()
         {
             var shown = Shown;

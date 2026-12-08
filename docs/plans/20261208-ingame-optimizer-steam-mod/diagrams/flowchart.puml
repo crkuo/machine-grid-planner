@@ -1,52 +1,52 @@
 @startuml flowchart
-title 遊戲內單機最佳化：控制流程
+title In-game single-machine optimizer: control flow
 
 start
-partition "加入或移出 Bag（任何時候）" {
-  :玩家滑鼠停在模組上（背包或任何機器裡）;
-  :玩家按滾輪（沒拿東西時）或備用鍵 M;
-  :HoverTracker 用遊戲的 RaycastElement 取得滑鼠下的物品;
-  :GameInventoryReader 抄成 ItemSnapshot\n（含它目前在哪台機器）;
-  :BagToggleRule 判斷;
-  if (結果？) then (不是模組)
-    :Toast 提示「只能加入模組」;
-  elseif (已在 Bag) then
-    :Bag 移除它;
-    :Toast「已移出 Bag」;
-  else (不在 Bag)
-    :Bag 加入它，給它下一個 #編號;
-    :Toast「已加入 Bag #n」;
+partition "Add to or remove from the Bag (any time)" {
+  :Player hovers a module (in the backpack or any machine);
+  :Player clicks the wheel (nothing in hand) or the backup key M;
+  :HoverTracker gets the item under the mouse with the game's RaycastElement;
+  :GameInventoryReader copies it into an ItemSnapshot\n(including which machine it's in now);
+  :BagToggleRule decides;
+  if (Result?) then (not a module)
+    :Toast "Only modules can go in the Bag";
+  elseif (already in the Bag) then
+    :Bag removes it;
+    :Toast "Removed from Bag";
+  else (not in the Bag)
+    :Bag adds it with the smallest free #number;
+    :Toast "Added to Bag #n";
   endif
-  :BagRepository 寫回這個存檔的 ModData;
+  :BagRepository writes it back to this save's ModData;
 }
 
-partition "開視窗與求解" {
-  :玩家滑鼠停在機器上，按滾輪或 M;
-  :讀出機器快照（種類、擴充階段、機器內模組）;
-  :SettingsRepository 讀出這種機器的設定\n（沒有就用 MachineRules 的預設值）;
-  :OptimizerWindow 顯示目前版面、Bag、比較表;
-  :玩家可調 Auto/Target/Off、目標 %、優先順序;
-  :玩家按「開始最佳化」;
-  :CandidatePool = 機器內模組 + Bag 模組\n（依 MachineRules 排除放不進這台的模組）;
+partition "Open the window and solve" {
+  :Player hovers a machine and clicks the wheel or M;
+  :Read the machine snapshot (type, upgrade stage, modules in it);
+  :SettingsRepository reads the settings for this machine type\n(MachineRules defaults when there are none);
+  :OptimizerWindow shows the current layout, the Bag and the comparison table;
+  :Player can adjust Auto/Target/Off, target % and rank;
+  :Player presses "Optimize";
+  :CandidatePool = modules in the machine + Bag modules\n(MachineRules leaves out modules that don't fit this machine);
   fork
-    :搜尋 1\nSearchSession（背景）;
+    :Search 1\nSearchSession (background);
   fork again
-    :搜尋 2…N\n（不同 seed／參數）;
+    :Searches 2…N\n(different seeds / tunings);
   end fork
   note right
-    每個搜尋由 ModHelper.RunInBackground 執行，
-    只讀快照，不碰遊戲物件；
-    新紀錄交給 BestRecord，
-    RunOnMainThread 更新畫面
+    Each search runs through ModHelper.RunInBackground,
+    reads only snapshots and never touches game objects;
+    new records go to BestRecord,
+    and the main thread updates the screen
   end note
   repeat
-    :StallClock 觀察最佳紀錄;
-    :視窗更新：比較表、Layout、停滯倒數條;
-  repeat while (未停滯到期、未按停止、未關視窗？) is (繼續)
-  -> 結束;
-  :取消所有搜尋，保留最佳版面;
-  :ResultPresenter 產生擺放清單（#n、座標）與比較表;
-  :玩家照著擺（不自動搬模組）;
+    :StallClock watches the best record;
+    :Window updates: comparison table, layout, stall countdown bar;
+  repeat while (No stall, no Stop, window still open?) is (continue)
+  -> end;
+  :Cancel every search and keep the best layout;
+  :ResultPresenter produces the comparison table and target results;
+  :Player places the modules by hand (nothing moves automatically);
 }
 stop
 @enduml

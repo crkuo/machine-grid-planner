@@ -1,34 +1,34 @@
-# 遊戲內模組最佳化：計畫摘要
+# In-game module optimizer: plan summary
 
-## 要做什麼、為什麼
+## What and why
 
-目前要替機器排出最好的模組配置，得來回好幾趟：先在遊戲裡存檔，把存檔丟到網站上計算，再把結果複製回遊戲，交給另一個模組去擺。步驟多，存檔也常常不是最新的。
+Today, finding the best module layout for a machine takes several round trips: save in the game, upload the save to a website to compute, then copy the result back into the game and hand it to another mod to place. There are many steps, and the save is often out of date.
 
-這個計畫做一個新的遊戲內模組，透過 Steam 工作坊發布。玩家不用離開遊戲：直接在遊戲裡挑模組、對著機器按一個鍵，就能看到最好的擺法。
+This plan builds a new in-game mod, published through the Steam Workshop. Players never leave the game: they pick modules in the game, press one key on a machine, and see the best layout.
 
-第一版只處理「一次一台機器」。
+The first version handles one machine at a time.
 
-## 使用情境
+## Usage scenarios
 
-1. **挑選手上可用的模組。** 玩家在背包或任何一台機器裡，滑鼠停在一個模組上按滾輪，它就加進「我的 Bag」，畫面跳出「已加入 Bag #12」。如果它目前裝在別台機器裡，卡片上會寫「在 Furnace 1」，提醒玩家拿來用時那台會少一個。
-2. **移出。** 對同一個模組再按一次，或在視窗裡點卡片的 ✕，就移出 Bag。點到的不是模組時，只會提示「只能加入模組」。
-3. **每個存檔各一份 Bag。** 換存檔看到的是另一份 Bag；重開遊戲後，同一個存檔的 Bag 和編號都還在。
-4. **對著機器開視窗。** 滑鼠停在一台機器上按滾輪，打開這台機器的最佳化視窗（滑鼠沒有滾輪按鍵的話，可以改用鍵盤的 M，這個鍵能在遊戲選項裡改）。左邊是機器的盤面和數值，右邊是 Bag。機器種類、升級程度、目前裝的模組都自動帶入。
-5. **設定想要的結果。** 每項屬性（性能、純度、效率）可以選「盡量高」「至少達到某個 %」或「不在意」，也可以排出哪一項最重要。每種機器的設定只要調一次，所有存檔共用。沒調過的機器會用網站上的建議設定。
-6. **計算。** 按「開始最佳化」，模組會用這台機器現有的模組加上 Bag 裡的模組來找最好的擺法。計算在背景進行，遊戲照常可以玩。畫面會隨時顯示目前找到的最好結果；一段時間找不到更好的就自動停止，進度條顯示離自動停止還有多久。
-7. **照著擺。** 結果以「格子上的編號＋擺放清單（第幾號放在哪一格）」呈現，玩家照著把模組放進機器。模組不會自己移動任何物品。
+1. **Pick the modules you have available.** In the backpack or in any machine, the player hovers a module and clicks the mouse wheel; it joins "My Bag", and the screen shows "Added to Bag #12". If it's currently in another machine, its card says "In Furnace 1", as a reminder that using it leaves that machine one short.
+2. **Remove.** Clicking the same module again, or clicking ✕ on its card in the window, removes it from the Bag. Clicking something that isn't a module only shows "Only modules can go in the Bag".
+3. **One Bag per save.** Switching saves shows a different Bag; after restarting the game, the same save's Bag and numbers are still there.
+4. **Open the window on a machine.** Hovering a machine and clicking the wheel opens that machine's optimizer window (players whose mouse has no wheel button can use M on the keyboard, which can be rebound in the game's options). The machine's board and stats are on the left, the Bag on the right. The machine type, upgrade level and current modules are filled in automatically.
+5. **Set the result you want.** Each stat (Performance, Purity, Efficiency) can be "as high as possible", "at least a certain %" or "don't care", and the stats can be ranked by importance. Each machine type is set up once and shared by all saves. Machines never set up use the website's suggested settings.
+6. **Compute.** Pressing "Optimize" finds the best layout from the machine's current modules plus the Bag's. Computing runs in the background while the game stays playable. The screen keeps showing the best result found so far; when nothing better turns up for a while, it stops by itself, and a progress bar shows how long until it does.
+7. **Place by hand.** The result is shown as numbers on the cells plus a placement list (which number goes in which cell), and the player puts the modules into the machine. The mod never moves any item itself.
 
-## 完成後的樣子
+## What it looks like when done
 
-畫面設計見計畫裡的版面設計圖。配色和按鈕樣式依使用者提供的參考圖，和遊戲本身的風格一致。
+The screen design is in the plan's layout design. The palette and button style follow the user's reference screenshot and match the game's own style.
 
-計算結果會和網站版逐項對照，確保同一個擺法在遊戲裡和網站上算出的數值完全一樣。
+The results are checked item by item against the website, so the same layout gives exactly the same stats in the game and on the website.
 
-## 取捨與範圍外
+## Tradeoffs and out of scope
 
-- **一次只算一台機器。** 多台機器一起算、讓模組在機器之間調配，這一版不做。網站的計算方式本來就支援多台，之後要加，主要是畫面上的工作。
-- **只顯示，不自動擺放。** 搬動物品最容易受遊戲改版影響，也最容易出錯，所以這一版先讓玩家自己擺。
-- **只有基本設定。** 網站上依工作類型設定的細項（種子、晶片、熟成天數、水的等級等）不在這一版。
-- **最先做的是實測。** 遊戲的模組規則在 12 月 10 日更新後更嚴格，計畫第一步會先在遊戲裡實際確認：讀得到哪些物品資料、背景計算能不能同時用多個核心、自訂視窗能不能畫出盤面。如果讀不到物品資料，就停下來重新討論。
-- **上架前要先確認授權。** 部分計算規則來自原作者的程式，公開發布前要確認授權允許，或取得同意。
-- **已經有類似的模組。** 遊戲內已經有一個叫 Module Assembler 的模組提供類似功能。我們的差別在於「我的 Bag」的挑選方式，以及計算結果和網站版完全一致。
+- **One machine at a time.** Computing several machines together and moving modules between them isn't in this version. The website's method already supports several machines, so adding it later is mostly screen work.
+- **Display only, no automatic placement.** Moving items is the part most likely to break with game updates and to go wrong, so this version lets players place modules themselves.
+- **Basic settings only.** The website's per-job details (seeds, chips, ageing days, water level and so on) aren't in this version.
+- **Testing comes first.** The game's mod rules got stricter with the December 10 update, so the plan's first step checks in the game: which item data can be read, whether background computing can use several cores at once, and whether a custom window can draw the board. If item data can't be read, work stops for a new discussion.
+- **The license must be confirmed before publishing.** Part of the computation rules comes from the original author's code; before publishing, the license must allow it, or the author must agree.
+- **A similar mod already exists.** The game already has a mod called Module Assembler with similar features. The differences are how "My Bag" is picked, and that the results match the website exactly.

@@ -1,21 +1,21 @@
 @startuml class-diagram
-title 遊戲內單機最佳化：模組與類別
+title In-game single-machine optimizer: modules and classes
 set separator none
 top to bottom direction
 skinparam packageStyle rectangle
 
-package "MachineGridPlanner.Core（netstandard2.1；不參照遊戲、不開執行緒；在 Linux 跑測試）" as core {
+package "MachineGridPlanner.Core (netstandard2.1; no game references, no threads; tests run on Linux)" as core {
   package "Snapshots" {
     class ItemSnapshot <<DTO>> {
       +UniqueId: long?
       +Identifier / Name
-      +ItemTypes / Keys / Values（標籤）
+      +ItemTypes / Keys / Values (tags)
       +Shape: ItemShape
     }
     class MachineSnapshot <<DTO>> {
       +Name / LocationPath
       +UpgradeStage: int?
-      +Modules: PlacedSnapshot[]（物品＋格子）
+      +Modules: PlacedSnapshot[] (item + cells)
     }
     class CurrentItem <<DTO>> {
       +Item / LocationPath
@@ -70,7 +70,7 @@ package "MachineGridPlanner.Core（netstandard2.1；不參照遊戲、不開執�
   }
   package "Boards" {
     class Board {
-      7×5 格；-1 空、-2 封鎖、其餘為模組索引
+      7×5 cells; -1 empty, -2 blocked, otherwise a module index
     }
     class BoardStatsCalculator {
       +Calculate(Board): BoardStats
@@ -132,7 +132,7 @@ package "MachineGridPlanner.Core（netstandard2.1；不參照遊戲、不開執�
   }
 }
 
-package "MachineGridPlanner.Mod（netstandard2.1；參照遊戲 DLL；只能在遊戲內驗證）" as mod {
+package "MachineGridPlanner.Mod (netstandard2.1; references the game DLLs; verifiable only in the game)" as mod {
   class MachineGridPlannerMod <<IMod>> {
     +Init / OnEnable / OnDisable
   }
@@ -140,7 +140,7 @@ package "MachineGridPlanner.Mod（netstandard2.1；參照遊戲 DLL；只能在�
     +UnderMouse(): GameItem?
   }
   class InputWatcher <<MonoBehaviour>> {
-    +Update(): 偵測滾輪按下（沒拿東西時）與備用鍵 M
+    +Update(): detects the wheel click (nothing in hand) and the backup key M
   }
   class GameInventoryReader {
     +ReadItem(GameItem): ItemSnapshot
@@ -166,7 +166,7 @@ package "MachineGridPlanner.Mod（netstandard2.1；參照遊戲 DLL；只能在�
   }
 }
 
-package "遊戲（Assembly-CSharp、官方 ModLoader）" as game {
+package "Game (Assembly-CSharp, official ModLoader)" as game {
   class GameItem <<game>>
   class ModHelper <<game>>
   class ModHook <<game>>
@@ -176,7 +176,7 @@ package "遊戲（Assembly-CSharp、官方 ModLoader）" as game {
   class MachineHelper <<game>>
 }
 
-package "golden/、Data/（從網站一次性匯出後凍結的資料）" as data {
+package "golden/, Data/ (exported once from the website, then frozen)" as data {
   class "golden/*.json" as Golden <<data>>
   class "machine-rules.json" as RulesJson <<data>>
 }
@@ -236,8 +236,8 @@ OptimizerWindow --> SettingsRepository
 OptimizerWindow --> GameInventoryReader
 Toast ..> CustomUIManager
 
-BoardStatsCalculator ..> Golden : 測試對照
-ModuleDecoder ..> Golden : 測試對照
-SearchSession ..> Golden : 效能基準
-MachineRules ..> RulesJson : 讀取
+BoardStatsCalculator ..> Golden : test reference
+ModuleDecoder ..> Golden : test reference
+SearchSession ..> Golden : benchmark
+MachineRules ..> RulesJson : reads
 @enduml

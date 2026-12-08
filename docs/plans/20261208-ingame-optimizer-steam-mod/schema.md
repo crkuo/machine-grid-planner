@@ -1,213 +1,213 @@
-# Schema Rationale：遊戲內單機最佳化（Steam 模組）
+# Schema Rationale: In-game single-machine optimizer (Steam mod)
 
 ## Scenarios this schema must support
 
-1. **加入 Bag。** 玩家在遊戲背包或任何一台機器裡，滑鼠停在一個真實模組上，按滾輪（或備用鍵 M）。這個模組就以 #編號加進「我的 Bag」，畫面跳出「已加入 Bag #n」的提示。如果它在別台機器裡，Bag 卡片上會標出它在哪一台。
-2. **移出 Bag。** 對已經在 Bag 裡的模組再按一次滾輪，或點卡片右上角的 ✕，就移出 Bag。按滾輪時停在不是模組的物品上，只提示「只能加入模組」，Bag 不變。
-3. **Bag 跟著存檔。** Bag 依存檔分開記錄。換存檔看到的是另一份 Bag；重開遊戲後，同一個存檔的 Bag 還在，#編號也不變。
-4. **開視窗。** 玩家滑鼠停在一台機器上按滾輪（或備用鍵 M），打開這台機器的最佳化視窗。機器種類、擴充階段（哪些格子被封鎖）、機器內目前的模組都自動帶入。視窗先顯示目前版面和目前數值。
-5. **基本設定。** 每個屬性可以設成 Auto（最大化）、Target（硬性下限，可填目標 %）或 Off（不計分），三個屬性可以拖曳排序優先順序。設定依機器種類記住，對所有存檔都有效；沒改過的機器種類用網站 `machineDefaults.ts` 的預設值。
-6. **求解。** 按「開始最佳化」後，候選模組是「這台機器裡的模組」加上「Bag 裡的模組」，排除放不進這台機器的模組（別台的機器專屬模組、特殊模組，規則同網站的 `fitsMachine` / `isSpecialModule`）。求解在背景跑，遊戲畫面不能卡住。
-7. **看結果。** 求解過程中，Layout 分頁、比較表和停滯倒數條會隨時更新。停滯到期、按停止或關掉視窗時，求解結束，保留最好的版面。結果只顯示：Layout 格子上標 #編號，旁邊列出擺放清單（#編號、名稱、座標），玩家照著擺，模組不會自動搬。
-8. **數值和網站一致。** 同一個版面，遊戲內算出的性能、品質、效率要和網站 `calculateBoardStats` 的結果完全相同。
-9. **遊戲改版或開發者封鎖時能停下來。** 模組被停用時，背景搜尋要跟著停；不能用 12/10 起被拒絕的能力（`threads`、`reflection-external`、`native`、`dynamic-code`）。
+1. **Add to the Bag.** In the game's backpack or in any machine, the player hovers a real module and clicks the wheel (or the backup key M). The module joins "My Bag" with a #number, and a toast says "Added to Bag #n". If it's in another machine, the Bag card shows which one.
+2. **Remove from the Bag.** Clicking the wheel again on a module already in the Bag, or clicking ✕ on its card, removes it. Clicking the wheel on a non-module only shows "Only modules can go in the Bag", and the Bag is unchanged.
+3. **The Bag follows the save.** Each save has its own Bag. Switching saves shows a different Bag; after restarting the game, the same save's Bag is still there with the same #numbers.
+4. **Open the window.** The player hovers a machine and clicks the wheel (or the backup key M) to open that machine's optimizer window. The machine type, upgrade stage (which cells are blocked) and the modules currently in the machine are filled in automatically. The window first shows the current layout and current stats.
+5. **Basic settings.** Each stat can be Auto (maximize), Target (a hard minimum, with a target %) or Off (not scored), and the three stats can be dragged into a rank order. Settings are remembered per machine type and apply to all saves; machine types never changed use the defaults from the website's `machineDefaults.ts`.
+6. **Solve.** After pressing "Optimize", the candidates are the modules in this machine plus the modules in the Bag, minus those that can't go in this machine (other machines' machine-specific modules and special modules, by the same rules as the website's `fitsMachine` / `isSpecialModule`). Solving runs in the background, and the game must not freeze.
+7. **See the result.** While solving, the layout tab, the comparison table and the stall countdown bar keep updating. When the stall timer runs out, Stop is pressed or the window is closed, solving ends and keeps the best layout. The result is display-only: layout cells are marked with #numbers, a placement list (#number, name, coordinates) sits beside it, and the player places modules by hand; nothing moves automatically.
+8. **Stats match the website.** For the same layout, the Performance, Quality and Efficiency computed in the game must exactly equal the website's `calculateBoardStats`.
+9. **Stops when the game updates or the developer blocks it.** When the mod is disabled, the background search must stop too; capabilities refused from 12/10 on (`threads`, `reflection-external`, `native`, `dynamic-code`) must not be used.
 
 ## ItemSnapshot / MachineSnapshot / PlacedSnapshot
 
-**Serves scenario(s):** 1、4、6、8、9
+**Serves scenario(s):** 1, 4, 6, 8, 9
 **Why this shape:**
 
-- 背景執行緒不能碰 Unity 和遊戲物件（情境 9），所以主執行緒先把需要的資料抄成這三個純資料物件，背景只讀它們。Core 也因此不必參照遊戲，可以在 Linux 上跑測試。
-- 欄位對齊存檔 `saveItems` 的欄位，因為存檔就是遊戲物件序列化的結果，網站已經有整套解讀規則：
-  - `Identifier`：例如 `system_module_fineness`，用來判斷模組種類，不受語言影響（`saveImport.ts` 的 `ITEM_NAMES`）。
-  - `ShapeWidth`、`ShapeData`、`Blocks`：形狀資料。
-  - `Tags`：原始標籤，包括 `BONUS_PERCENTAGE_*_INT`、效果字串、`MODULE_STUCK_TAG`。標籤不在這裡先解讀，全部交給 `ModuleDecoder`，規則只寫在一個地方。
-- `ItemSnapshot.LocationPath`：模組目前所在的路徑，例如 `Inv. > Machine Bay 1 > Furnace 1`。情境 1 要靠它在卡片上標出「在 Furnace 1」。
-- `MachineSnapshot.Tier`：擴充階段，用來決定封鎖格（情境 4）。
-- `PlacedSnapshot`：機器內模組的格位和方向，用來顯示目前版面，也是求解的起點（情境 4、7）。
+- Background threads can't touch Unity or game objects (scenario 9), so the main thread first copies the data it needs into these three plain data objects, and the background only reads them. This also means Core doesn't reference the game, and its tests run on Linux.
+- The fields match the save's `saveItems` fields, because the save is the game objects serialized, and the website already has a full set of rules for reading it:
+  - `Identifier`: for example `system_module_fineness`; identifies the module kind regardless of language (`ITEM_NAMES` in `saveImport.ts`).
+  - `ShapeWidth`, `ShapeData`, `Blocks`: shape data.
+  - `Tags`: the raw tags, including `BONUS_PERCENTAGE_*_INT`, effect strings and `MODULE_STUCK_TAG`. Tags aren't interpreted here; all of that is left to `ModuleDecoder`, so the rules live in one place.
+- `ItemSnapshot.LocationPath`: where the module is now, for example `Inv. > Machine Bay 1 > Furnace 1`. Scenario 1 needs it to show "In Furnace 1" on the card.
+- `MachineSnapshot.Tier`: the upgrade stage, which decides the blocked cells (scenario 4).
+- `PlacedSnapshot`: cell and orientation of each module in the machine, used to show the current layout and as the search's starting point (scenarios 4, 7).
 
-**Rejected alternatives:** 在遊戲裡把整個存檔序列化成 JSON，交給網站那套解析程式。這樣每次都要序列化整個背包，而且解析規則還是得用 C# 重寫一次。
+**Rejected alternatives:** serializing the whole save to JSON in the game and feeding it to the website's decoder. That would serialize the entire inventory each time, and the decoding rules would still have to be rewritten in C#.
 
 ## ModuleShapes
 
-**Serves scenario(s):** 7、8
-**Why this shape:** 每種形狀旋轉、翻面後的方向，照搬 `utils.ts` 的 `PRECOMPUTED_ORIENTATIONS`，方向編號必須和網站完全相同。這樣對照測資（golden）可以逐格比對，擺放清單上的方向也和網站代碼一致。
+**Serves scenario(s):** 7, 8
+**Why this shape:** each shape's orientations after rotating and flipping, copied from `PRECOMPUTED_ORIENTATIONS` in `utils.ts`; the orientation numbers must be exactly the website's. That way the reference data (golden) can be compared cell by cell, and orientations in the placement list match the website's codes.
 
 ## ModuleDecoder
 
-**Serves scenario(s):** 1、2、6、8
-**Why this shape:** 有兩個方法：
+**Serves scenario(s):** 1, 2, 6, 8
+**Why this shape:** two methods:
 
-- `Decode(ItemSnapshot) → Module`：解出顏色、形狀、效果與效果值、是否卡住、基礎數值。
-- `IsModule(ItemSnapshot)`：判斷是不是模組。
+- `Decode(ItemSnapshot) → Module`: decodes colour, shape, effect and effect value, stuck flag and base stats.
+- `IsModule(ItemSnapshot)`: whether an item is a module.
 
-規則來源是 `SaveFileImporter.tsx` 第 268–440 行解析模組的那段。網站這段寫在 React 元件的閉包裡，沒辦法單獨呼叫，所以匯出對照資料時，是把這個元件原封不動包成函式來執行；結果凍結在 `golden/decode*.json`，C# 版逐筆比對（情境 8，見下方「凍結的對照資料」）。
-`IsModule` 也是 `BagToggleRule` 判斷「是不是模組」的依據（情境 2），所以這個判斷只寫在這一處。
+The rules come from the module-decoding section of `SaveFileImporter.tsx`, lines 268–440. On the website this code sits in a React component's closure and can't be called on its own, so the reference data was exported by wrapping that component unchanged into a function; the results are frozen in `golden/decode*.json`, and the C# port is compared entry by entry (scenario 8; see "Frozen reference data" below).
+`IsModule` is also what `BagToggleRule` uses to decide "is this a module" (scenario 2), so that check exists in one place only.
 
 ## Module
 
-**Serves scenario(s):** 6、7、8
+**Serves scenario(s):** 6, 7, 8
 **Why this shape:**
 
-- `Uid`：遊戲裡每件物品的 `uniqueId`。Bag 用它認同一件物品（情境 2、3），擺放清單用它對應到 #編號。
-- `BaseStats` 和 `Effects` 分開存：Node、Receiver、Side Mount、Top Mount、Negative Feedback 這些效果要看相鄰關係或盤面邊緣才能算，只能在 `BoardStatsCalculator` 裡算。
-- `IsSpecial`：情境 6 的排除規則在建立候選時用一次，求解器內部不再判斷。
+- `Uid`: the game's `uniqueId` for each item. The Bag uses it to recognize the same item (scenarios 2, 3), and the placement list uses it to map to the #number.
+- `BaseStats` and `Effects` are stored separately: Node, Receiver, Side Mount, Top Mount and Negative Feedback depend on neighbours or the board's edge, so they can only be computed in `BoardStatsCalculator`.
+- `IsSpecial`: scenario 6's exclusion rule is applied once when building candidates; the solver doesn't check it again.
 
 ## MachineRules
 
-**Serves scenario(s):** 4、5、6
-**Why this shape:** `machine-rules.json` 是從網站程式一次性匯出的，之後在本 repo 手動維護。內容包括：
+**Serves scenario(s):** 4, 5, 6
+**Why this shape:** `machine-rules.json` was exported once from the website's code and is maintained by hand in this repo from then on. It contains:
 
-- 每種機器的預設設定：`defaultIgnoreStats`、`defaultTargetStats`、`defaultMaximizeStats`。
-- 機器專屬模組的對應表（`fitsMachine`）。
-- 各擴充階段的封鎖格（`initializeBoard`），以及 Evaporator 的 4×4 盤面。
+- Each machine type's default settings: `defaultIgnoreStats`, `defaultTargetStats`, `defaultMaximizeStats`.
+- Which machine-specific modules fit which machines (`fitsMachine`).
+- The blocked cells per upgrade stage (`initializeBoard`), and the Evaporator's 4×4 board.
 
-C# 只讀這份檔案，規則不寫死在程式裡。
+C# only reads this file; no rules are hard-coded.
 
-**Rejected alternatives:** 把 `machineDefaults.ts`（823 行）手動翻成 C#。網站一改，兩邊就要同步維護。
+**Rejected alternatives:** translating `machineDefaults.ts` (823 lines) into C# by hand. Every website change would then need to be mirrored.
 
 ## Bag / BagEntry / BagToggleRule
 
-**Serves scenario(s):** 1、2、3
+**Serves scenario(s):** 1, 2, 3
 **Why this shape:**
 
-- `BagEntry` 有四個欄位：`Number`（#編號）、`Uid`、`Snapshot`（加入當下的 ItemSnapshot）、`LocationPath`。
-- **為什麼存快照：** 視窗打開時，玩家可能人在別處，Bag 裡的模組不一定讀得到，所以加入時就把當下的資料存下來。開視窗時會用 uid 找回現在的物品，找得到就更新快照和位置（`CandidatePool` 處理）。
-- **#編號只增不減，移出後也不重用：** 玩家照著擺的時候，#編號必須一直指同一個模組（情境 3、7）。
-- `BagToggleRule.Decide` 只回傳三種結果：加入、移出、拒絕（附原因）。判斷和存檔分開，所有分支都能在遊戲外測試。
-- `Bag.ToJson` / `FromJson`：用遊戲內建的 Newtonsoft.Json。官方文件說遊戲內建的這個函式庫可以直接用，但模組不能自己附帶一份。
+- `BagEntry` has four fields: `Number` (#number), `Uid`, `Snapshot` (the ItemSnapshot at the time it was added) and `LocationPath`.
+- **Why store a snapshot:** when the window opens, the player may be somewhere else and a Bag module may not be readable, so its data is stored when it's added. Opening the window looks up the current item by uid and, if found, refreshes the snapshot and location (handled by `CandidatePool`).
+- **#numbers only go up and aren't reused after removal:** while the player places modules, a #number must keep pointing at the same module (scenarios 3, 7). (Later changed at the user's request to reuse the smallest free number; see plan Step 17.)
+- `BagToggleRule.Decide` returns only three outcomes: added, removed, or rejected (with a reason). Deciding is separate from storing, so every branch can be tested outside the game.
+- `Bag.ToJson` / `FromJson`: use the game's bundled Newtonsoft.Json. The official guide says that library can be used directly, but a mod must not ship its own copy.
 
 ## CandidatePool / Candidate
 
-**Serves scenario(s):** 1、6、7
-**Why this shape:** `Build(machine, bag, rules)` 的處理順序：
+**Serves scenario(s):** 1, 6, 7
+**Why this shape:** `Build(machine, bag, rules)` works in this order:
 
-1. 合併機器內模組和 Bag 模組；同一個 uid 只算一次（Bag 裡的模組也可能正好在這台機器裡）。
-2. 依 `MachineRules.Fits` 和 `IsSpecial` 排除放不進這台的模組。
-3. 每個候選帶一個顯示標籤：Bag 模組用它的 #編號；機器內不在 Bag 裡的模組用 `M1`、`M2`…。
+1. Merge the machine's modules and the Bag's modules; one uid counts once (a Bag module may also be in this machine).
+2. Leave out modules that can't go in this machine, by `MachineRules.Fits` and `IsSpecial`.
+3. Give each candidate a display label: Bag modules use their #number; modules in the machine that aren't in the Bag use `M1`, `M2`….
 
-標籤由這裡統一決定，Layout 格子、擺放清單和 Bag 卡片才會一致（情境 7）。
+Labels are decided here in one place, so layout cells, the placement list and Bag cards agree (scenario 7).
 
 ## BoardStatsCalculator
 
-**Serves scenario(s):** 7、8
-**Why this shape:** 逐行翻譯 `useOptimizer.ts` 的 `calculateBoardStats`（第 229 行）和 `utils.ts` 的 `computeItemStats` / `roundStat`，整數截斷的方式也照抄。正確性用 `golden/board-stats.json` 的 300 個隨機版面和網站算出的數值來比對。
+**Serves scenario(s):** 7, 8
+**Why this shape:** a line-by-line translation of `calculateBoardStats` in `useOptimizer.ts` (line 229) and `computeItemStats` / `roundStat` in `utils.ts`, including the way integers are truncated. Correctness is checked against 300 random layouts in `golden/board-stats.json` and the stats the website computed for them.
 
 ## ObjectiveSettings / Objective
 
-**Serves scenario(s):** 5、6
+**Serves scenario(s):** 5, 6
 **Why this shape:**
 
-- `ObjectiveSettings` 有三個欄位：`Priority`（三個屬性的順序）、`Modes`（每個屬性是 Auto、Target 或 Off）、`Targets`（Target 模式的目標 %）。這就是情境 5 的「基本設定」。網站上的 job／breakpoint（種子、晶片、熟成天數、水的等級）不在這一版的範圍內。
-- `Objective.Score` 回傳分層分數：
-  1. 先比目標達成度，依優先順序。
-  2. 再比要最大化的屬性，依優先順序。
-  3. 都一樣時比次要條件（模組少者勝，Overclock 和 Learning 模組有小額加分）。
+- `ObjectiveSettings` has three fields: `Priority` (the order of the three stats), `Modes` (Auto, Target or Off per stat) and `Targets` (the target % in Target mode). That's scenario 5's "basic settings". The website's job/breakpoint settings (seeds, chips, ageing days, water level) are out of scope for this version.
+- `Objective.Score` returns a tiered score:
+  1. First, how well targets are met, in rank order.
+  2. Then the stats to maximize, in rank order.
+  3. If those are equal, minor criteria (fewer modules wins; Overclock and Learning modules get a small bonus).
 
-  順序和 `engine.ts` 開頭說明的計分方式一致，只是限定在一個盤面。
+  The order is the scoring described at the top of `engine.ts`, limited to one board.
 
 ## SearchSession
 
-**Serves scenario(s):** 6、7
+**Serves scenario(s):** 6, 7
 **Why this shape:**
 
-- `Step(iterations)` 一次只跑一段，然後回到呼叫端。背景工作必須能隨時檢查取消（情境 9），而且主迴圈要在兩段之間把新紀錄交給 `BestRecord`。
-- 建構子收 `seed` 和 `tuning`：同一個 seed 結果固定，測試才寫得出確定的斷言；不同的 tuning 讓幾組平行搜尋各走不同路線，網站 `parallel.ts` 的 `PRESETS` 也是這樣做。
-- 搜尋方法照搬 `engine.ts` 的單盤面部分：拆掉一部分再補回、從幾個候選裡挑最好的放、同形狀互換、停滯就大幅拆掉重來、從最佳紀錄重新開始。多盤面才需要的部分（跨盤面借用、遷移）不移植，見 plan「之後再做」。
+- `Step(iterations)` runs one stretch and returns to the caller. Background work must be able to check for cancellation at any time (scenario 9), and the main loop hands new records to `BestRecord` between stretches.
+- The constructor takes `seed` and `tuning`: the same seed gives a fixed result, so tests can make exact assertions; different tunings send several parallel searches down different paths, as the website's `PRESETS` in `parallel.ts` do.
+- The search method follows `engine.ts`'s single-board part: remove part of the layout and refill it, place the best of a few candidates, swap same-shape modules, tear down a large part when stalled, and restart from the best record. Parts only multi-board search needs (borrowing across boards, migration) aren't ported; see "Out of scope" in the plan.
 
 ## BestRecord
 
-**Serves scenario(s):** 6、7
-**Why this shape:** 好幾組背景搜尋會同時回報結果。`Offer` 用一把鎖比較分數，只收比目前更好的；`Snapshot` 給主執行緒讀取最新的最佳紀錄。分數比較只寫在這一處。
+**Serves scenario(s):** 6, 7
+**Why this shape:** several background searches report results at the same time. `Offer` compares scores under one lock and only accepts something better than the current record; `Snapshot` lets the main thread read the latest best. Score comparison lives in this one place.
 
 ## StallClock
 
 **Serves scenario(s):** 7
-**Why this shape:** 移植 `stall.ts` 的 `createStallClock` 和 `significant`。停滯門檻是：從開始算起經過時間的一半，最短 2 秒、最長 5 秒。遊戲內是否要拉長這個範圍，要實測後再調整，所以做成可以設定的參數。
+**Why this shape:** a port of `createStallClock` and `significant` from `stall.ts`. The stall threshold is half the time elapsed since the start, at least 2 seconds and at most 5. Whether the game needs a longer range is decided after testing, so it's a configurable parameter.
 
-- `Progress(now)`：停滯倒數條的比例。
-- `Due(now)`：停滯到期，求解自動結束。
+- `Progress(now)`: how full the stall countdown bar is.
+- `Due(now)`: the stall timer has run out, and solving ends by itself.
 
-時間由呼叫端傳入，測試時用假時鐘。
+The caller passes the time in, so tests use a fake clock.
 
 ## IBackgroundRunner / ParallelSearch
 
-**Serves scenario(s):** 6、9
+**Serves scenario(s):** 6, 9
 **Why this shape:**
 
-- **Core 自己不能開執行緒：** Core 的 DLL 會跟著模組上架，一樣會被掃描，用了 `Task.Run` 就被拒絕。所以 Core 只定義介面 `IBackgroundRunner`，實作放在 Mod 端（`ModBackgroundRunner` 呼叫 `ModHelper.RunInBackground`），測試端另外實作一個用 `Task.Run` 的版本，測試專案不會上架。
-- `ParallelSearch.Start(..., workers, runner)`：開 N 個 `SearchSession`，各用不同 seed 和 tuning，迴圈裡依序做 `Step`、`Offer` 給 `BestRecord`、檢查取消；主執行緒用 `StallClock` 判斷要不要停。
-- N 預設多少要看第 0 步實測：同時跑幾個 `RunInBackground` 是否真的平行，以及讀 CPU 核心數會不會被掃描器擋。
+- **Core can't start threads itself:** Core's DLL ships with the mod and is scanned too, and `Task.Run` would be refused. So Core only defines the `IBackgroundRunner` interface; the implementation lives in the Mod (`ModBackgroundRunner` calls `ModHelper.RunInBackground`), and the tests have their own version using `Task.Run`, since the test project never ships.
+- `ParallelSearch.Start(..., workers, runner)`: starts N `SearchSession`s, each with its own seed and tuning; the loop does `Step`, `Offer` to `BestRecord`, and checks for cancellation; the main thread uses `StallClock` to decide when to stop.
+- The default N depends on Step 0's tests: whether several `RunInBackground` jobs really run in parallel, and whether reading the CPU core count is blocked by the scanner.
 
 ## ResultPresenter / ComparisonRow / PlacementRow
 
 **Serves scenario(s):** 7
-**Why this shape:** 把「目前數值、最佳數值、設定、候選標籤」轉成視窗要顯示的資料：
+**Why this shape:** turns "current stats, best stats, settings, candidate labels" into the data the window shows:
 
-- 比較表的每一列：屬性、目前、最佳化後、模式、目標。
-- 擺放清單的每一列：#編號、名稱、座標 (x,y)、方向。
+- Each comparison row: stat, current, optimized, mode, target.
+- Each placement row: #number, name, coordinates (x,y), orientation.
 
-這段是純函式，所以顯示內容可以在遊戲外測試；`OptimizerWindow` 只負責把這些資料畫出來。
+These are pure functions, so what's shown can be tested outside the game; `OptimizerWindow` only draws the data.
 
 ## MachineGridPlannerMod
 
-**Serves scenario(s):** 1–7、9
-**Why this shape:** 官方載入器要求的 `IMod` 進入點，只負責註冊 hook、建立 `InputWatcher`、讀設定，不放邏輯。
-依 CLAUDE.md 的錯誤處理規則，以下這些地方就是模組的「endpoint」：快捷鍵的處理、視窗按鈕的 callback、背景工作結束後的 `onFinished`。例外只在這些地方 catch，完整訊息寫進 ModLog，並顯示在視窗狀態列或提示上。Core 一律把錯誤往外丟，不自己吞掉。
+**Serves scenario(s):** 1–7, 9
+**Why this shape:** the `IMod` entry point the official loader requires. It only registers hooks, creates `InputWatcher` and reads settings, with no logic of its own.
+Per CLAUDE.md's error-handling rule, these are the mod's endpoints: hotkey handling, window button callbacks, and `onFinished` after background work. Exceptions are caught only there, the full message goes to ModLog, and it shows in the window's status line or a toast. Core always lets errors propagate and never swallows them.
 
 ## HoverTracker
 
-**Serves scenario(s):** 1、2、4
-**Why this shape:** 按鍵當下呼叫遊戲公開的 `RenderHandler.RaycastElement<GameItem>(Input.mousePosition)`，遊戲自己的快速移動也是這樣找滑鼠下的物品，不用等提示框出現。備用做法是 `ModHook.OnCreateTooltip` 記下最後一件物品。兩種都不必修改遊戲原本的畫面（官方不支援改原本的 UI）。
+**Serves scenario(s):** 1, 2, 4
+**Why this shape:** at the moment of the key press it calls the game's public `RenderHandler.RaycastElement<GameItem>(Input.mousePosition)`, which is how the game's own quick moves find the item under the mouse, without waiting for a tooltip. The fallback is to remember the last item from `ModHook.OnCreateTooltip`. Neither changes the game's existing screens (the official guide doesn't support modifying existing UI).
 
 ## InputWatcher
 
-**Serves scenario(s):** 1、2、4
-**Why this shape:** 模組自己掛的 MonoBehaviour，在 `Update` 裡偵測按鍵：
+**Serves scenario(s):** 1, 2, 4
+**Why this shape:** a MonoBehaviour the mod attaches itself, which checks keys in `Update`:
 
-- 滾輪按下：讀遊戲的 `KeyBindHelper.GetKeyDown(KeyBindHelper.FLIP_ITEM_ALT)`，拖曳物品時（`ItemMouseDragHandler.current.IsDraggingItem`）略過，因為那時是翻面。玩家把翻面改綁別的鍵，我們也跟著。
-- 備用鍵（預設 M）：放進官方的按鍵設定，玩家可以自己改。滾輪已經被翻面佔用，不能再當成模組的按鍵設定。
-- 停在模組上是加入或移出 Bag，停在機器上是開視窗；兩者不會同時被滑鼠指到。
+- Wheel button: reads the game's `KeyBindHelper.GetKeyDown(KeyBindHelper.FLIP_ITEM_ALT)` and skips while an item is being dragged (`ItemMouseDragHandler.current.IsDraggingItem`), since that's flipping. If the player rebinds flip to another key, we follow.
+- Backup key (default M): registered in the official key settings so the player can rebind it. The wheel is already taken by flip, so it can't be the mod's key setting.
+- On a module it adds to or removes from the Bag; on a machine it opens the window; the mouse can't point at both at once.
 
-**Rejected alternatives:** Alt、Ctrl、Shift+左鍵（遊戲的快速移到倉庫、背包、展示櫃）；O（顯示操作提示）；右鍵和 Ctrl+右鍵（遊戲一定會打開物品選單，要再把它關掉）。
+**Rejected alternatives:** Alt, Ctrl or Shift+left-click (the game's quick moves to storage, backpack and showcase); O (show controls hints); right-click and Ctrl+right-click (the game always opens the item menu, which would then have to be closed).
 
-`KeyBindHelper.SuppressHotkeys` 為 true 時（玩家正在設定按鍵）跳過偵測。在自己的元件裡偵測不需要 `threads` 權限。
+When `KeyBindHelper.SuppressHotkeys` is true (the player is rebinding keys), checks are skipped. Checking in the mod's own component needs no `threads` capability.
 
 ## GameInventoryReader
 
-**Serves scenario(s):** 1、4、6、8
-**Why this shape:** 唯一讀遊戲物品欄位的地方，負責把 `GameItem` 抄成快照。機器內模組透過 `MachineHelper.GetModuleInv(item)` 讀取，所在位置的路徑從上層容器組出來。遊戲改版時只有這裡要改。
+**Serves scenario(s):** 1, 4, 6, 8
+**Why this shape:** the only place that reads game item fields, copying a `GameItem` into a snapshot. Modules in a machine are read through `MachineHelper.GetModuleInv(item)`, and the location path is built from the parent containers. When the game updates, only this file changes.
 
 ## BagRepository / SettingsRepository
 
-**Serves scenario(s):** 3、5
-**Why this shape:** 兩者的儲存位置不同，因為兩份資料的範圍不同：
+**Serves scenario(s):** 3, 5
+**Why this shape:** they store in different places because the two kinds of data have different scopes:
 
-- `BagRepository`：用 `ModHelper.SetModData`。資料跟著存檔走（情境 3），每晚存檔時寫入，Bag 只有幾 KB，符合官方建議的大小。
-- `SettingsRepository`：用 `ModHelper.WriteModDataFileText`。不分存檔（情境 5），而且不需要申請 `files` 權限。
+- `BagRepository`: `ModHelper.SetModData`. The data follows the save (scenario 3) and is written with the nightly save; a Bag is only a few KB, within the size the official guide recommends.
+- `SettingsRepository`: `ModHelper.WriteModDataFileText`. Shared by all saves (scenario 5), and it needs no `files` capability.
 
 ## ModBackgroundRunner
 
-**Serves scenario(s):** 6、9
-**Why this shape:** `IBackgroundRunner` 在遊戲內的實作，內部呼叫 `ModHelper.RunInBackground` 和 `RunOnMainThread`。模組被停用時，取消信號由遊戲送出，回呼也由遊戲丟棄，所以符合官方規定。
+**Serves scenario(s):** 6, 9
+**Why this shape:** the in-game implementation of `IBackgroundRunner`, calling `ModHelper.RunInBackground` and `RunOnMainThread`. When the mod is disabled, the game sends the cancellation signal and drops the callbacks, as the official rules require.
 
 ## OptimizerWindow / Toast
 
-**Serves scenario(s):** 1、2、4、5、7
-**Why this shape:** 用官方的 `CustomUIManager` 做視窗，排版依 `diagrams/layout-design.png`。7×5 盤面裡跨好幾格的彩色模組能不能直接用官方元件畫出來，要看第 0 步實測；畫不出來，就改用不需要額外權限的 `UnityEngine.UI` 自己畫，這部分包在視窗內部，對外介面不變。
-`Toast` 是 overlay 層上的小視窗，用 `ModHelper.Delay` 自動關閉。
+**Serves scenario(s):** 1, 2, 4, 5, 7
+**Why this shape:** the window is built with the official `CustomUIManager`, laid out per `diagrams/layout-design.png`. Whether coloured modules spanning several cells of the 7×5 board can be drawn with the official kit depends on Step 0's tests; if not, it falls back to `UnityEngine.UI`, which needs no extra capability, kept inside the window so its interface doesn't change.
+`Toast` is a small window on the overlay layer that closes itself with `ModHelper.Delay`.
 
-## 凍結的對照資料：golden/ 與 machine-rules.json
+## Frozen reference data: golden/ and machine-rules.json
 
-**Serves scenario(s):** 4、5、6、8
+**Serves scenario(s):** 4, 5, 6, 8
 **Why this shape:**
 
-- 兩個 repo 完全切開（使用者的要求）：本 repo 不留任何讀網站的程式。對照資料在 2026-12-08 從網站一次性匯出，提交在本 repo 後凍結。從此 C# 版就是規則的標準。
-- 匯出時直接執行網站的程式，沒有另抄一份：數值用網站的 `calculateBoardStats` 算；模組解析則把 `SaveFileImporter.tsx` 原封不動包成函式來跑，因為解析寫在 React 元件裡，沒有可以單獨呼叫的函式。所以凍結下來的，就是網站當時實際跑出的結果。
-- 解析的案例，每個物品單獨組成一份存檔交給匯入元件。這樣每筆結果都能對應到唯一一個物品，`stuck` 也由元件自己判斷，C# 解析時拿到的輸入和網站一致。
-- `bench.json` 也一起凍結：第 9 步的「達到網站成績的 98%」需要網站的成績，切開之後就跑不了網站引擎了。
+- The two repos are fully cut apart (the user's request): this repo keeps no code that reads the website. The reference data was exported from the website once on 2026-12-08, committed here and frozen. From then on the C# port is the authority for the rules.
+- The export ran the website's own code rather than a copy: stats came from the website's `calculateBoardStats`, and module decoding wrapped `SaveFileImporter.tsx` unchanged into a function, since decoding lives in a React component with no function that can be called on its own. So what's frozen is what the website actually produced at the time.
+- For the decoding cases, each item formed a save of its own for the import component. That way each result maps to exactly one item, and `stuck` is decided by the component itself, so the C# decoder gets the same input as the website.
+- `bench.json` was frozen too: Step 9's "reach 98% of the website's score" needs the website's scores, and once the repos are cut apart the website's engine can't be run.
 
 **Rejected alternatives:**
-- 在網站 repo 把解析抽成純函式：做過，也驗證過行為不變，但會改動網站 repo，使用者不要。
-- 在本 repo 保留匯出工具（用 `--site` 指向網站）：網站改規則時可以重新匯出，但兩個 repo 就一直有關聯，使用者選擇完全切開。
-- 在本 repo 另抄一份 TypeScript 程式當基準：抄本本身就可能抄錯，對照失去意義。
+- Extracting decoding into a pure function in the website repo: done and verified to keep behaviour unchanged, but it changes the website repo, which the user didn't want.
+- Keeping the export tool in this repo (pointed at the website with `--site`): data could be re-exported when the website changes its rules, but the two repos would stay linked, and the user chose to cut them apart completely.
+- Keeping a separate copy of the TypeScript code in this repo as the baseline: the copy itself could be wrong, which defeats the comparison.

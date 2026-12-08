@@ -13,7 +13,7 @@ namespace MachineGridPlanner.Core.Bags
         NoUniqueId,
     }
 
-    // What an Alt+click did, for the toast: "已加入 Bag #n", "已移出 Bag #n", or why nothing happened
+    // What a wheel click did, for the toast: "Added to Bag #n", "Removed from Bag #n", or why nothing happened
     public sealed class BagAction : IEquatable<BagAction>
     {
         private BagAction(BagActionKind kind, int number, BagRejectReason reason)

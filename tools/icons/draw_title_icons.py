@@ -1,4 +1,4 @@
-"""Draws the window's 縮小 / 放大 title-bar icons as 20x20 pixel art, in the style of the game's close button
+"""Draws the window's shrink / expand title-bar icons as 20x20 pixel art, in the style of the game's close button
 (grey plate, light top edge, shaded sides, dark outline, dark-red glyph with dark top pixels).
 
 Usage: python3 tools/icons/draw_title_icons.py <output folder>

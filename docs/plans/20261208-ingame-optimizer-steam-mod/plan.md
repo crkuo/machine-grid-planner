@@ -1,452 +1,452 @@
-# Plan：遊戲內單機最佳化（Steam 模組）
+# Plan: In-game single-machine optimizer (Steam mod)
 
 ## Context
 
-**問題。** 目前的流程要繞一圈：先在遊戲裡存檔，到網站匯入 `.es3` 存檔並求解，再匯出字串，最後回遊戲用另一個 Module Optimizer Import 模組套用。這個計畫要把「讀模組 → 求解 → 看結果」整個搬進遊戲，不再需要存檔和匯入匯出。
+**Problem.** The current workflow takes a detour: save in the game, import the `.es3` save into the website and solve, export a string, then go back to the game and apply it with a separate mod, Module Optimizer Import. This plan moves the whole "read modules → solve → see the result" loop into the game, with no saving, importing or exporting.
 
-**已確認的決定**（與使用者討論後定案，見 `schema.md` 的情境清單）：
+**Decisions confirmed** (settled with the user; see the scenario list in `schema.md`):
 
-- **新寫一個模組**，獨立成一個 repo：`~/ps-assembler`（本 repo），用遊戲官方的模組載入器，透過 Steam 工作坊發布。不沿用 Module Optimizer Import（拿不到它的原始碼）。
-- **和網站 repo 完全切開**。本 repo 的程式、工具和測試都不依賴網站，也不改動網站。規則是從網站移植來的：計畫裡的 `grid-optimizer/...` 路徑指的是網站原始碼，只在翻譯成 C# 時拿來參考。對照測資、機器規則和效能基準都在 2026-12-08 從網站一次性匯出，提交在本 repo，之後凍結；從此 C# 版就是規則的標準，網站再改規則，遊戲版不會自動跟上。其餘路徑都在本 repo。
-- **第一版只做單台機器。** 滑鼠停在機器上按滾輪（沒拿著東西時），開這台機器的視窗。
-- **結果只顯示，不自動搬模組。** Layout 上標出 #編號並附擺放清單，玩家照著擺。
-- **「我的 Bag」由模組自己依存檔記錄。** 玩家在遊戲裡滑鼠停在真實模組上按滾輪，就加入或移出 Bag。別台機器裡的模組也可以加入，卡片上會標出它在哪台機器。
-- **候選模組** = 這台機器裡的模組 + Bag 裡的模組。
-- **設定**：每個屬性可選 Auto、Target、Off，可填目標 %，三個屬性可排優先順序。設定依機器種類記錄，不分存檔。
-- **外觀**照 `diagrams/layout-design.png`（v4）。配色和控制項取自使用者提供的參考圖 `assets/image.png`。
+- **A new mod in its own repo:** `~/ps-assembler` (this repo), built on the game's official mod loader and published through the Steam Workshop. It doesn't build on Module Optimizer Import (its source isn't available).
+- **Fully cut off from the website repo.** Nothing in this repo's code, tools or tests depends on the website or changes it. The rules are ported from the website: `grid-optimizer/...` paths in this plan refer to the website's source and are only a reference while translating to C#. Reference data, machine rules and the benchmark were exported from the website once on 2026-12-08, committed here and then frozen. From then on the C# port is the authority for the rules; if the website changes its rules later, the in-game version doesn't follow automatically. All other paths are in this repo.
+- **Version 1 handles one machine only.** Hover a machine and click the mouse wheel (with nothing in hand) to open that machine's window.
+- **Results are displayed only; modules are never moved automatically.** The layout marks each module with its #number, and the player places them by hand.
+- **"My Bag" is recorded by the mod, per save.** In the game, the player hovers a real module and clicks the wheel to add it to or remove it from the Bag. Modules in other machines can be added too; the card shows which machine they're in.
+- **Candidate modules** = the modules in this machine + the modules in the Bag.
+- **Settings:** each stat can be Auto, Target or Off, with a target %, and the three stats can be ranked. Settings are recorded per machine type, not per save.
+- **Look:** follows `diagrams/layout-design.png` (v4). The palette and controls come from the user's reference screenshot `assets/image.png`.
 
-**平台限制。** 以下依據官方模組文件：github.com/dragonpan2/probably-stolen-modding 的 `ModdingGuide.md`，2026-12-08 讀取。
+**Platform limits.** From the official modding guide: `ModdingGuide.md` in github.com/dragonpan2/probably-stolen-modding, read on 2026-12-08.
 
-- **背景執行：** 2026-12-10 的遊戲更新起，載入器會拒絕 `threads`、`reflection-external`、`native`、`dynamic-code` 四種權限。背景工作只能用 `ModHelper.RunInBackground` 和 `RunOnMainThread`；模組被停用時，遊戲會一併取消這些工作。
-- **視窗：** 自己的視窗用 `CustomUIManager` 做。改遊戲原本的畫面（例如在機器視窗加按鈕）官方不支援。
-- **儲存：** 依存檔的資料用 `ModHelper.SetModData`；不分存檔的檔案用 `WriteModDataFileText`，不需要申請 `files` 權限。
-- **按鍵（第 0 步查程式碼後改定，見 `docs/game-api.md`）：** 原本的 Alt+左鍵 和 O 都和遊戲衝突（左 Alt 是「快速移到倉庫」，O 是「顯示操作提示」；Ctrl、Shift+左鍵 也是快速移動，右鍵是物品選單）。改成**滑鼠停在物品上按滾輪**：遊戲的滾輪按鍵只在拖曳物品時翻面，沒拿東西時沒有作用。停在模組上是加入或移出 Bag，停在機器上是開視窗。滾輪已被翻面佔用，不能再放進按鍵設定，所以另外提供一個可改的鍵盤按鍵當備用，預設 **M**（遊戲沒用到）。滑鼠下是哪件物品用遊戲的 `RenderHandler.RaycastElement<GameItem>` 取得。
-- **函式庫：** 遊戲內建的 `Newtonsoft.Json` 可以直接呼叫，但模組不能自己附一份。
+- **Background work:** from the 2026-12-10 game update, the loader refuses four capabilities: `threads`, `reflection-external`, `native` and `dynamic-code`. Background work can only use `ModHelper.RunInBackground` and `RunOnMainThread`; when a mod is disabled, the game cancels that work.
+- **Windows:** a mod's own windows are built with `CustomUIManager`. Changing the game's existing screens (for example adding a button to a machine window) isn't officially supported.
+- **Storage:** per-save data uses `ModHelper.SetModData`; files shared by all saves use `WriteModDataFileText`, which needs no `files` capability.
+- **Keys (changed after reading the game's code in Step 0; see `docs/game-api.md`):** the original Alt+left-click and O both clash with the game (left Alt is "quick move to storage", O is "show controls hints"; Ctrl/Shift+left-click are also quick moves, and right-click is the item menu). Changed to **hover an item and click the mouse wheel**: the game only uses the wheel button to flip an item while dragging it, and it does nothing when the hand is empty. On a module it adds to or removes from the Bag; on a machine it opens the window. The wheel is already bound to flip, so it can't go into the key settings; a rebindable keyboard key is provided as a backup, default **M** (unused by the game). The item under the mouse comes from the game's `RenderHandler.RaycastElement<GameItem>`.
+- **Libraries:** the game's bundled `Newtonsoft.Json` can be called directly, but a mod must not ship its own copy.
 
-**還不確定的事。** 這幾點由第 0 步實測回答，之後的步驟都以第 0 步的結論為準：
+**Open questions.** Step 0 answers these by testing in the game; every later step follows Step 0's conclusions:
 
-1. 遊戲本體用 Mono 還是 IL2CPP 編譯。
-2. 執行中的 `GameItem` 實際有哪些欄位，名稱是什麼。
-3. 同時跑好幾個 `RunInBackground` 時，是否真的在多個核心上平行執行。
-4. 讀 CPU 核心數會不會被掃描器擋。
-5. 按鍵會不會和遊戲本身的操作衝突（已查：見上方「按鍵」）。
-6. 官方視窗元件能不能畫出 7×5 盤面上跨多格的彩色模組。
+1. Whether the game is compiled with Mono or IL2CPP.
+2. Which fields a live `GameItem` actually has, and their names.
+3. Whether several `RunInBackground` jobs really run in parallel on several cores.
+4. Whether reading the CPU core count is blocked by the scanner.
+5. Whether the keys clash with the game's own controls (checked: see "Keys" above).
+6. Whether the official window kit can draw coloured modules spanning several cells on a 7×5 board.
 
-**授權（上架前必須處理）。** 本 repo 沒有 LICENSE 檔，而 `calculateBoardStats` 等計分邏輯源自原作者的程式。開發可以照常進行；但在第 20 步發布到工作坊之前，必須確認原作者 repo 的授權允許這樣重新散布，或取得他的同意。
+**License (must be handled before publishing).** This repo has no LICENSE file, and scoring logic such as `calculateBoardStats` comes from the original author's code. Development can go ahead, but before publishing to the Workshop in Step 20, the original author's repo license must allow redistribution, or the author must agree.
 
-**範圍外**（之後再做）：
+**Out of scope** (later):
 
-- 多台機器聯合求解。`engine.ts` 本來就支援多個盤面共用一份模組池（跨盤面借用、同形狀互換），到時主要是補介面，這次只移植單盤面的部分。
-- 自動套用版面。
-- 網站上依工作類型設定的目標與門檻（job／breakpoint，例如種子、晶片、熟成天數、水的等級）。
-- 這次對網站的改動只有第 2 步：把模組解析抽成獨立函式，網站行為不變。
+- Joint solving across several machines. `engine.ts` already supports several boards sharing one module pool (borrowing across boards, swapping same-shape modules), so it's mostly interface work later; this time only the single-board part is ported.
+- Applying a layout automatically.
+- The website's per-job targets and thresholds (job/breakpoint, for example seeds, chips, ageing days, water level).
+- The only change to the website this time was Step 2: extracting module decoding into its own function, with the website's behaviour unchanged.
 
 ![flowchart](diagrams/flowchart.png)
 ![class diagram](diagrams/class-diagram.png)
 ![layout design](diagrams/layout-design.png)
 
-**專案結構**（類別圖裡的兩個套件）：
+**Project layout** (the two packages in the class diagram):
 
 ```
-ps-assembler/（本 repo）
+ps-assembler/ (this repo)
 ├── MachineGridPlanner.sln
-├── Directory.Build.props            # 讀環境變數 PS_MANAGED_DIR，指到遊戲的 Managed 資料夾
-├── MachineGridPlanner.Core/            # netstandard2.1，不參照遊戲、不開執行緒
-├── MachineGridPlanner.Core.Tests/      # net8.0 + xUnit，在 Linux 上跑
-├── MachineGridPlanner.Mod/             # netstandard2.1，參照遊戲 DLL（Private=false）
+├── Directory.Build.props            # reads PS_MANAGED_DIR, the game's Managed folder
+├── MachineGridPlanner.Core/            # netstandard2.1; no game references, no threads
+├── MachineGridPlanner.Core.Tests/      # net8.0 + xUnit; runs on Linux
+├── MachineGridPlanner.Mod/             # netstandard2.1; references the game DLLs (Private=false)
 │   └── manifest.xml
-├── golden/                          # 網站產生的對照測資（提交進 git）
-├── tools/diagrams/                  # 產生設計圖和線框圖的腳本
-├── scratch/                         # 暫存（不提交）
+├── golden/                          # reference data produced by the website (committed)
+├── tools/diagrams/                  # scripts that draw the design and the wireframe
+├── scratch/                         # scratch space (not committed)
 └── docs/
-    ├── game-api.md                  # 第 0 步的結論
-    └── plans/                       # 本計畫
+    ├── game-api.md                  # Step 0's conclusions
+    └── plans/                       # this plan
 ```
 
 ---
 
-## Step 0 — 實測遊戲 API 與平台邊界（spike，不屬於 TDD）
+## Step 0 — Probe the game API and platform limits (spike, not TDD)
 
-File(s)：`scratch/spike-mod/`（拋棄式程式，不提交）、`docs/game-api.md`（提交）
-Module/interface：無產品程式，產出的是 `game-api.md` 裡的結論。
+File(s): `scratch/spike-mod/` (throwaway, not committed), `docs/game-api.md` (committed)
+Module/interface: no product code; the output is the conclusions in `game-api.md`.
 
-寫一個最小的模組放進遊戲的 `Mods/`，逐項確認下表。每一項的實際 API 名稱、限制和數據都寫進 `game-api.md`。
+Write a minimal mod, put it in the game's `Mods/`, and check each item below. Record the actual API names, limits and numbers for each in `game-api.md`.
 
-| # | 要確認的事 | 怎麼確認 | 決定什麼 |
+| # | To check | How | Decides |
 |---|---|---|---|
-| a | Mono 還是 IL2CPP；Managed 資料夾的路徑 | 看遊戲目錄裡有沒有 `Probably Stolen_Data/Managed/Assembly-CSharp.dll` | `Directory.Build.props` 怎麼設定 |
-| b | 遊戲內建 `Newtonsoft.Json` 的版本 | 讀 `Managed/Newtonsoft.Json.dll` 的版本號 | Core 參照哪個版本 |
-| c | `GameItem` 的欄位：uniqueId、identifier、名稱、形狀寬度與資料、讀標籤的 API、上層容器 | 用 F9 加一個 debug 按鈕，把滑鼠停留的物品印到 ModLog | `GameInventoryReader` 怎麼寫 |
-| d | 機器內模組的格位與方向、機器的擴充階段 | 對一台已經放了模組的機器，用 `MachineHelper.GetModuleInv` 讀出來，再和網站匯入同一個存檔的結果比對 | 怎麼產生 `MachineSnapshot` |
-| e | `RunInBackground` 能否平行 | 同時開 1、2、4、8 個純計算工作，各自計時 | `ParallelSearch` 預設開幾個 worker |
-| f | 讀 CPU 核心數（`Environment.ProcessorCount` 或 `SystemInfo.processorCount`）是否通過掃描 | F8 執行 `mod-scan` | worker 數能不能依核心數決定 |
-| g | 滾輪按下、M 會不會觸發遊戲本身的操作 | 實際操作（程式碼已查：沒拿東西時滾輪沒有作用，M 沒被使用） | 確認用滾輪加 M 備用 |
-| h | `CustomUIManager` 能否畫出 7×5 彩色盤面、跨格模組和 #標籤 | 照設計圖做一個雛形 | `OptimizerWindow` 用官方元件，還是退回 `UnityEngine.UI` |
-| i | 最小模組的 `mod-scan` 結果 | F8 執行 `mod-scan` | 確認不需要申請任何權限 |
+| a | Mono or IL2CPP; path of the Managed folder | Look for `Probably Stolen_Data/Managed/Assembly-CSharp.dll` in the game folder | How `Directory.Build.props` is set up |
+| b | Version of the game's bundled `Newtonsoft.Json` | Read the version of `Managed/Newtonsoft.Json.dll` | Which version Core references |
+| c | `GameItem` fields: uniqueId, identifier, name, shape width and data, tag-reading API, parent container | Add an F9 debug button that prints the hovered item to ModLog | How `GameInventoryReader` is written |
+| d | Cells and orientations of modules in a machine; the machine's upgrade stage | Read a machine that holds modules with `MachineHelper.GetModuleInv`, then compare with the website's import of the same save | How `MachineSnapshot` is produced |
+| e | Whether `RunInBackground` runs in parallel | Start 1, 2, 4 and 8 pure computation jobs at once and time each | How many workers `ParallelSearch` starts by default |
+| f | Whether reading the CPU core count (`Environment.ProcessorCount` or `SystemInfo.processorCount`) passes the scanner | Run `mod-scan` from F8 | Whether the worker count can follow the core count |
+| g | Whether the wheel button and M trigger the game's own actions | Try them (code already checked: the wheel does nothing with an empty hand, M is unused) | Confirms the wheel plus M as a backup |
+| h | Whether `CustomUIManager` can draw a coloured 7×5 board, modules spanning cells, and #labels | Build a prototype from the design | Whether `OptimizerWindow` uses the official kit or falls back to `UnityEngine.UI` |
+| i | `mod-scan` result for the minimal mod | Run `mod-scan` from F8 | Confirms no capability is needed |
 
-**是否繼續：** c 或 d 讀不到資料就停下來，回報使用者。e 不能平行時，`ParallelSearch` 仍照計畫寫，worker 數設為 1。h 做不到時，改用 `UnityEngine.UI`。
+**Go/no-go:** if c or d can't read the data, stop and report to the user. If e can't run in parallel, `ParallelSearch` is still written as planned, with 1 worker. If h isn't possible, use `UnityEngine.UI`.
 
-**實測結果（2026-12-08）：** 全部完成，結論和數據在 `docs/game-api.md` 的「第 0 步遊戲內實測」。影響後續步驟的有：
-- 第 15–16 步：滑鼠下的機器先看命中的物品，沒有就看命中節點所在視窗的 `parentItems`（滑鼠停在機器視窗的空白格或標題列時）。擴充階段從 `state.dict` 讀值，不能用 `IsTag`（標籤可能停用但值仍有效）。d 改成和存檔比對（網站已切開），7 個模組全部相同。
-- 第 11 步：8 個背景工作真的同時跑，worker 數可以依 `Environment.ProcessorCount` 決定，不會被掃描擋。
-- 第 17 步：彩色格子用無底圖的 Image 染色，不用面板（面板底圖深色，染色相乘後又暗又髒）；跨格模組畫成一整塊、中文字型留到第 17 步確認。
-- Mod 專案要多參照 `UnityEngine.TextRenderingModule`（`TextAnchor` 在裡面），已加。
+**Results (2026-12-08):** all done; conclusions and numbers are in `docs/game-api.md`, "Step 0 in-game tests". What affects later steps:
+- Steps 15–16: the machine under the mouse is taken from the hit item first; if there is none, from the `parentItems` of the window that holds the hit node (when the mouse is on an empty cell or the title bar of a machine window). The upgrade stage is read from `state.dict`, not with `IsTag` (the tag can be disabled while its value is still valid). d was changed to compare with the save (the website is cut off); all 7 modules match.
+- Step 11: 8 background jobs really run at once; the worker count can follow `Environment.ProcessorCount` without being blocked by the scanner.
+- Step 17: coloured cells use tinted Images without a sprite, not panels (the panel sprite is dark, and tinting multiplies it into a dull, dirty colour); drawing a module spanning cells as one block, and the Chinese font, are left to Step 17.
+- The Mod project also references `UnityEngine.TextRenderingModule` (where `TextAnchor` lives); added.
 
-## Step 1 — 建立 .NET 專案骨架（不加功能）
+## Step 1 — .NET project skeleton (no features)
 
-File(s)：`MachineGridPlanner.sln`、`Directory.Build.props`、`MachineGridPlanner.Core/MachineGridPlanner.Core.csproj`、`MachineGridPlanner.Core.Tests/MachineGridPlanner.Core.Tests.csproj`、`MachineGridPlanner.Mod/MachineGridPlanner.Mod.csproj`、`.gitignore`
-Module/interface：無。
+File(s): `MachineGridPlanner.sln`, `Directory.Build.props`, `MachineGridPlanner.Core/MachineGridPlanner.Core.csproj`, `MachineGridPlanner.Core.Tests/MachineGridPlanner.Core.Tests.csproj`, `MachineGridPlanner.Mod/MachineGridPlanner.Mod.csproj`, `.gitignore`
+Module/interface: none.
 
-- 前置條件：開發機要安裝 .NET 8 SDK（這台目前沒有）。
-- Core 專案：`netstandard2.1`、`LangVersion 9`、`Nullable enable`。參照 Newtonsoft.Json，版本依第 0b 步；設成 `ExcludeAssets=runtime`，輸出時不帶 DLL。
-- Core.Tests 專案：`net8.0`，用 xUnit，參照 Core 和 Newtonsoft.Json（測試要實際載入）。
-- Mod 專案：參照 `$(GameManagedDir)` 底下的 `Assembly-CSharp.dll`、`UnityEngine*.dll`，全部設 `Private=false`。沒有設定 `PS_MANAGED_DIR` 時，`Directory.Build.props` 把 Mod 專案排除在建置之外，Core 和測試在 Linux 上照樣能建置。
-- 這一步只建結構，沒有功能。驗證方式：`dotnet build` 成功，`dotnet test` 跑 0 個測試、結果綠燈。
+- Prerequisite: the development machine needs the .NET 8 SDK (this machine doesn't have it yet).
+- Core project: `netstandard2.1`, `LangVersion 9`, `Nullable enable`. References Newtonsoft.Json at the version from Step 0b, with `ExcludeAssets=runtime` so the DLL isn't copied to the output.
+- Core.Tests project: `net8.0`, xUnit, references Core and Newtonsoft.Json (the tests really load it).
+- Mod project: references `Assembly-CSharp.dll` and `UnityEngine*.dll` under `$(GameManagedDir)`, all `Private=false`. Without `PS_MANAGED_DIR`, `Directory.Build.props` leaves the Mod project out of the build, so Core and the tests still build on Linux.
+- This step only builds the structure, no features. Check: `dotnet build` succeeds; `dotnet test` runs 0 tests, green.
 
-## Step 2 — 從網站一次性匯出對照資料（已完成，網站不改動）
+## Step 2 — Export the reference data from the website once (done; the website is unchanged)
 
-File(s)：本 repo 的 `golden/`、`MachineGridPlanner.Core/Data/machine-rules.json`（產出）；匯出用的工具用完即刪，不在 repo 裡
-Module/interface：沒有留下的程式。
+File(s): `golden/` and `MachineGridPlanner.Core/Data/machine-rules.json` in this repo (outputs); the export tool was deleted after use and isn't in the repo
+Module/interface: no code kept.
 
-這一步是測試工具，不是產品功能。C# 版要對照的是網站實際在跑的程式，所以匯出時直接執行網站的程式：用網站自己裝好的 Vite 載入它的 `.ts`；模組解析寫在 React 元件裡，就把 `SaveFileImporter.tsx` 原封不動包成函式來跑。網站 repo 從頭到尾沒有改動。
+This step is a test tool, not a product feature. The C# port must match the code the website actually runs, so the export ran the website's own code: the website's installed Vite loaded its `.ts` files, and since module decoding lives in a React component, `SaveFileImporter.tsx` was wrapped unchanged into a function and run. The website repo was never changed.
 
-**實作經過（2026-12-08）：**
-- 原本的計畫是在網站 repo 把模組解析抽成 `saveModuleDecode.ts`。這個做法已經完成並驗證過：50,000 個隨機物品，加一個真實存檔（182 個模組、24 台機器），重構前後的結果都相同。但使用者決定網站 repo 不留任何改動，所以全部撤回。
-- 之後一度把匯出工具放在本 repo 的 `tools/golden/`，用 `--site` 指向網站。使用者再決定兩個 repo 完全切開，所以匯出一次之後就刪掉工具，產出的資料直接提交、凍結。
+**How it went (2026-12-08):**
+- The original plan was to extract module decoding into `saveModuleDecode.ts` in the website repo. That was done and verified: 50,000 random items plus a real save (182 modules, 24 machines) gave the same results before and after the refactor. The user then decided the website repo should keep no changes, so all of it was reverted.
+- After that, the export tool lived in this repo's `tools/golden/` for a while, pointed at the website with `--site`. The user then decided to cut the two repos apart completely, so the tool was deleted after one export and its output committed and frozen.
 
-## Step 3 — 凍結的對照資料（已完成）
+## Step 3 — Frozen reference data (done)
 
-File(s)：`golden/orientations.json`、`golden/decode.json`、`golden/decode-save.json`、`golden/board-stats.json`、`golden/bench.json`、`MachineGridPlanner.Core/Data/machine-rules.json`
+File(s): `golden/orientations.json`, `golden/decode.json`, `golden/decode-save.json`, `golden/board-stats.json`, `golden/bench.json`, `MachineGridPlanner.Core/Data/machine-rules.json`
 
-每個檔案的內容：
+What each file holds:
 
-- `orientations.json`：網站 `PRECOMPUTED_ORIENTATIONS` 裡每種形狀的所有方向。
-- `decode.json`：2,011 筆，其中 11 筆手寫、2,000 筆用固定 seed 隨機產生。每個物品單獨組成一份存檔，放在背包裡或一台 Furnace 裡，交給網站的匯入元件解析，記下它做出的模組。`stuck` 是匯入元件判斷的結果，也是 C# 解析時拿到的輸入；只有放在機器裡、又帶卡住標籤的物品才是 true，共 55 筆。手寫的 11 筆涵蓋：Performance 4 格、Overclock 5 格、Node (Medium)、帶 Learning Algorithm 的 Quality、效果寫在其他標籤的 Efficiency、卡在機器裡的 Glitched 模組（卡住和沒卡住各一筆）、機器專屬模組、Blender 的化學模組、Ruined 模組、沒有形狀的物品。
-- `decode-save.json`：真實存檔（第 118 天）裡的 182 個模組，以及 36 個看起來像模組、但應該解出 null 的物品（機器本體、Module Extractor、擴充套件、化學模組等）。只保留解析會讀的欄位，玩家自訂名稱（`CUSTOM_NAME_TAG`）拿掉。這份資料裡有繁體和簡體中文的物品名稱，每個值也都帶 `<identifier>k__BackingField`。
-- `board-stats.json`：300 個用固定 seed 產生的合法盤面，每種擴充階段（含 Evaporator）各 75 個；214 個有節點相鄰、110 個有負數相鄰，也有卡住的模組、Alarm、Junk、Blast 和機器專屬模組。每個盤面附上網站 `calculateBoardStats` 的總和、每塊模組的數值和所有計數。盤面格子用 `-1` 空、`-2` 封鎖、其餘是 `pieces` 的索引，和 `typedCore.ts` 同一套表示法。
-- `bench.json`：第 9 步效能基準的情境和網站的成績。模組池是存檔裡 166 個可以自由搬動的模組。情境只用第一版的基本設定：Furnace Auto、AgeWell 品質目標 250、擴充 1 次的 Moisture Farm Auto。每個情境用網站引擎跑 3 次、每次 10 秒，記下每次的總和。
-- `machine-rules.json`：12 種機器的預設設定（忽略哪些屬性、目標、要最大化哪些屬性；Mirage Projector 沒有存檔的商店吸引力資料，所以維持 Auto），以及找到這種機器用的名稱關鍵字。另外有 49 種模組的基礎數值、是不是特殊模組、是不是機器專屬、能放進哪些機器（null 表示每台都能放）；各擴充階段的封鎖格；41 個物品識別碼對應的名稱。
+- `orientations.json`: every orientation of each shape in the website's `PRECOMPUTED_ORIENTATIONS`.
+- `decode.json`: 2,011 entries, 11 hand-written and 2,000 generated from a fixed seed. Each item forms a save on its own, placed in the backpack or in a Furnace, and is decoded by the website's import component; the module it produces is recorded. `stuck` is the import component's verdict and also the C# decoder's input; it's true only for items in a machine that carry the stuck tag, 55 entries. The 11 hand-written entries cover: a 4-cell Performance, a 5-cell Overclock, Node (Medium), a Quality with Learning Algorithm, an Efficiency whose effect is in another tag, a Glitched module stuck in a machine (one stuck, one not), a machine-specific module, the Blender's chemistry module, a Ruined module, and an item with no shape.
+- `decode-save.json`: the 182 modules in a real save (day 118), plus 36 items that look like modules but should decode to null (machines themselves, the Module Extractor, upgrade kits, chemistry modules and so on). Only the fields the decoder reads are kept, and players' custom names (`CUSTOM_NAME_TAG`) are removed. It contains item names in Traditional and Simplified Chinese, and every value carries `<identifier>k__BackingField`.
+- `board-stats.json`: 300 valid boards generated from a fixed seed, 75 per upgrade stage (Evaporator included); 214 have nodes adjacent, 110 have negative adjacency, and there are stuck modules, Alarm, Junk, Blast and machine-specific modules. Each board comes with the totals from the website's `calculateBoardStats`, each piece's stats and every count. Board cells are `-1` empty, `-2` blocked, otherwise an index into `pieces`, the same representation as `typedCore.ts`.
+- `bench.json`: the scenarios for Step 9's benchmark and the website's scores. The module pool is the save's 166 freely movable modules. Scenarios use only version 1's basic settings: Furnace Auto, AgeWell with a quality target of 250, and a Moisture Farm upgraded once on Auto. Each scenario ran 3 times on the website's engine, 10 seconds each, recording each run's totals.
+- `machine-rules.json`: default settings for 12 machine types (which stats are ignored, the targets, which stats to maximize; the Mirage Projector stays Auto because the save has no shop-attraction data), and the name keywords that identify each type. Also the base stats of 49 module kinds, whether each is special, whether it's machine-specific, and which machines it fits (null means every machine); the blocked cells per upgrade stage; and names for 41 item identifiers.
 
-所有檔案的 JSON key 依字母排序。匯出時連跑兩次，輸出逐位元組相同。之後這些資料不再重新產生；C# 版的規則若要修改，要連這裡的資料一起手動改。
+Every file's JSON keys are sorted alphabetically. Two export runs gave byte-identical output. This data is never regenerated; if the C# rules change, the data here has to be changed by hand with them.
 
 ## Step 4 — ModuleShapes
 
-File(s)：`MachineGridPlanner.Core/Shapes/ModuleShapes.cs`、`MachineGridPlanner.Core.Tests/Shapes/ModuleShapesTests.cs`
-Module/interface：`ModuleShapes.Orientations(ModuleShape) → IReadOnlyList<Orientation>`，`Orientation` 裡有 `Cells: (int dx, int dy)[]`。
+File(s): `MachineGridPlanner.Core/Shapes/ModuleShapes.cs`, `MachineGridPlanner.Core.Tests/Shapes/ModuleShapesTests.cs`
+Module/interface: `ModuleShapes.Orientations(ModuleShape) → IReadOnlyList<Orientation>`; `Orientation` has `Cells: (int dx, int dy)[]`.
 
-- **Red：** `OrientationsMatchGolden`：讀 `golden/orientations.json`，逐一比對每種形狀的方向數量和每個方向的格子。
-- **Green：** 移植 `constants.ts` 的 `SHAPE_DEFINITIONS` 和 `utils.ts` 產生方向的邏輯，先旋轉再翻面，並照網站的方式去除重複的方向。
-- **Refactor：** 方向在靜態建構時算好一次；命名照網站的形狀名稱，例如 `L4_Base`、`P5`。
+- **Red:** `OrientationsMatchGolden`: read `golden/orientations.json` and compare each shape's orientation count and each orientation's cells.
+- **Green:** port `SHAPE_DEFINITIONS` from `constants.ts` and the orientation logic from `utils.ts`: rotate first, then flip, and drop duplicate orientations the way the website does.
+- **Refactor:** compute the orientations once in the static constructor; names follow the website's shape names, such as `L4_Base` and `P5`.
 
-## Step 5 — ItemSnapshot 與 ModuleDecoder
+## Step 5 — ItemSnapshot and ModuleDecoder
 
-File(s)：`MachineGridPlanner.Core/Snapshots/ItemSnapshot.cs`、`MachineGridPlanner.Core/Modules/Module.cs`、`MachineGridPlanner.Core/Modules/ModuleDecoder.cs`、`MachineGridPlanner.Core.Tests/Modules/ModuleDecoderTests.cs`
-Module/interface：`ModuleDecoder.Decode(ItemSnapshot, bool stuck) → Module?`、`ModuleDecoder.IsModule(ItemSnapshot) → bool`。
+File(s): `MachineGridPlanner.Core/Snapshots/ItemSnapshot.cs`, `MachineGridPlanner.Core/Modules/Module.cs`, `MachineGridPlanner.Core/Modules/ModuleDecoder.cs`, `MachineGridPlanner.Core.Tests/Modules/ModuleDecoderTests.cs`
+Module/interface: `ModuleDecoder.Decode(ItemSnapshot, bool stuck) → Module?`, `ModuleDecoder.IsModule(ItemSnapshot) → bool`.
 
-- **Red：**
-  - `DecodeMatchesGolden`：對 `golden/decode.json` 的每一筆，解出的顏色、形狀、效果、效果值、基礎數值、是否卡住、uid 都要和網站一致；網站回傳 null 的物品，C# 也要回傳 null。
-  - `IsModuleRejectsChemModules`：補上一個明確的反例。
-- **Green：** 照網站 `SaveFileImporter.tsx` 解析模組的那段（`getShapeFromData` 和模組迴圈）移植。物品名稱對照用 `saveImport.ts` 的 `ITEM_NAMES`，內容放進 Step 6 產生的 `machine-rules.json`，不手抄。
-- **Refactor：** 顏色判斷、形狀判斷、效果解析各寫成一個私有方法，`Decode` 只負責依序呼叫。
+- **Red:**
+  - `DecodeMatchesGolden`: for each entry in `golden/decode.json`, the decoded colour, shape, effect, effect value, base stats, stuck flag and uid must match the website; where the website returns null, C# must too.
+  - `IsModuleRejectsChemModules`: an explicit counter-example.
+- **Green:** port the module-decoding part of the website's `SaveFileImporter.tsx` (`getShapeFromData` and the module loop). Item names come from `ITEM_NAMES` in `saveImport.ts`, stored in the `machine-rules.json` produced in Step 6, not copied by hand.
+- **Refactor:** colour, shape and effect parsing each become a private method; `Decode` only calls them in order.
 
-**實作結果（2026-12-08）：**
-- `ModuleDecoder` 改成實例類別，建構時傳入 `MachineRules`，因為解析要查物品名稱、機器專屬模組和特殊模組。所以第 6 步的 `MachineRules.Load()`、`NameOf`、`IsMachineModuleName`、`IsSpecialName` 在這一步就先建好了。
-- 基礎數值（網站 `getBaseStats`）放在 `Modules/BaseStats.cs`，解析時算效果值要用，第 7 步計分也會用。
-- 存檔格式的物品由 `Snapshots/SaveItemJson.cs` 讀成 `ItemSnapshot`，測試和第 16 步的對照都用它。
-- 和網站不同的一處：整數標籤找到了、但值裡沒有 `valueInt` 時，網站會算出 NaN，C# 當成 0。測資裡沒有這種物品。
-- 結果：`decode.json` 2,011 筆、`decode-save.json` 218 筆全部一致。
+**Results (2026-12-08):**
+- `ModuleDecoder` became an instance class that takes `MachineRules` in its constructor, because decoding looks up item names, machine-specific modules and special modules. So Step 6's `MachineRules.Load()`, `NameOf`, `IsMachineModuleName` and `IsSpecialName` were built in this step.
+- Base stats (the website's `getBaseStats`) live in `Modules/BaseStats.cs`; decoding uses them to compute effect values, and Step 7's scoring uses them too.
+- Save-format items are read into `ItemSnapshot` by `Snapshots/SaveItemJson.cs`, used by the tests and by Step 16's cross-check.
+- One difference from the website: when an integer tag is found but its value has no `valueInt`, the website computes NaN and C# uses 0. No test item has this.
+- Result: all 2,011 entries in `decode.json` and 218 in `decode-save.json` match.
 
-## Step 6 — MachineRules（含資料產生腳本）
+## Step 6 — MachineRules (with the data generation script)
 
-File(s)：`MachineGridPlanner.Core/Data/machine-rules.json`（第 3 步已產出，嵌入為資源）、`MachineGridPlanner.Core/Rules/MachineRules.cs`、`MachineGridPlanner.Core.Tests/Rules/MachineRulesTests.cs`
-Module/interface：`MachineRules.Load()`、`Defaults(machineType) → ObjectiveSettings`、`Fits(Module, machineType) → bool`、`IsSpecial(Module) → bool`、`LockedCells(machineType, tier) → int[]`、`NameOf(identifier) → string`。
+File(s): `MachineGridPlanner.Core/Data/machine-rules.json` (produced in Step 3, embedded as a resource), `MachineGridPlanner.Core/Rules/MachineRules.cs`, `MachineGridPlanner.Core.Tests/Rules/MachineRulesTests.cs`
+Module/interface: `MachineRules.Load()`, `Defaults(machineType) → ObjectiveSettings`, `Fits(Module, machineType) → bool`, `IsSpecial(Module) → bool`, `LockedCells(machineType, tier) → int[]`, `NameOf(identifier) → string`.
 
-- **Red：**
-  - Furnace 的預設值等於網站的 `defaultIgnoreStats`、`defaultTargetStats`、`defaultMaximizeStats` 換算後的結果（測試的期望值也來自同一份 JSON，以確保 C# 讀檔和換算都正確）。
-  - 機器專屬模組只能放進對應的機器，例如 Nutrifruit 只能放 Hydroponic；Alarm Transmitter 可以放進 Desequencer。
-  - 擴充 0 次封鎖四角加中央十字共 9 格、擴充 1 次封鎖四角、擴充 2 次不封鎖，Evaporator 是 4×4。
-- **Green：** C# 端讀 `machine-rules.json`。機器種類用 `keyword` 比對機器名稱（小寫後看是否包含）；模組能放哪台機器用 `fits`；封鎖格用 `lockedCells`。
-- **Refactor：** 判斷規則只放在 `MachineRules`。`ModuleDecoder` 要用 `ITEM_NAMES` 時也改從這裡取。
+- **Red:**
+  - The Furnace defaults equal the website's `defaultIgnoreStats`, `defaultTargetStats` and `defaultMaximizeStats` after conversion (the expected values come from the same JSON, to check that C# reads and converts it correctly).
+  - Machine-specific modules only fit their machine; for example Nutrifruit only fits the Hydroponic, and the Alarm Transmitter fits the Desequencer.
+  - Upgrade stage 0 blocks the four corners plus the central cross, 9 cells; stage 1 blocks the four corners; stage 2 blocks nothing; the Evaporator is 4×4.
+- **Green:** C# reads `machine-rules.json`. The machine type is matched by `keyword` against the machine name (lowercased, contains); whether a module fits a machine uses `fits`; blocked cells use `lockedCells`.
+- **Refactor:** the rules live only in `MachineRules`. `ModuleDecoder` takes `ITEM_NAMES` from here too.
 
-**實作結果（2026-12-08）：**
-- `Defaults` 回傳 `MachineDefaults { Ignore, Targets, Maximize }`，不是 `ObjectiveSettings`：`ObjectiveSettings` 到第 8 步才有，而且它還包含玩家調過的優先順序，由第 8 步從預設值建出來。
-- 封鎖格拆成兩步：`Tier(machineName, upgradeStage)` 照網站匯入時的規則算出擴充階段（Evaporator 是 0；其他機器是升級次數 0–2 加 1，沒有或超出範圍時當成 1），`LockedCells(tier)` 再查封鎖格。
-- 找不到機器種類時 `Defaults` 丟出例外（附上機器名稱），不默默套用預設值。
+**Results (2026-12-08):**
+- `Defaults` returns `MachineDefaults { Ignore, Targets, Maximize }`, not `ObjectiveSettings`: `ObjectiveSettings` only arrives in Step 8, and it also holds the player's ranking, so Step 8 builds it from the defaults.
+- Blocked cells take two steps: `Tier(machineName, upgradeStage)` works out the tier the way the website's import does (the Evaporator is 0; other machines are the upgrade count 0–2 plus 1, and 1 when missing or out of range), then `LockedCells(tier)` looks up the blocked cells.
+- When no machine type matches, `Defaults` throws (with the machine name) instead of silently applying defaults.
 
 ## Step 7 — BoardStatsCalculator
 
-File(s)：`MachineGridPlanner.Core/Boards/BoardStatsCalculator.cs`、`MachineGridPlanner.Core/Boards/Board.cs`、`MachineGridPlanner.Core/Boards/BoardStats.cs`、`MachineGridPlanner.Core/Modules/ItemStats.cs`、`MachineGridPlanner.Core.Tests/Boards/BoardStatsCalculatorTests.cs`
-Module/interface：`BoardStatsCalculator.Calculate(Board, IReadOnlyList<Candidate>) → BoardStats`，回傳總和與每個模組的數值。`Board` 是 35 格的 `short[]`，-1 表示空格、-2 表示封鎖，和 `typedCore.ts` 同一套表示法。
+File(s): `MachineGridPlanner.Core/Boards/BoardStatsCalculator.cs`, `MachineGridPlanner.Core/Boards/Board.cs`, `MachineGridPlanner.Core/Boards/BoardStats.cs`, `MachineGridPlanner.Core/Modules/ItemStats.cs`, `MachineGridPlanner.Core.Tests/Boards/BoardStatsCalculatorTests.cs`
+Module/interface: `BoardStatsCalculator.Calculate(Board, IReadOnlyList<Candidate>) → BoardStats`, returning the totals and each module's stats. `Board` is a 35-cell `short[]`, -1 empty and -2 blocked, the same representation as `typedCore.ts`.
 
-- **Red：** `MatchesGoldenBoards`：`golden/board-stats.json` 的 300 個盤面，總和與每個模組的數值都要逐項相等。
-- **Green：** 逐行移植 `useOptimizer.ts` 的 `calculateBoardStats` 和 `utils.ts` 的 `computeItemStats`、`roundStat`，包括 `STAT_EPSILON` 的處理。
-- **Refactor：** 每種位置效果（Node、Receiver、Side Mount、Top Mount、Negative Feedback）各寫成一個方法。跑一次 profile，確認計算過程不會配置新的記憶體，因為搜尋時這裡會被呼叫非常多次。
+- **Red:** `MatchesGoldenBoards`: for the 300 boards in `golden/board-stats.json`, the totals and each module's stats must all be equal.
+- **Green:** port `calculateBoardStats` from `useOptimizer.ts` and `computeItemStats` and `roundStat` from `utils.ts` line by line, including the `STAT_EPSILON` handling.
+- **Refactor:** each position effect (Node, Receiver, Side Mount, Top Mount, Negative Feedback) becomes its own method. Profile once to confirm the calculation allocates no memory, since the search calls it a great many times.
 
-**實作結果（2026-12-08）：**
-- 檔案放在 `MachineGridPlanner.Core/Boards/`（`Board.cs`、`BoardStats.cs`、`BoardStatsCalculator.cs`），命名空間 `Boards`，不是 `Stats/`：數值型別本身就叫 `Stats`，命名空間同名會互相遮蔽。測試在 `MachineGridPlanner.Core.Tests/Boards/`。
-- 介面改成 `new BoardStatsCalculator(IReadOnlyList<Module>)` 再 `Calculate(Board, Stats[]? pieceStats)`：建構時先算好每個模組自己的數值（網站的 `precomputed`），盤面格子存的是模組在清單裡的索引。計算器持有工作用的緩衝區，所以每個搜尋執行緒各用一個。`Candidate` 到第 13 步才有，計算器只需要模組本身。
-- 模組自己的數值（網站 `computeItemStats` 和 `roundStat`）放在 `Modules/ItemStats.cs`。
-- 結果：`board-stats.json` 300 個盤面的總和、每塊數值和各項計數全部一致。故意把 Top Mount 的判斷改錯時，有 40 個盤面不符，表示測試抓得到錯誤。另加 `CalculateAllocatesNothing`：建好計算器後，1,000 次計算配置 0 位元組。
+**Results (2026-12-08):**
+- The files are in `MachineGridPlanner.Core/Boards/` (`Board.cs`, `BoardStats.cs`, `BoardStatsCalculator.cs`), namespace `Boards`, not `Stats/`: the stats type itself is called `Stats`, and a namespace with the same name would shadow it. Tests are in `MachineGridPlanner.Core.Tests/Boards/`.
+- The interface became `new BoardStatsCalculator(IReadOnlyList<Module>)` then `Calculate(Board, Stats[]? pieceStats)`: the constructor precomputes each module's own stats (the website's `precomputed`), and board cells hold a module's index in the list. The calculator owns working buffers, so each search thread uses its own. `Candidate` only arrives in Step 13; the calculator only needs the modules.
+- A module's own stats (the website's `computeItemStats` and `roundStat`) live in `Modules/ItemStats.cs`.
+- Result: totals, per-piece stats and every count match for all 300 boards in `board-stats.json`. Deliberately breaking the Top Mount check made 40 boards fail, so the test catches errors. Added `CalculateAllocatesNothing`: once the calculator is built, 1,000 calculations allocate 0 bytes.
 
-## Step 8 — ObjectiveSettings 與 Objective
+## Step 8 — ObjectiveSettings and Objective
 
-File(s)：`MachineGridPlanner.Core/Scoring/ObjectiveSettings.cs`、`MachineGridPlanner.Core/Scoring/Objective.cs`、`MachineGridPlanner.Core/Scoring/TierScore.cs`、`MachineGridPlanner.Core.Tests/Scoring/ObjectiveTests.cs`
-Module/interface：`ObjectiveSettings { Priority, Modes, Targets }` 加上 `ToJson`/`FromJson`；`Objective.Score(BoardStats, placedCount, bonuses) → TierScore`；`TierScore : IComparable<TierScore>`。
+File(s): `MachineGridPlanner.Core/Scoring/ObjectiveSettings.cs`, `MachineGridPlanner.Core/Scoring/Objective.cs`, `MachineGridPlanner.Core/Scoring/TierScore.cs`, `MachineGridPlanner.Core.Tests/Scoring/ObjectiveTests.cs`
+Module/interface: `ObjectiveSettings { Priority, Modes, Targets }` with `ToJson`/`FromJson`; `Objective.Score(BoardStats, placedCount, bonuses) → TierScore`; `TierScore : IComparable<TierScore>`.
 
-- **Red：**
-  - 目標比最大化優先：一個達到目標但最大化的屬性較低的版面，要贏過沒達到目標但最大化屬性較高的版面。
-  - 多個屬性之間依優先順序比。
-  - 設成 Off 的屬性不影響分數。
-  - 其他都相同時，模組少的版面勝；Overclock 和 Learning 模組的加分照 `engine.ts` 的 `OVERCLOCK_BONUS`、`LEARNING_BONUS`。
-  - JSON 存進去再讀出來，內容不變。
-- **Green：** 照 `engine.ts` 的分層計分方式移植，只處理一個盤面。
-- **Refactor：** 加分常數集中放在 `Objective`，並附上和網站對應的註解。
+- **Red:**
+  - Targets come before maximizing: a layout that meets the target with a lower maximized stat beats one that misses the target with a higher maximized stat.
+  - Several stats are compared in rank order.
+  - A stat set to Off doesn't affect the score.
+  - All else equal, the layout with fewer modules wins; the Overclock and Learning bonuses follow `OVERCLOCK_BONUS` and `LEARNING_BONUS` in `engine.ts`.
+  - JSON written and read back is unchanged.
+- **Green:** port the tiered scoring from `engine.ts`, for a single board only.
+- **Refactor:** the bonus constants live together in `Objective`, with comments pointing at the website's equivalents.
 
-**實作結果（2026-12-08）：**
-- 檔案放在 `MachineGridPlanner.Core/Scoring/`（命名空間 `Scoring`），理由和第 7 步一樣：類別 `Objective` 不能和命名空間同名。
-- 介面改成 `new Objective(ObjectiveSettings, IReadOnlyList<Module>, MachineRules)` 再 `Score(Board, BoardStats) → TierScore`：平手時要看盤面上「有哪些模組」（Overclock、還在成長的 Learning Algorithm、只設目標時持有模組的價值），所以要盤面本身，不能只給數量和加分。
-- `ObjectiveSettings` 用 `StatMode { Auto, Target, Off }` 表示每個屬性，另有 `FromDefaults(MachineDefaults)`。
-- 第一版不含網站的 `cheapEnergyAt`（耗能已低於每天 4 點後，Efficiency 再多就幾乎不加分）。效能基準 `bench.json` 也是在不含它的設定下錄的，兩邊一致。之後要加，屬於設定擴充。
+**Results (2026-12-08):**
+- The files are in `MachineGridPlanner.Core/Scoring/` (namespace `Scoring`), for the same reason as Step 7: the class `Objective` can't share its namespace's name.
+- The interface became `new Objective(ObjectiveSettings, IReadOnlyList<Module>, MachineRules)` then `Score(Board, BoardStats) → TierScore`: tie-breaking looks at *which* modules are on the board (Overclock, a still-growing Learning Algorithm, the value of held modules when only targets are set), so it needs the board itself, not just a count and bonuses.
+- `ObjectiveSettings` represents each stat with `StatMode { Auto, Target, Off }` and has `FromDefaults(MachineDefaults)`.
+- Version 1 leaves out the website's `cheapEnergyAt` (once energy use is below 4 a day, more Efficiency adds almost nothing). The benchmark `bench.json` was also recorded without it, so the two agree. Adding it later is a settings extension.
 
-## Step 9 — SearchSession（單盤面搜尋）
+## Step 9 — SearchSession (single-board search)
 
-File(s)：`MachineGridPlanner.Core/Search/SearchSession.cs`、`MachineGridPlanner.Core/Search/SearchTuning.cs`、`MachineGridPlanner.Core.Tests/Search/SearchSessionTests.cs`、`MachineGridPlanner.Core.Tests/Search/SearchBenchmarkTests.cs`
-Module/interface：`new SearchSession(Board start, IReadOnlyList<Candidate> pool, Objective, MachineRules, string machineType, int seed, SearchTuning)`、`Step(int iterations)`、`Best`、`BestScore`。（實作時改為 `new SearchSession(SearchProblem, int seed, SearchTuning)`，見下方實作結果）
+File(s): `MachineGridPlanner.Core/Search/SearchSession.cs`, `MachineGridPlanner.Core/Search/SearchTuning.cs`, `MachineGridPlanner.Core.Tests/Search/SearchSessionTests.cs`, `MachineGridPlanner.Core.Tests/Search/SearchBenchmarkTests.cs`
+Module/interface: `new SearchSession(Board start, IReadOnlyList<Candidate> pool, Objective, MachineRules, string machineType, int seed, SearchTuning)`, `Step(int iterations)`, `Best`, `BestScore`. (Changed during implementation to `new SearchSession(SearchProblem, int seed, SearchTuning)`; see the results below.)
 
-- **Red：**
-  - 同一個 seed 跑同樣的步數，結果完全相同。
-  - 任何時候的版面都合法：不重疊、不放進封鎖格、同一個模組不放兩次、只放 `Fits` 為 true 的模組。
-  - 小規模情境裡已知最佳解的找得到：例如剛好能填滿的一組模組，在 N 次迭代內要拼出全滿的版面；目標 20% 時要找出最省模組的解。
-  - 中途停下來再接著跑，結果和一口氣跑完相同。
-- **Green：** 移植 `engine.ts` 的單盤面路徑：拆掉部分再補回（從幾個候選裡挑最好的放，`DRAW_TOURNAMENT`）、同形狀互換、停滯就大幅拆掉、從最佳紀錄重新開始。`SearchTuning` 對應網站的 `EngineTuning`，預設值相同。
-- **Refactor：** 拆掉、補回、互換各寫成獨立方法；亂數只用建構時給的 `System.Random(seed)`。
-- **效能基準（不是一般單元測試，標成 `[Trait("Category","Bench")]`）：** 情境和網站的成績在 `golden/bench.json`（3 個情境，網站各跑 3 次、每次 10 秒）。C# 用同一個模組池和設定跑 10 秒：目標要和網站一樣達成；每個要最大化的屬性，要達到網站 3 次成績中位數的 98% 以上。
+- **Red:**
+  - The same seed run for the same number of steps gives exactly the same result.
+  - The layout is valid at all times: no overlaps, nothing on blocked cells, no module placed twice, only modules for which `Fits` is true.
+  - Known optima are found in small scenarios: for example a set of modules that exactly fills the board must be assembled into a full layout within N iterations, and a 20% target must find the solution with the fewest modules.
+  - Stopping halfway and continuing gives the same result as running straight through.
+- **Green:** port the single-board path of `engine.ts`: remove part of the layout and refill it (placing the best of a few candidates, `DRAW_TOURNAMENT`), swap same-shape modules, tear down a large part when stalled, and restart from the best record. `SearchTuning` mirrors the website's `EngineTuning`, with the same defaults.
+- **Refactor:** removing, refilling and swapping are separate methods; randomness only comes from the `System.Random(seed)` given to the constructor.
+- **Benchmark (not an ordinary unit test; marked `[Trait("Category","Bench")]`):** the scenarios and the website's scores are in `golden/bench.json` (3 scenarios, 3 website runs of 10 seconds each). C# runs 10 seconds with the same pool and settings: targets must be met as on the website, and each maximized stat must reach at least 98% of the median of the website's 3 runs.
 
-- **實作結果（2026-12-08）：**
-  - **介面和原計畫不同：** 問題本身包成 `SearchProblem(modules, start, settings, rules, machineName)`，由它算出固定模組、卡住模組和可用的模組；`SearchSession(problem, seed, tuning)` 只管搜尋。所有搜尋執行緒共用同一個唯讀的 `SearchProblem`，第 11 步平行時不用各自重算。
-  - **多拆出三個檔案：** `ModuleTable`（每個模組在內層迴圈要查的資料，對應 typedCore.ts 的陣列）、`SearchPool`（模組池的支配剪枝，對應 useOptimizer.ts 的 `buildSearchPool`）、`PlacementEvaluator`（一次擺放的評分，對應 `evalPlacement`）。
-  - **卡住的模組完全不動：** 網站允許固定模組在盤面內移動，但遊戲不能搬卡住的模組，所以這裡釘在原位。只是鎖定（機器專屬）但沒卡住的模組，仍和網站一樣可以在盤面內移動。
-  - **不依賴時鐘：** 網站每 12 ms 檢查一次要不要精修、每次精修 60 ms。這裡改成每 256 次迭代檢查一次、每次最多 1,000,000 次擺放評估，同一個 seed 不論機器快慢結果都一樣。
-  - **沒移植的部分：** `cheapEnergyAt`（第一版沒有便宜電力時段的設定，錄網站成績時也沒開）、多盤面的跨盤面借用和互換（多台機器之後再做）。
-  - **效能基準改成比 5 次的中位數，並且只在 Release 跑：** 單次結果的落差太大，網站自己在 furnace-auto 也是 3 次裡有 1 次只到 2865。C# 單次 seed 2、3 都停在 2870，低於門檻 2910.6；5 次裡有 3 次達到 2970（和網站最好的一樣），中位數通過。Debug 版每秒的迭代次數只有 Release 的約四分之一，所以 Debug 時跳過這個測試。
-  - **基準結果（Release，每次 10 秒，約 150–175 萬次迭代）：** furnace-auto 中位數 2970（網站中位數 2970）；agewell-quality-target-250 五次都達成目標；moisture-farm-auto-tier2 五次都是 11500（網站中位數 11500）。
+- **Results (2026-12-08):**
+  - **The interface differs from the plan:** the problem itself is wrapped in `SearchProblem(modules, start, settings, rules, machineName)`, which works out the fixed modules, the stuck modules and the usable modules; `SearchSession(problem, seed, tuning)` only searches. All search threads share one read-only `SearchProblem`, so Step 11's parallel search doesn't recompute it per thread.
+  - **Three extra files:** `ModuleTable` (the per-module data the inner loop looks up, mirroring typedCore.ts's arrays), `SearchPool` (dominance pruning of the module pool, mirroring `buildSearchPool` in useOptimizer.ts) and `PlacementEvaluator` (scoring one placement, mirroring `evalPlacement`).
+  - **Stuck modules never move:** the website lets fixed modules move within the board, but the game can't move stuck modules, so they're pinned in place here. Modules that are only locked (machine-specific) but not stuck can still move within the board, as on the website.
+  - **No dependence on the clock:** the website checks every 12 ms whether to refine and refines for 60 ms each time. Here the check is every 256 iterations, with at most 1,000,000 placement evaluations per refinement, so a given seed gives the same result on fast and slow machines.
+  - **Not ported:** `cheapEnergyAt` (version 1 has no cheap-energy setting, and it was off when the website's scores were recorded), and borrowing and swapping across boards (multi-machine comes later).
+  - **The benchmark compares the median of 5 runs and only runs in Release:** single runs vary too much; even the website reached only 2865 in 1 of its 3 furnace-auto runs. Single C# runs with seeds 2 and 3 stopped at 2870, below the 2910.6 threshold; 3 of 5 runs reached 2970 (the website's best), and the median passes. Debug builds manage only about a quarter of Release's iterations per second, so the test is skipped in Debug.
+  - **Benchmark results (Release, 10 seconds per run, about 1.5–1.75 million iterations):** furnace-auto median 2970 (website median 2970); agewell-quality-target-250 met the target in all five runs; moisture-farm-auto-tier2 reached 11500 in all five (website median 11500).
 
-## Step 10 — BestRecord 與 StallClock
+## Step 10 — BestRecord and StallClock
 
-File(s)：`MachineGridPlanner.Core/Search/BestRecord.cs`、`MachineGridPlanner.Core/Search/StallClock.cs`、`MachineGridPlanner.Core.Tests/Search/BestRecordTests.cs`、`MachineGridPlanner.Core.Tests/Search/StallClockTests.cs`
-Module/interface：`BestRecord.Offer(Board, TierScore) → bool`、`Snapshot()`；`StallClock(StallWindow window)` 有 `Observe(TierScore, long nowMs)`、`Progress(long nowMs) → double`、`Due(long nowMs) → bool`。
+File(s): `MachineGridPlanner.Core/Search/BestRecord.cs`, `MachineGridPlanner.Core/Search/StallClock.cs`, `MachineGridPlanner.Core.Tests/Search/BestRecordTests.cs`, `MachineGridPlanner.Core.Tests/Search/StallClockTests.cs`
+Module/interface: `BestRecord.Offer(Board, TierScore) → bool`, `Snapshot()`; `StallClock(StallWindow window)` with `Observe(TierScore, long nowMs)`, `Progress(long nowMs) → double`, `Due(long nowMs) → bool`.
 
-- **Red：**
-  - `BestRecord`：多個執行緒同時送出，最後留下的是分數最高的；較差的會被拒絕。
-  - `StallClock`：用假時鐘測試。停滯門檻是從開始算起經過時間的一半，最短 2 秒、最長 5 秒；只有明顯的進步才重新計時（照 `significant` 和 `TARGET_PROGRESS_SHARE`、`MAX_PROGRESS_SHARE`），只有次要條件變好不算；`Progress` 介於 0 和 1 之間。
-- **Green：** 移植 `stall.ts` 的 `createStallClock` 和 `significant`；`BestRecord` 用一把 `lock`。
-- **Refactor：** 2 秒、5 秒這組範圍做成 `StallWindow` 參數，預設值和網站相同；第 19 步依實測再調整。
+- **Red:**
+  - `BestRecord`: when several threads offer at once, the highest score is kept; worse ones are rejected.
+  - `StallClock`, tested with a fake clock: the stall threshold is half the time elapsed since the start, at least 2 seconds and at most 5; only a significant improvement restarts the timer (following `significant`, `TARGET_PROGRESS_SHARE` and `MAX_PROGRESS_SHARE`), and an improvement in a minor criterion alone doesn't count; `Progress` is between 0 and 1.
+- **Green:** port `createStallClock` and `significant` from `stall.ts`; `BestRecord` uses one `lock`.
+- **Refactor:** the 2-to-5-second range becomes a `StallWindow` parameter with the website's defaults; Step 19 adjusts it after testing.
 
-- **實作結果（2026-12-08）：**
-  - `BestRecord.Offer` 多收一個 `BoardStats`：視窗要顯示最佳版面的數值，主執行緒不必再算一次。`Snapshot()` 回傳 `BestRecord.Entry`（版面、數值、分數），還沒有人送出時回傳 null。兩邊都存複本，worker 之後改自己的盤面不影響紀錄。
-  - `StallWindow` 獨立成一個檔案，`Default` 是網站的 2 秒、5 秒、一半。
-  - `StallClock` 只移植了 `observe` 和 `due`，沒有移植 `reset` 和 `due(share)`：網站在停滯時會放寬目標再繼續，那時才需要重新計時；這裡停滯就結束，用不到。
+- **Results (2026-12-08):**
+  - `BestRecord.Offer` also takes a `BoardStats`: the window shows the best layout's stats, so the main thread doesn't compute them again. `Snapshot()` returns a `BestRecord.Entry` (layout, stats, score), or null before anything is offered. Both sides store copies, so a worker changing its own board later doesn't affect the record.
+  - `StallWindow` has its own file; `Default` is the website's 2 seconds, 5 seconds and one half.
+  - `StallClock` only ports `observe` and `due`, not `reset` or `due(share)`: the website relaxes the targets and continues when it stalls, which is when it needs to restart the timer; here a stall ends the search, so they aren't needed.
 
-## Step 11 — IBackgroundRunner 與 ParallelSearch
+## Step 11 — IBackgroundRunner and ParallelSearch
 
-File(s)：`MachineGridPlanner.Core/Search/IBackgroundRunner.cs`、`MachineGridPlanner.Core/Search/ParallelSearch.cs`、`MachineGridPlanner.Core.Tests/Search/ParallelSearchTests.cs`、`MachineGridPlanner.Core.Tests/Support/TaskBackgroundRunner.cs`
-Module/interface：
+File(s): `MachineGridPlanner.Core/Search/IBackgroundRunner.cs`, `MachineGridPlanner.Core/Search/ParallelSearch.cs`, `MachineGridPlanner.Core.Tests/Search/ParallelSearchTests.cs`, `MachineGridPlanner.Core.Tests/Support/TaskBackgroundRunner.cs`
+Module/interface:
 
-- `IBackgroundRunner.Run(Action<CancellationToken> work, Action onFinished)`、`OnMainThread(Action)`。
-- `ParallelSearch.Start(SearchRequest, int workers, IBackgroundRunner, Action<SearchProgress> onProgress)`、`Stop()`。
-- `SearchProgress { Best, BestScore, Evaluated, StallProgress, Finished }`。
+- `IBackgroundRunner.Run(Action<CancellationToken> work, Action onFinished)`, `OnMainThread(Action)`.
+- `ParallelSearch.Start(SearchRequest, int workers, IBackgroundRunner, Action<SearchProgress> onProgress)`, `Stop()`.
+- `SearchProgress { Best, BestScore, Evaluated, StallProgress, Finished }`.
 
-- **Red：**
-  - 用 `TaskBackgroundRunner`（只放在測試專案，因為裡面用了 `Task.Run`）跑 4 個 worker，最後結果等於各 worker 最佳結果中的最高分。
-  - 呼叫 `Stop()` 後，所有 worker 在 200 ms 內停下。
-  - 停滯到期時自動結束，`Finished` 為 true。
-  - 進度回呼都經由 `OnMainThread` 送出。
-  - 另用一個同步執行的 runner 跑 1 個 worker，結果是固定的。
-- **Green：** 每個 worker 的迴圈：`Step(batch)` → `Offer` → 檢查取消。主執行緒定時讀 `BestRecord` 並交給 `StallClock`。每個 worker 用不同的 seed，tuning 輪流套用 `parallel.ts` 的 `PRESETS`。
-- **Refactor：** 確認 Core 裡沒有任何 `System.Threading.Tasks`、`Thread` 或 `ThreadPool` 的呼叫，搜尋原始碼並在測試裡斷言。
+- **Red:**
+  - With `TaskBackgroundRunner` (only in the test project, since it uses `Task.Run`) and 4 workers, the final result equals the highest of the workers' best results.
+  - After `Stop()`, every worker stops within 200 ms.
+  - When the stall timer runs out, the search ends by itself and `Finished` is true.
+  - Progress callbacks all go through `OnMainThread`.
+  - A synchronous runner with 1 worker gives a fixed result.
+- **Green:** each worker loops: `Step(batch)` → `Offer` → check for cancellation. The main thread reads `BestRecord` periodically and passes it to `StallClock`. Each worker uses a different seed, and the tunings rotate through `PRESETS` from `parallel.ts`.
+- **Refactor:** confirm Core has no calls to `System.Threading.Tasks`, `Thread` or `ThreadPool`, by searching the source and asserting it in a test.
 
-- **實作結果（2026-12-08）：**
-  - **進度改成主執行緒主動讀取：** 原計畫是由 `ParallelSearch` 透過 `OnMainThread` 推送進度回呼。實作改成 `Start(problem, workers, runner, seed, nowMs)` 加上 `Poll(nowMs) → SearchProgress`，由 Mod 每幀（或每隔一段時間）在主執行緒呼叫。這樣停滯判斷和讀紀錄都在同一個執行緒，不需要另外排程；worker 結束的通知仍經由 runner 的 `onFinished` 回到主執行緒。`SearchRequest` 沒有另外做，直接用第 9 步的 `SearchProblem`。
-  - **`Finished` 的意思是所有 worker 都已結束：** 停滯或按停止只是要求結束，等每個 worker 跑完手上那一批（約 1–2 ms）、通知回到主執行緒後才算 `Finished`，之後最佳版面不會再變。另外有 `Stalled` 分辨是停滯自動結束，還是玩家或遊戲停掉的。
-  - **結束時的版面經過 `SearchSession.ForReport` 處理**（只有目標的機器換回較弱的模組、空格放進閒置的 Learning Algorithm 超頻模組），和網站最後顯示的版面一致。
-  - **沒有移植網站的 migration**（落後的搜尋 5 秒沒進步就從紀錄重來）：單台機器的搜尋在最後一次進步後最多 5 秒就停滯結束，migration 來不及發揮作用。
-  - **「同步 runner 結果固定」改成「1 個 worker 的結果等於同 seed 的 `SearchSession` 跑同樣次數」：** 同步 runner 會把無限迴圈跑在呼叫端，測不了。新測試一樣能確認結果可重現，也順便驗證 worker 的接線沒有改變搜尋本身。
-  - **依第 0 步查到的遊戲行為修正（2026-12-08）：** 遊戲的 `RunInBackground` 在工作丟出例外或被取消時，不會呼叫 `onFinished`；原本靠 `onFinished` 數結束的 worker，遇到這兩種情況搜尋會永遠停在「搜尋中」。改成：
-    - worker 在 `finally` 裡自己記錄已結束，`Finished` 是「已結束的 worker 數 = 實際啟動的 worker 數」，不再需要 `onFinished`。
-    - worker 丟出的第一個例外記在 `SearchProgress.Error`，其他 worker 跟著停下；例外照樣往外丟，讓遊戲寫進記錄檔。
-    - `IBackgroundRunner.Run` 改成回傳 bool（遊戲在模組沒執行時回傳 false）；一個 worker 都沒啟動時，`Start` 丟 `InvalidOperationException`，由 Mod 端的進入點接住。拿掉沒人用的 `OnMainThread`。
-    - 測試用的 `TaskBackgroundRunner` 照遊戲的行為：例外記進 `Logged`、不呼叫 `onFinished`；被取消也不呼叫。新增「worker 失敗」和「沒有 worker 啟動」兩個測試；「進度經由主執行緒送出」的測試拿掉，因為 `Poll` 本來就在主執行緒。
-    - Core 的 Newtonsoft.Json 參照從 13.0.3 改成遊戲內建的 13.0.2。
-  - **Core 用到的同步工具：** `lock`（`Monitor`）、`Interlocked`、`volatile` 和 `CancellationToken`。它們不建立執行緒，但會不會被 `mod-scan` 擋要在第 0 步一起確認。測試 `CoreStartsNoThreads` 會掃描 Core 的原始碼，出現 `Task.Run`、`new Thread`、`ThreadPool` 等就失敗（已用故意放入的 `Task.Run` 確認會抓到）。
+- **Results (2026-12-08):**
+  - **The main thread polls for progress:** the plan had `ParallelSearch` push progress callbacks through `OnMainThread`. The implementation is `Start(problem, workers, runner, seed, nowMs)` plus `Poll(nowMs) → SearchProgress`, which the mod calls on the main thread every frame (or at intervals). Stall checks and record reads then happen on one thread with no extra scheduling; a worker's end is still reported through the runner's `onFinished`. `SearchRequest` wasn't built; Step 9's `SearchProblem` is used directly.
+  - **`Finished` means every worker has ended:** a stall or Stop only asks the workers to end. `Finished` only becomes true once each worker has finished its current batch (about 1–2 ms) and its notice has reached the main thread; after that the best layout no longer changes. `Stalled` tells a stall apart from a stop by the player or the game.
+  - **The final layout goes through `SearchSession.ForReport`** (machines with only targets swap back to weaker modules, and empty cells get idle Learning Algorithm overclock modules), matching the layout the website finally shows.
+  - **The website's migration isn't ported** (a lagging search restarts from the record after 5 seconds without progress): a single machine's search stalls out at most 5 seconds after its last improvement, before migration could help.
+  - **"A synchronous runner gives a fixed result" became "1 worker gives the same result as a `SearchSession` with the same seed run for the same number of steps":** a synchronous runner would run the endless loop on the caller and can't be tested. The new test still shows the result is reproducible, and also that the worker wiring doesn't change the search itself.
+  - **Fixed after Step 0's findings about the game (2026-12-08):** the game's `RunInBackground` doesn't call `onFinished` when a job throws or is cancelled. Counting finished workers through `onFinished` would leave the search "searching" forever in those cases. Changed to:
+    - each worker records its own end in a `finally`; `Finished` is "finished workers = workers actually started", with no need for `onFinished`.
+    - the first exception a worker throws is kept in `SearchProgress.Error`, and the other workers stop; the exception is still rethrown so the game logs it.
+    - `IBackgroundRunner.Run` returns bool (the game returns false when the mod isn't running); if no worker starts, `Start` throws `InvalidOperationException`, caught by the mod's endpoint. The unused `OnMainThread` is removed.
+    - the test runner `TaskBackgroundRunner` behaves like the game: exceptions go to `Logged` and `onFinished` isn't called; cancellation doesn't call it either. Added "worker fails" and "no worker starts" tests; removed the "progress goes through the main thread" test, since `Poll` already runs on the main thread.
+    - Core's Newtonsoft.Json reference changed from 13.0.3 to the game's bundled 13.0.2.
+  - **Synchronization Core uses:** `lock` (`Monitor`), `Interlocked`, `volatile` and `CancellationToken`. They don't create threads; whether `mod-scan` blocks them was checked in Step 0. The test `CoreStartsNoThreads` scans Core's source and fails on `Task.Run`, `new Thread`, `ThreadPool` and the like (confirmed with a deliberately inserted `Task.Run`).
 
-## Step 12 — Bag 與 BagToggleRule
+## Step 12 — Bag and BagToggleRule
 
-File(s)：`MachineGridPlanner.Core/Bag/Bag.cs`、`MachineGridPlanner.Core/Bag/BagEntry.cs`、`MachineGridPlanner.Core/Bag/BagToggleRule.cs`、`MachineGridPlanner.Core.Tests/Bag/BagTests.cs`
-Module/interface：`Bag.Toggle(ItemSnapshot) → BagAction`，`BagAction` 有三種結果：`Added(number)`、`Removed(number)`、`Rejected(reason)`。另有 `Bag.Remove(number)`、`Bag.ToJson()`、`Bag.FromJson(string)`。
+File(s): `MachineGridPlanner.Core/Bag/Bag.cs`, `MachineGridPlanner.Core/Bag/BagEntry.cs`, `MachineGridPlanner.Core/Bag/BagToggleRule.cs`, `MachineGridPlanner.Core.Tests/Bag/BagTests.cs`
+Module/interface: `Bag.Toggle(ItemSnapshot) → BagAction`, where `BagAction` is one of `Added(number)`, `Removed(number)` and `Rejected(reason)`. Also `Bag.Remove(number)`, `Bag.ToJson()`, `Bag.FromJson(string)`.
 
-- **Red：**
-  - 加入時編號遞增；移出後編號不再使用，再加入同一件物品會拿到新編號。
-  - 對同一個 uid 第二次 Toggle 是移出。
-  - 不是模組的物品被拒絕並附原因，Bag 不變。
-  - 位置路徑會保存下來。
-  - JSON 存進去再讀出來，內容不變，包括下一個要用的編號。
-- **Green：** 照 schema 實作；判斷是不是模組用 `ModuleDecoder.IsModule`。
-- **Refactor：** 移除時只依 uid 或編號，不依名稱。
+- **Red:**
+  - Numbers increase as modules are added; a removed number isn't reused, and adding the same item again gets a new number.
+  - A second Toggle on the same uid removes it.
+  - Non-modules are rejected with a reason, and the Bag is unchanged.
+  - The location path is kept.
+  - JSON written and read back is unchanged, including the next number to use.
+- **Green:** implement per the schema; `ModuleDecoder.IsModule` decides whether an item is a module.
+- **Refactor:** removal only goes by uid or number, never by name.
 
-- **實作結果（2026-12-08）：**
-  - **資料夾和命名空間叫 `Bags`，不是 `Bag`：** 和 `Stats`、`Objective` 一樣，命名空間和類別同名會編譯錯誤。檔案在 `MachineGridPlanner.Core/Bags/`（`Bag`、`BagEntry`、`BagAction`、`BagToggleRule`），測試在 `MachineGridPlanner.Core.Tests/Bags/BagTests.cs`。
-  - **`Toggle` 多收位置路徑：** `Toggle(ItemSnapshot item, string locationPath)`，加入時把位置存進 `BagEntry`。
-  - **多一種拒絕原因：** 除了「不是模組」，沒有 uid 的物品也拒絕（`NoUniqueId`），否則之後找不回它，也分不出兩件一樣的模組。
-  - **快照用存檔的 JSON 格式存：** 新增 `SaveItemJson.Write`，和 `Parse` 互為反向；測試確認存檔裡 218 件物品寫出再讀回，解析結果都不變。
-  - **讀到壞掉的 Bag 資料會丟 `FormatException`**（不是 JSON、版本不對、缺欄位、uid 重複、編號超過下一個編號），由 Mod 端的進入點接住並提示，不會默默清空。
-  - `Module` 加了 `ToString()`，給記錄檔和測試訊息用。
+- **Results (2026-12-08):**
+  - **The folder and namespace are `Bags`, not `Bag`:** like `Stats` and `Objective`, a namespace with its class's name doesn't compile. The files are in `MachineGridPlanner.Core/Bags/` (`Bag`, `BagEntry`, `BagAction`, `BagToggleRule`); tests in `MachineGridPlanner.Core.Tests/Bags/BagTests.cs`.
+  - **`Toggle` also takes the location path:** `Toggle(ItemSnapshot item, string locationPath)` stores the location in the `BagEntry` when adding.
+  - **One more rejection reason:** besides "not a module", items without a uid are rejected (`NoUniqueId`); otherwise they couldn't be found again, and two identical modules couldn't be told apart.
+  - **Snapshots are stored in the save's JSON format:** added `SaveItemJson.Write`, the inverse of `Parse`; a test confirms that all 218 items of the save decode the same after being written and read back.
+  - **Damaged Bag data throws `FormatException`** (not JSON, wrong version, missing fields, duplicate uid, a number beyond the next number); the mod's endpoint catches it and tells the player, and the Bag is never silently emptied.
+  - `Module` got a `ToString()`, for the log and test messages.
 
 ## Step 13 — CandidatePool
 
-File(s)：`MachineGridPlanner.Core/Snapshots/MachineSnapshot.cs`、`MachineGridPlanner.Core/Search/CandidatePool.cs`、`MachineGridPlanner.Core.Tests/Search/CandidatePoolTests.cs`
-Module/interface：`CandidatePool.Build(MachineSnapshot, Bag, MachineRules, Func<int, ItemSnapshot?> currentItemByUid) → IReadOnlyList<Candidate>`，`Candidate { Module, Label, LocationPath, StartCell? }`。
+File(s): `MachineGridPlanner.Core/Snapshots/MachineSnapshot.cs`, `MachineGridPlanner.Core/Search/CandidatePool.cs`, `MachineGridPlanner.Core.Tests/Search/CandidatePoolTests.cs`
+Module/interface: `CandidatePool.Build(MachineSnapshot, Bag, MachineRules, Func<int, ItemSnapshot?> currentItemByUid) → IReadOnlyList<Candidate>`, `Candidate { Module, Label, LocationPath, StartCell? }`.
 
-- **Red：**
-  - 機器內的模組也在 Bag 裡時，只出現一次，標籤用它在 Bag 的 #編號。
-  - 放不進這台機器的模組和特殊模組會被排除；卡在這台機器裡的模組保留，而且固定在原位。
-  - 機器內不在 Bag 裡的模組，標籤是 `M1`、`M2`…（依格位由上到下、由左到右編號）。
-  - `currentItemByUid` 找得到物品時，用最新的快照和位置；找不到時沿用 Bag 裡存的快照，並標記為「位置未知」。
-- **Green：** 照上述規則實作。
-- **Refactor：** 標籤的產生寫成一個獨立的私有方法。
+- **Red:**
+  - A module in the machine that is also in the Bag appears once, labelled with its Bag #number.
+  - Modules that don't fit this machine and special modules are left out; modules stuck in this machine stay, fixed in place.
+  - Modules in the machine that aren't in the Bag are labelled `M1`, `M2`… (numbered by cell, top to bottom, left to right).
+  - When `currentItemByUid` finds the item, its latest snapshot and location are used; otherwise the snapshot stored in the Bag is used and the location is marked unknown.
+- **Green:** implement the rules above.
+- **Refactor:** label generation is its own private method.
 
-- **實作結果（2026-12-08）：**
-  - **介面：** `CandidatePool.Build(MachineSnapshot, Bag, MachineRules, ModuleDecoder, Func<long, CurrentItem?>)` 回傳一個 `CandidatePool`，裡面有 `Candidates`、起始版面 `Start`（格子存候選的索引），以及 `ToProblem(ObjectiveSettings)` 直接產生第 9 步的 `SearchProblem`。uid 是 `long`，所以查詢函式收 `long`。
-  - **`CurrentItem` 多一個 `StuckInMachine`：** Bag 裡的模組如果現在卡在別台機器裡，拿不出來，就不列為候選。是否卡住由 Mod 端查詢時一起回報。
-  - **卡住的判斷：** 機器內的模組 `MODULE_STUCK_TAG` 開著就算卡住（和網站相同），新增 `ModuleDecoder.HasStuckTag`。
-  - **機器格子裡不是模組的物品**，它佔的格子在起始版面上標成封鎖，搜尋不會把模組放上去。
-  - **格子資料不合理時丟 `ArgumentException`**：超出 7×5、兩件物品重疊、或放在封鎖格上。
-  - **機器內的模組不另外用 `Fits` 過濾**：它們本來就在這台機器裡；只是鎖定或卡住的模組照第 9 步的規則固定。
-  - `Candidate` 也記下 uid、Bag 編號，以及「位置是否已知」（`LocationKnown`）。
+- **Results (2026-12-08):**
+  - **Interface:** `CandidatePool.Build(MachineSnapshot, Bag, MachineRules, ModuleDecoder, Func<long, CurrentItem?>)` returns a `CandidatePool` with `Candidates`, the starting layout `Start` (cells hold candidate indices), and `ToProblem(ObjectiveSettings)`, which produces Step 9's `SearchProblem` directly. Uids are `long`, so the lookup takes `long`.
+  - **`CurrentItem` has `StuckInMachine`:** a Bag module currently stuck in another machine can't be taken out, so it isn't a candidate. The mod reports whether it's stuck as part of the lookup.
+  - **Stuck check:** a module in the machine counts as stuck when `MODULE_STUCK_TAG` is on (as on the website); added `ModuleDecoder.HasStuckTag`.
+  - **Non-module items in the machine's grid:** their cells are marked blocked in the starting layout, so the search doesn't place modules there.
+  - **Invalid grid data throws `ArgumentException`:** outside 7×5, two items overlapping, or an item on a blocked cell.
+  - **Modules already in the machine aren't filtered with `Fits`:** they're already in this machine; only locked or stuck modules are fixed, per Step 9's rules.
+  - `Candidate` also records the uid, the Bag number, and whether the location is known (`LocationKnown`).
 
 ## Step 14 — ResultPresenter
 
-File(s)：`MachineGridPlanner.Core/Presentation/ResultPresenter.cs`、`MachineGridPlanner.Core.Tests/Presentation/ResultPresenterTests.cs`
-Module/interface：`ResultPresenter.Comparison(BoardStats current, BoardStats best, ObjectiveSettings) → ComparisonRow[]`、`Placements(Board best, IReadOnlyList<Candidate>) → PlacementRow[]`、`TargetsReached(...) → string[]`。
+File(s): `MachineGridPlanner.Core/Presentation/ResultPresenter.cs`, `MachineGridPlanner.Core.Tests/Presentation/ResultPresenterTests.cs`
+Module/interface: `ResultPresenter.Comparison(BoardStats current, BoardStats best, ObjectiveSettings) → ComparisonRow[]`, `Placements(Board best, IReadOnlyList<Candidate>) → PlacementRow[]`, `TargetsReached(...) → string[]`.
 
-- **Red：**
-  - 比較表三列，數值格式和網站相同（`formatStatValue`）。
-  - 擺放清單依每個模組最左上那格排序，座標寫成 (x,y)，附上標籤、名稱和方向。
-  - 達成的目標列成文字，例如「純度 ≥ 20%」。
-- **Green：** 實作。
-- **Refactor：** 數值格式化只寫在這一處。
+- **Red:**
+  - The comparison table has three rows, formatted like the website (`formatStatValue`).
+  - The placement list is sorted by each module's top-left cell, with coordinates written as (x,y), plus label, name and orientation.
+  - Targets met are listed as text, for example "Purity ≥ 20%".
+- **Green:** implement.
+- **Refactor:** number formatting lives only here.
 
-- **實作結果（2026-12-08）：**
-  - **屬性名稱不在 Core 產生：** 原計畫 `TargetsReached` 回傳「純度 ≥ 20%」這樣的文字。屬性的顯示名稱要跟遊戲語言走，屬於視窗（第 17 步）的事，所以改成 `Targets(BoardStats, ObjectiveSettings) → TargetResult[]`，每筆有屬性編號、目標值、目前值和是否達成；未達成的也列出來，視窗可以標成紅色。
-  - 比較表和數值文字用 `FormatStat`，和網站 `formatStatValue` 相同（向零截斷，正數加 +）。C# 的 -0 會印成「-0」，測試裡特別確認 -0.5 印成「0%」。
-  - **擺放清單的方向**用網站的方向編號（`ModuleShapes.Orientations` 的索引）。找方向的邏輯抽成 `ModuleShapes.OrientationIndexOf`，第 9 步搜尋裡找固定模組方向的地方也改用它，不再各寫一份；改完後效能基準重跑，3 個情境結果和之前相同。
-  - 版面上某個模組的格子對不上它任何一個方向時，`Placements` 丟 `ArgumentException`。
-  - 順手修了第 7 步的 `CalculateAllocatesNothing`：.NET 在執行中重新編譯熱點程式時，偶爾會在目前執行緒配置少量記憶體，讓測試偶發失敗（4 次裡 1 次）。改成量 5 輪、至少一輪是 0。
+- **Results (2026-12-08):**
+  - **Stat names aren't produced in Core:** the plan had `TargetsReached` return text like "Purity ≥ 20%". Stat display names follow the game's language, which is the window's job (Step 17), so it became `Targets(BoardStats, ObjectiveSettings) → TargetResult[]`, each with the stat index, target, current value and whether it's met; unmet targets are listed too, so the window can show them in red.
+  - The comparison table and stat text use `FormatStat`, identical to the website's `formatStatValue` (truncated toward zero, + for positives). C# prints -0 as "-0", so a test checks that -0.5 prints "0%".
+  - **Placement orientation** uses the website's orientation numbers (indices into `ModuleShapes.Orientations`). Finding the orientation was extracted into `ModuleShapes.OrientationIndexOf`, and Step 9's search uses it to find fixed modules' orientations instead of its own copy; after the change the benchmark was rerun and all 3 scenarios gave the same results.
+  - `Placements` throws `ArgumentException` when a module's cells match none of its orientations.
+  - Also fixed Step 7's `CalculateAllocatesNothing`: when .NET recompiles hot code at run time it occasionally allocates a little on the current thread, which made the test fail now and then (1 in 4). It now measures 5 rounds and requires at least one to be 0.
 
-## Step 15 — 模組進入點與載入（只能在遊戲內驗證）
+## Step 15 — Mod entry point and loading (verifiable only in the game)
 
-File(s)：`MachineGridPlanner.Mod/manifest.xml`、`MachineGridPlanner.Mod/MachineGridPlannerMod.cs`、`MachineGridPlanner.Mod/ModBackgroundRunner.cs`
-Module/interface：`MachineGridPlannerMod : IMod`；`ModBackgroundRunner : IBackgroundRunner`，內部呼叫 `ModHelper.RunInBackground` 和 `RunOnMainThread`。
+File(s): `MachineGridPlanner.Mod/manifest.xml`, `MachineGridPlanner.Mod/MachineGridPlannerMod.cs`, `MachineGridPlanner.Mod/ModBackgroundRunner.cs`
+Module/interface: `MachineGridPlannerMod : IMod`; `ModBackgroundRunner : IBackgroundRunner`, which calls `ModHelper.RunInBackground` and `RunOnMainThread`.
 
-- manifest 內容：`<ID>machine_grid_planner</ID>`（實際名稱上架前再確認），`<GameVersions>` 寫第 0 步確認的版本，`<Assemblies>` 列出 Core 和 Mod 兩個 DLL，`<Capabilities/>` 留空。
-- 這一步沒有可在遊戲外測試的邏輯。手動驗證：F8 執行 `mod-scan machine_grid_planner`，declared 和 detected 都是空的，沒有 `DEPRECATED` 行；啟用並重開遊戲後，ModLog 有載入紀錄。
+- Manifest: `<ID>machine_grid_planner</ID>` (final name confirmed before publishing), `<GameVersions>` with the version confirmed in Step 0, `<Assemblies>` listing the Core and Mod DLLs, and an empty `<Capabilities/>`.
+- This step has no logic that can be tested outside the game. Manual check: `mod-scan machine_grid_planner` from F8 shows empty declared and detected lists and no `DEPRECATED` lines; after enabling the mod and restarting the game, ModLog shows it loaded.
 
 ## Step 16 — GameInventoryReader
 
-File(s)：`MachineGridPlanner.Mod/Game/GameInventoryReader.cs`、`MachineGridPlanner.Mod/Debug/SnapshotDump.cs`
-Module/interface：`ReadItem(GameItem) → ItemSnapshot`、`ReadMachine(GameItem) → MachineSnapshot?`，機器內模組用 `MachineHelper.GetModuleInv`。
+File(s): `MachineGridPlanner.Mod/Game/GameInventoryReader.cs`, `MachineGridPlanner.Mod/Debug/SnapshotDump.cs`
+Module/interface: `ReadItem(GameItem) → ItemSnapshot`, `ReadMachine(GameItem) → MachineSnapshot?`; modules in a machine come from `MachineHelper.GetModuleInv`.
 
-- **Red（遊戲讀到的和存檔寫的對照）：** 在 F9 加一個 debug 按鈕「Dump snapshots」，把所有機器和背包模組的快照寫進模組資料夾的 `snapshots.json`。再寫一個測試 `MachineGridPlanner.Core.Tests/Modules/DumpCrossCheckTests.cs`：如果 `scratch/` 裡有 dump 檔和同一時間存下的存檔，就把 dump 和存檔裡的物品都用 `ModuleDecoder` 解出來（存檔物品的欄位和快照相同，`decode-save.json` 已證明 `ModuleDecoder` 能直接解存檔物品），依 uid 逐件比對。兩邊一致，代表 `GameInventoryReader` 從遊戲物件讀到的欄位和存檔寫下的一樣。沒有這兩個檔案時，這個測試標成 Skip。
-- **Green：** 依 `game-api.md` 實作讀取。
-- **Refactor：** 遊戲的 API 名稱只出現在這個檔案。
+- **Red (what the game reads vs. what the save holds):** add an F9 debug button, "Dump snapshots", that writes snapshots of every machine and backpack module to `snapshots.json` in the mod's data folder. Then a test, `MachineGridPlanner.Core.Tests/Modules/DumpCrossCheckTests.cs`: if `scratch/` holds a dump and a save written at the same moment, decode the items of both with `ModuleDecoder` (save items have the same fields as snapshots, and `decode-save.json` already shows `ModuleDecoder` can decode save items directly) and compare them by uid. If both agree, `GameInventoryReader` reads the same fields from the game objects as the save writes. Without the two files, the test is skipped.
+- **Green:** implement the reading per `game-api.md`.
+- **Refactor:** the game's API names appear only in this file.
 
-## Step 17 — 加入／移出 Bag（HoverTracker、InputWatcher、Toast、BagRepository）
+## Step 17 — Adding to and removing from the Bag (HoverTracker, InputWatcher, Toast, BagRepository)
 
-File(s)：`MachineGridPlanner.Mod/Input/HoverTracker.cs`、`MachineGridPlanner.Mod/Input/InputWatcher.cs`、`MachineGridPlanner.Mod/UI/Toast.cs`、`MachineGridPlanner.Mod/Storage/BagRepository.cs`
-Module/interface：`HoverTracker.Hovered`；`InputWatcher` 是模組自己的 MonoBehaviour；`BagRepository.Load()`、`Save(Bag)`，Bag 以 JSON 存在 `SetModData("machine_grid_planner", "bag", ...)`。
+File(s): `MachineGridPlanner.Mod/Input/HoverTracker.cs`, `MachineGridPlanner.Mod/Input/InputWatcher.cs`, `MachineGridPlanner.Mod/UI/Toast.cs`, `MachineGridPlanner.Mod/Storage/BagRepository.cs`
+Module/interface: `HoverTracker.Hovered`; `InputWatcher` is the mod's own MonoBehaviour; `BagRepository.Load()`, `Save(Bag)`; the Bag is stored as JSON in `SetModData("machine_grid_planner", "bag", ...)`.
 
-所有判斷邏輯已經在 Step 12 測過。這一步只做串接，用手動清單驗證情境 1–3：
+All the decision logic was tested in Step 12. This step only wires it up, checked with a manual list for scenarios 1–3:
 
-1. 滑鼠停在背包裡的模組上按滾輪，出現「已加入 Bag #1」。
-2. 再按一次，出現「已移出 Bag」。
-3. 對別台機器裡的模組按滾輪，加入成功，Bag 卡片顯示「在 Furnace 1」。
-4. 對不是模組的物品按滾輪，出現「只能加入模組」；拖曳物品時按滾輪照舊是翻面，Bag 不變。
-4a. 按 M（備用鍵）和按滾輪效果相同；在遊戲選項的按鍵設定裡把 M 改成別的鍵後，新鍵有效。
-5. 睡覺存檔後重開遊戲，Bag 和 #編號都還在。
-6. 換一個存檔，看到的是另一份 Bag。
-7. 玩家正在設定按鍵時（`SuppressHotkeys`），滾輪和備用鍵都沒有反應。
+1. Hover a module in the backpack and click the wheel: "Added to Bag #1" appears.
+2. Click again: "Removed from Bag" appears.
+3. Click the wheel on a module in another machine: it's added, and the Bag card shows "In Furnace 1".
+4. Click the wheel on a non-module: "Only modules can go in the Bag" appears; clicking the wheel while dragging an item still flips it, and the Bag is unchanged.
+4a. Pressing M (the backup key) does the same as the wheel; after rebinding M in the game's key settings, the new key works.
+5. Sleep to save, restart the game: the Bag and its #numbers are still there.
+6. Switch to another save: a different Bag shows.
+7. While the player is rebinding keys (`SuppressHotkeys`), neither the wheel nor the backup key does anything.
 
-**實作結果（2026-12-08，第 15–17 步一起做，遊戲內驗證待做）：**
-- 檔案和計畫不同的地方：`Input/` 改名 `Controls/`（命名空間 `MachineGridPlanner.Mod.Input` 會蓋掉 Unity 的 `Input`）；`HoverTracker` 放在 `Game/`，不是在按鍵當下以外記住任何東西，而是提供 `ItemUnderMouse()` 和 `WindowOwnerUnderMouse()`（第 0 步第四輪的做法）。
-- `MachineGridPlannerMod` 是唯一的 endpoint：按鍵處理、`OnGameLoadedInit`、F9 按鈕在這裡 catch，完整例外寫進 ModLog，訊息顯示在 Toast。
-- 備用鍵的值由模組自己存在 `PlayerPrefs`（官方文件：「You own the value」）。
-- 存檔的 Bag 讀不出來時，`bag` 保持 null、拒絕加入，避免把存檔裡的 Bag 蓋掉。
-- 第 16 步的 `DumpCrossCheckTests` 用 `Support/SaveFileItems` 讀存檔（照網站 `readSaveInventory` 的做法）；用第 13 號存檔自己做成的假 dump 跑過一次，163 個模組全部一致，確認對照程式本身沒問題。
-- 第 18 步之前，滑鼠停在機器上按鍵只顯示「機器名稱：機器內 N 個物品」並寫記錄。
-- F9 另有「Machine Grid Planner: scan」，把掃描報告寫進記錄。
-- 部署：`scratch/win/deploy-mod.sh`（不提交）建置後用 scp 放進遊戲的 `Mods/MachineGridPlanner/`。
-- **Bag 編號改成重用最小的空號（使用者實測後決定）：** 原本號碼只增不減，移出再加入的模組會拿到新號碼（#2、#3），使用者覺得不符預期。改成加入時拿最小的空號；還在 Bag 裡的模組號碼不變（盤面和擺放清單靠它對照）。存檔格式改為 2（不再存 `nextNumber`），仍能讀格式 1。
-- **Bag 只在遊戲存檔（睡覺）時保存：** 這是 `SetModData` 的行為，使用者認為「可以改進，但可接受」。第 18 步在 Bag 面板加一行說明「Bag 的變更會在下次存檔（睡覺）時保存」。之後若要改成立即寫檔，需要依存檔分開的檔案，並把該存檔沒有的模組標成「這個存檔裡找不到」。
+**Results (2026-12-08; Steps 15–17 done together, in-game checks pending at the time):**
+- Files differ from the plan: `Input/` became `Controls/` (a namespace `MachineGridPlanner.Mod.Input` would hide Unity's `Input`); `HoverTracker` lives in `Game/` and doesn't remember anything outside the key press: it provides `ItemUnderMouse()` and `WindowOwnerUnderMouse()` (the approach from round four of Step 0).
+- `MachineGridPlannerMod` is the only endpoint: key handling, `OnGameLoadedInit` and the F9 buttons catch here, write the full exception to ModLog and show the message in a toast.
+- The backup key's value is stored by the mod in `PlayerPrefs` (official guide: "You own the value").
+- If the save's Bag can't be read, `bag` stays null and adding is refused, so the Bag in the save isn't overwritten.
+- Step 16's `DumpCrossCheckTests` reads the save with `Support/SaveFileItems` (following the website's `readSaveInventory`); a fake dump made from save 13 itself ran once with all 163 modules matching, confirming the cross-check code works.
+- Until Step 18, pressing the key on a machine only shows "machine name: N items in the machine" and logs it.
+- F9 also has "Machine Grid Planner: scan", which writes the scan report to the log.
+- Deployment: `scratch/win/deploy-mod.sh` (not committed) builds and copies into the game's `Mods/MachineGridPlanner/` with scp.
+- **Bag numbers reuse the smallest free number (decided by the user after testing):** numbers used to only go up, so a module removed and added again got a new number (#2, #3), which the user found unexpected. Now adding takes the smallest free number; modules still in the Bag keep theirs (the board and the placement list rely on them). The storage format became 2 (no more `nextNumber`); format 1 is still read.
+- **The Bag is only saved when the game saves (sleep):** that's how `SetModData` behaves; the user found it "could be improved, but acceptable". Step 18 adds a line to the Bag panel: Bag changes are saved at the next save (sleep). Saving immediately later would need per-save files, and modules missing from that save would have to be marked "not found in this save".
 
-## Step 18 — 視窗與設定（OptimizerWindow、SettingsRepository）
+## Step 18 — Window and settings (OptimizerWindow, SettingsRepository)
 
-File(s)：`MachineGridPlanner.Mod/UI/OptimizerWindow.cs`、`MachineGridPlanner.Mod/UI/LayoutGridView.cs`、`MachineGridPlanner.Mod/Storage/SettingsRepository.cs`
-Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgress)`；`SettingsRepository.Load(machineType)`、`Save(machineType, ObjectiveSettings)`，設定存在 `WriteModDataFileText("settings.json")`。
+File(s): `MachineGridPlanner.Mod/UI/OptimizerWindow.cs`, `MachineGridPlanner.Mod/UI/LayoutGridView.cs`, `MachineGridPlanner.Mod/Storage/SettingsRepository.cs`
+Module/interface: `OptimizerWindow.Open(MachineSnapshot)`, `Render(SearchProgress)`; `SettingsRepository.Load(machineType)`, `Save(machineType, ObjectiveSettings)`; settings are stored with `WriteModDataFileText("settings.json")`.
 
-- 只能在遊戲內驗證：要顯示的內容都由 Step 14 的 `ResultPresenter` 產生並已測過，這一步只負責把它畫出來，不另寫單元測試，改用下面的手動清單。
-- 照 `layout-design.png` 的版面實作：
-  - 左欄：Layout 分頁（最佳化後／目前版面）、7×5 盤面、擺放清單、比較表、優先順序。
-  - 右欄：Bag 分頁（我的 Bag／機器內模組）、篩選、卡片和 ✕、捲軸。
-  - 底部：狀態列、停滯倒數條，以及開始、停止、清空 Bag 三個按鈕。
-- 盤面用官方元件還是 `UnityEngine.UI`，依第 0h 步的結論。
-- **封鎖格對照（第 17 步實測發現）：** 有一台熔爐沒有 `MODULE_UPGRADE_STAGE_INT`，規則會當成基本格子。開視窗時把規則算出的封鎖格和機器實際的 `inventoryShape` 比對，不一致就寫警告到記錄，並以 `inventoryShape` 為準。
-- 手動驗證情境 4、5：
-  - 開視窗後，機器種類、擴充階段和目前版面都正確。
-  - 改設定、關掉遊戲再開，設定還在。
-  - 換一個存檔，同種機器的設定仍然相同。
-  - 沒改過的機器種類顯示網站的預設值。
+- Verifiable only in the game: everything shown comes from Step 14's `ResultPresenter`, already tested; this step only draws it, so there are no new unit tests, just the manual list below.
+- Follows the layout of `layout-design.png`:
+  - Left column: layout tabs (Optimized / Current), the 7×5 board, the placement list, the comparison table and the ranking.
+  - Right column: Bag tabs (My Bag / In this machine), filters, cards with ✕, scrollbar.
+  - Bottom: status line, stall countdown bar, and the Start, Stop and Clear Bag buttons.
+- Whether the board uses the official kit or `UnityEngine.UI` follows Step 0h.
+- **Blocked-cell cross-check (found in Step 17's tests):** one furnace has no `MODULE_UPGRADE_STAGE_INT`, so the rules treat it as the base grid. When the window opens, the blocked cells from the rules are compared with the machine's real `inventoryShape`; if they differ, a warning goes to the log and `inventoryShape` wins.
+- Manual checks for scenarios 4 and 5:
+  - When the window opens, the machine type, upgrade stage and current layout are correct.
+  - Change a setting, quit and restart the game: the setting is still there.
+  - Switch to another save: the same machine type has the same settings.
+  - Machine types never changed show the website's defaults.
 
-- **實作結果（2026-12-08）：**
-  - 視窗在玩家每次操作時整個重建（同一個 id 重開，保留拖曳後的位置）；搜尋中只更新盤面、比較值、擺放清單和狀態列，每秒最多 10 次。原因：官方元件沒有提供清掉內容再重登元件的方式，重登會在記錄裡留下大量警告。
-  - 盤面格子用無貼圖的 Image 上色，標籤是自己加在格子上的 TextMeshPro 文字，字型取自視窗裡的官方標籤。
-  - 封鎖格以遊戲回報的格子為準（`MachineSnapshot.BlockedCells`，Core 有測試），和規則不一致時寫警告到記錄。
-  - 屬性名稱用遊戲中文介面的「效能／品質／效率」（存檔裡的模組名稱）。
-  - 和設計圖不同：優先順序用下拉選單（1–3），不做拖曳；卡片沒有形狀小圖；「永遠置頂」和「選項…」沒做（備用鍵已在遊戲按鍵設定裡）。清空 Bag 要在 3 秒內按兩次。
-  - 第 19 步的開始、停止和即時更新一起做了，兩步一起在遊戲內驗證。
-  - **使用者看過第一版後的調整：** 拿掉擺放順序清單（使用者認為多餘；`ResultPresenter.Placements` 暫時沒有地方用）；Bag 和機器內模組從卡片改成一行一個的清單，每行前面有模組形狀小圖（方形、L 形…）；盤面上每個模組畫出外框，同色模組相鄰也分得出來；Bag 說明縮成一行。
-  - **鎖定（使用者要求新增）：** 機器裡的模組可以按「鎖定」，搜尋時它一定留在這台機器（位置仍可調整，等同網站的 locked）。Core：`Module.Locked()`、`CandidatePool.ToProblem(settings, lockedUids)`，只對本來就在這台機器的模組生效；測試 `PlayerLocksKeepModulesInTheMachine`、`LockedModulesNeverLeave`。鎖定清單依存檔記錄（`LockRepository`，`SetModData("locks")`，和 Bag 一樣在睡覺存檔時保存）；盤面上鎖定的模組用薄荷綠外框。
-  - 開始最佳化沒反應的原因：用同一個 id 重開視窗會先關掉舊視窗並執行它的 `onClose`，而 `onClose` 會停止搜尋。重建時忽略這個 `onClose`。
-  - **之後使用者要求的功能（2026-12-08）：**
-    - **點盤面鎖定：** 點盤面上的模組就能鎖定／解鎖，和清單的鎖定按鈕相同。遊戲的純圖片預設不接收滑鼠，格子要設 `raycastTarget`。
-    - **框選批次加入：** 用遊戲的框選選取多個物品後按滾輪（或備用鍵），全部模組一次加入 Bag；只加不移，非模組略過。遊戲把選取存在 `ItemMultiSelectHandler` 的私有欄位，用字面名稱的反射讀取（遊戲型別，依官方規則不需權限）；欄位不見時丟例外，不會默默失效。拖曳整組物品時滾輪照舊翻面。
-    - **縮小／放大：** 同一個視窗切換成只剩盤面的小視窗，可調透明度（20–100%），點擊穿透到下面的機器視窗，方便照著手動擺放；標題列、✕、縮小／放大和透明度列仍可點。按鈕是複製遊戲關閉鈕、換上自己畫的像素圖示（`Textures/Items/title_*.png`，由 `tools/icons/draw_title_icons.py` 產生），放在 ✕ 左邊。
-    - **語系：** 所有文字改由 `Localization/en.csv`、`zh.csv` 經 `ModHelper.GetLocalized` 取得，跟著遊戲語系；沒有對應檔案的語系用英文。模組和機器名稱改用遊戲自己的顯示名稱（`GetDisplayName`，`CurrentItem.DisplayName`）。視窗開著時切換語系會重建。遊戲只有一種中文（代碼 `zh`），使用者的遊戲顯示繁體，所以 `zh.csv` 用繁體。
-    - **其他：** 清單捲軸改細、兩側留 6 px；清單數值改成模組套用自身效果（過載、退化）後的數值，和遊戲提示一致；同名同位置的兩台機器用實際格子判斷模組在哪台；Bag 變更時開著的視窗立即更新，並說明 Bag 模組沒被採用的原因；提示訊息的標題縮小。
-    - **對第 20 步的影響：** 打包時要一併放入 `Textures/Items/` 和 `Localization/` 兩個資料夾。
+- **Results (2026-12-08):**
+  - The window is rebuilt completely on each player action (reopened with the same id, keeping its dragged position); during a search only the board, comparison values, placement list and status line update, at most 10 times a second. Reason: the official kit offers no way to clear contents and re-register elements, and re-registering leaves many warnings in the log.
+  - Board cells are tinted Images without a texture; labels are TextMeshPro text added to the cells, using the font of the window's official labels.
+  - Blocked cells follow the cells the game reports (`MachineSnapshot.BlockedCells`, tested in Core); a mismatch with the rules writes a warning to the log.
+  - Stat names use the game's Chinese interface terms 效能 / 品質 / 效率 (the module names in the save).
+  - Differences from the design: ranking uses a dropdown (1–3) instead of dragging; cards have no shape icon; "always on top" and "Options…" weren't built (the backup key is already in the game's key settings). Clear Bag needs two presses within 3 seconds.
+  - Step 19's start, stop and live updates were done together with this step, and both were checked in the game together.
+  - **Adjustments after the user saw the first version:** removed the placement order list (the user found it unnecessary; `ResultPresenter.Placements` is unused for now); Bag and machine modules changed from cards to a one-row-per-module list, each row starting with a small icon of the module's shape (square, L…); each module on the board gets an outline, so same-coloured neighbours can be told apart; the Bag hint is one line.
+  - **Lock (added at the user's request):** modules in the machine can be locked so the search always keeps them in this machine (they can still move; the same as the website's locked). Core: `Module.Locked()`, `CandidatePool.ToProblem(settings, lockedUids)`, effective only for modules already in this machine; tests `PlayerLocksKeepModulesInTheMachine` and `LockedModulesNeverLeave`. Locks are recorded per save (`LockRepository`, `SetModData("locks")`, saved at sleep like the Bag); locked modules get a mint outline on the board.
+  - Why Optimize did nothing at first: reopening a window with the same id closes the old one first and runs its `onClose`, and `onClose` stopped the search. Rebuilding now ignores that `onClose`.
+  - **Features the user asked for later (2026-12-08):**
+    - **Click the board to lock:** clicking a module on the board locks or unlocks it, the same as the list's Lock button. The game's plain images ignore the mouse by default, so cells set `raycastTarget`.
+    - **Batch add from a box selection:** after selecting several items with the game's box selection, the wheel (or the backup key) adds every module to the Bag at once; it only adds, and non-modules are skipped. The game keeps the selection in a private field of `ItemMultiSelectHandler`, read by reflection with a literal name (a game type, so no capability is needed under the official rules); if the field disappears it throws rather than silently failing. While a selected group is dragged, the wheel still flips it.
+    - **Shrink / expand:** the same window switches to a small board-only view with adjustable opacity (20–100%); clicks pass through to the machine window below, for placing modules by hand. The title bar, ✕, the shrink/expand button and the opacity row stay clickable. The button is a copy of the game's close button with the mod's own pixel icons (`Textures/Items/title_*.png`, drawn by `tools/icons/draw_title_icons.py`), placed left of ✕.
+    - **Languages:** all text comes from `Localization/en.csv` and `zh.csv` through `ModHelper.GetLocalized`, following the game's language; languages without a file use English. Module and machine names use the game's own display names (`GetDisplayName`, `CurrentItem.DisplayName`). Switching the language while the window is open rebuilds it. The game has a single Chinese (code `zh`) and the user's game shows Traditional, so `zh.csv` is Traditional.
+    - **Other:** thinner list scrollbar with 6 px on both sides; list values show each module's stats after its own effects (Overload, Degrading), matching the game's tooltip; two same-named machines in the same place are told apart by their actual cells; an open window updates as soon as the Bag changes and explains why a Bag module isn't used; smaller toast title.
+    - **Effect on Step 20:** packaging must include the `Textures/Items/` and `Localization/` folders.
 
-## Step 19 — 串接求解（開始、停止、即時更新）
+## Step 19 — Wiring up the search (start, stop, live updates)
 
-File(s)：`MachineGridPlanner.Mod/UI/OptimizerWindow.cs`、`MachineGridPlanner.Mod/MachineGridPlannerMod.cs`
-Module/interface：沿用前面的介面：`CandidatePool.Build` → `ParallelSearch.Start` → 用 `ResultPresenter` 更新畫面。
+File(s): `MachineGridPlanner.Mod/UI/OptimizerWindow.cs`, `MachineGridPlanner.Mod/MachineGridPlannerMod.cs`
+Module/interface: reuses the earlier interfaces: `CandidatePool.Build` → `ParallelSearch.Start` → update the screen with `ResultPresenter`.
 
-- 只能在遊戲內驗證：求解、停滯判斷、取消都已在 Step 9–11 用 `TaskBackgroundRunner` 測過，這一步只換成遊戲的 runner 並串上視窗，所以用下面的手動清單驗證。
-- 錯誤處理：例外只在以下幾處 catch：按鈕 callback、`onFinished`、快捷鍵處理。完整訊息寫進 ModLog，並顯示在狀態列。
-- 手動驗證情境 6、7、9：
-  - 求解時遊戲 FPS 不下降，用 F8 的 FPS 顯示或外部工具量測。
-  - 停滯倒數條會動；找到更好的解時歸零重新計時。
-  - 停滯到期、按停止、關掉視窗，三種情況都會停下來。
-  - 用 F8 停用模組時，背景搜尋跟著停止。
-  - 遊戲內求解和第 9 步的效能基準一致：用 `golden/bench.json` 的 3 個情境（同樣的模組池和設定），在遊戲裡經由 `ModBackgroundRunner` 跑 10 秒，結果要達到和第 9 步相同的標準（目標達成、最大化的屬性達到網站中位數的 98%）。
-  - 若遊戲內明顯比測試環境慢，在這一步調整 `StallWindow` 和 worker 數。
+- Verifiable only in the game: solving, stall detection and cancellation were tested in Steps 9–11 with `TaskBackgroundRunner`; this step only swaps in the game's runner and connects the window, so it's checked with the manual list below.
+- Error handling: exceptions are caught only in button callbacks, `onFinished` and hotkey handling. The full message goes to ModLog and shows in the status line.
+- Manual checks for scenarios 6, 7 and 9:
+  - The game's FPS doesn't drop while solving, measured with F8's FPS display or an external tool.
+  - The stall countdown bar moves, and resets when a better solution is found.
+  - The search stops on stall, on Stop, and when the window is closed.
+  - Disabling the mod from F8 stops the background search.
+  - In-game solving matches Step 9's benchmark: the 3 scenarios in `golden/bench.json` (same pool and settings) run 10 seconds in the game through `ModBackgroundRunner` and must meet Step 9's bar (targets met, maximized stats at least 98% of the website's median).
+  - If the game is clearly slower than the test environment, adjust `StallWindow` and the worker count in this step.
 
-## Step 20 — 打包與發布到 Steam 工作坊
+## Step 20 — Packaging and publishing to the Steam Workshop
 
-File(s)：`build/package.sh`、`build/workshop.vdf.template`、`MachineGridPlanner.Mod/preview.png`、`tools/icons/draw_preview.py`、`README.md`。（原本規劃 Windows 的 `package.ps1`；實際上建置一直在 Linux 上做，所以改成 bash，Windows 那端只負責跑 steamcmd。）網站 repo 不由本計畫修改；要不要在網站的 README 連到工作坊頁面，由使用者自己決定
-Module/interface：`package.sh` 建置 Release，把 manifest、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png` 放進 `dist/MachineGridPlanner/`；Mod DLL 太小（沒有遊戲 DLL 建出的空殼）或預覽圖超過 1 MB 都會拒絕打包。
+File(s): `build/package.sh`, `build/workshop.vdf.template`, `MachineGridPlanner.Mod/preview.png`, `tools/icons/draw_preview.py`, `README.md`. (Originally planned as a Windows `package.ps1`; building has always happened on Linux, so it became bash, and the Windows side only runs steamcmd.) This plan doesn't change the website repo; whether the website's README links to the Workshop page is the user's decision.
+Module/interface: `package.sh` builds Release and puts the manifest, both DLLs, `Textures/Items/`, `Localization/` and `preview.png` into `dist/MachineGridPlanner/`; it refuses to package when the Mod DLL is too small (an empty shell built without the game's DLLs) or the preview is over 1 MB.
 
-- 這一步是打包與發布，不改變任何功能，所以沒有新的測試。
-- 發布前必須先完成 Context 的授權確認。
-- 依官方文件「Publishing with steamcmd」上傳：第一次發布不填 `publishedfileid`，之後更新時填上。
-- 手動驗證：用另一個 Steam 帳號或另一台電腦訂閱，啟用並重開遊戲，跑一次第 17–19 步的手動清單。
+- This step packages and publishes without changing any feature, so there are no new tests.
+- The license check in Context must be done before publishing.
+- Upload per the official guide's "Publishing with steamcmd": leave `publishedfileid` empty the first time and fill it in for updates.
+- Manual check: subscribe from another Steam account or another PC, enable the mod, restart the game, and run the manual lists of Steps 17–19 once.
 
 ---
 
@@ -472,10 +472,9 @@ The diagrams render with `java -DPLANTUML_LIMIT_SIZE=8192 -jar ~/plantuml.jar -t
 
 **Porting references** (website source, read only by whoever translates it to C#; no tool or test depends on it):
 
-- `grid-optimizer/src/components/SaveFileImporter.tsx`（模組解析：`getShapeFromData` 和模組迴圈）
-
-- `grid-optimizer/src/solver/engine.ts`（搜尋與分層計分；第 1032 行同形狀互換、第 1485 行跨盤面借用，留給之後的多台模式）
-- `grid-optimizer/src/solver/stall.ts`、`grid-optimizer/src/solver/parallel.ts`（停滯判斷、`PRESETS`）
-- `grid-optimizer/src/hooks/useOptimizer.ts`（`calculateBoardStats` 第 229 行、`initializeBoard` 第 180 行、`isSpecialModule` 第 723 行）
-- `grid-optimizer/src/utils.ts`、`grid-optimizer/src/constants.ts`、`grid-optimizer/src/machineDefaults.ts`、`grid-optimizer/src/saveImport.ts`
-- 官方模組文件：github.com/dragonpan2/probably-stolen-modding `ModdingGuide.md`（Background work、Custom UI、Machine Windows、Saving Mod Data、Capabilities and the Scanner、Steam Workshop 各節）
+- `grid-optimizer/src/components/SaveFileImporter.tsx` (module decoding: `getShapeFromData` and the module loop)
+- `grid-optimizer/src/solver/engine.ts` (search and tiered scoring; same-shape swaps at line 1032 and borrowing across boards at line 1485, kept for the later multi-machine mode)
+- `grid-optimizer/src/solver/stall.ts`, `grid-optimizer/src/solver/parallel.ts` (stall detection, `PRESETS`)
+- `grid-optimizer/src/hooks/useOptimizer.ts` (`calculateBoardStats` at line 229, `initializeBoard` at line 180, `isSpecialModule` at line 723)
+- `grid-optimizer/src/utils.ts`, `grid-optimizer/src/constants.ts`, `grid-optimizer/src/machineDefaults.ts`, `grid-optimizer/src/saveImport.ts`
+- Official modding guide: `ModdingGuide.md` in github.com/dragonpan2/probably-stolen-modding (sections Background work, Custom UI, Machine Windows, Saving Mod Data, Capabilities and the Scanner, Steam Workshop)

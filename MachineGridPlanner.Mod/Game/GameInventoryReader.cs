@@ -52,7 +52,7 @@ namespace MachineGridPlanner.Mod.Game
          */
         private static GameGridInventory? ModuleBay(GameItem item) => MachineHelper.GetBodyStorage(item, 1) as GameGridInventory;
 
-        // Where the item sits, outermost first, e.g. "超科技儲藏區 > 3D打印机"
+        // Where the item sits, outermost first, e.g. "Hyper-tech Storage > 3D Printer" (in the game's language)
         public string LocationPath(GameItem item)
         {
             var parts = new List<string>();
