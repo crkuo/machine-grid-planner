@@ -97,7 +97,7 @@
 
 ## Step 17 — 加入／移出 Bag（HoverTracker、InputWatcher、Toast、BagRepository）
 - [x] 實作 HoverTracker、InputWatcher、Toast、BagRepository
-- [ ] 手動清單 1–7 全部通過（2026-12-08：1–4 通過；4a 的 M 鍵和 7 併入第 18 步的實測；5、6 等使用者下次正常睡覺存檔後，從記錄的「Bag loaded: N modules」確認，使用者不想為了測試睡覺）
+- [x] 手動清單 1–7 全部通過（2026-12-08：1–4 通過；4a 的 M 鍵和 7 併入第 18 步的實測；5、6 在 811b42f 修正讀取時機後通過：睡覺存檔、重開讀檔，記錄為「Bag loaded: 41 modules」，視窗顯示我的 Bag (41)）
 
 ## Step 18 — 視窗與設定（OptimizerWindow、SettingsRepository）
 - [x] 照 `layout-design.png` 實作視窗（遊戲內外觀待確認）
