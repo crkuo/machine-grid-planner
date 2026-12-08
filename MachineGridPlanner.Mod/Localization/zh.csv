@@ -36,6 +36,8 @@ note_click_lock,點盤面上的模組可鎖定／解鎖
 tab_bag,候選清單（{0}）
 tab_machine,機器內模組（{0}）
 bag_hint,滾輪點模組加入候選清單 · 睡覺存檔時保存
+other_machines_on,其他機器裡的模組（{0}）：使用
+other_machines_off,其他機器裡的模組（{0}）：不使用
 button_start,▶ 開始最佳化
 button_restart,▶ 重新開始
 button_stop,■ 停止
@@ -44,8 +46,6 @@ button_clear_confirm,再按一次確認清空
 button_lock,鎖定
 button_unlock,解鎖
 button_remove,移出
-button_keep,不使用
-button_use,使用
 col_stat,屬性
 col_current,目前
 col_optimized,最佳化後
@@ -69,7 +69,7 @@ why_not_module,已經不是模組
 why_not_fit,不能放進這台機器
 why_special,特殊模組，不參與最佳化
 why_reopen,請重新開啟視窗
-why_kept,留在{0}，不使用
+why_other_machines_off,在{0}，不使用其他機器的模組
 locked_here,鎖定在這台機器
 in_other,在另一台 {0}
 in_place,在 {0}

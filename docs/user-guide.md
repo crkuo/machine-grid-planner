@@ -53,7 +53,7 @@ A short message near the bottom of the screen confirms each action, for example 
 The shortlist is your list of modules the planner may use, on top of the ones already in the machine. Add modules from your backpack, storage, or other machines.
 
 - **Numbers.** Each module gets a number (#1, #2…) that stays the same while it's on the shortlist, so you can find it on the board. A new module takes the smallest free number.
-- **Modules in other machines.** A shortlisted module that sits in another machine is used too, unless you press **Skip** on its row: the planner then leaves it where it is, and the row says "Left in …". Press **Use** to let the planner take it again. Modules lying in storage or your backpack are always used.
+- **Modules in other machines.** When some shortlisted modules sit in other machines, a switch appears above the list: **Modules in other machines (n): used**. Click it to change it to **not used**, and the planner leaves every other machine alone, using only modules from storage, your backpack and this machine. Click again to use them. The choice applies to every save.
 - **One shortlist per save.** Each save slot has its own shortlist.
 - **Saving.** The shortlist is saved when the game saves at night. If you quit without sleeping, changes since your last save are lost, the same as the rest of that day's progress.
 
@@ -71,12 +71,12 @@ The shortlist is your list of modules the planner may use, on top of the ones al
    - **Off:** ignore this stat. Its **Target** and **Rank** boxes turn dark.
 
    **Rank** decides which stats matter most when they compete: 1 comes first. Settings are kept for each type of machine and shared by all your saves. Machine types you haven't changed start with sensible defaults.
-6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now.
+6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now. Below them, when shortlisted modules sit in other machines, the **Modules in other machines** switch decides whether the planner may use them (see [Your shortlist](#your-shortlist)).
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**).
-8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist. A module that sits in another machine also has **Skip** / **Use** (see [Your shortlist](#your-shortlist)). In the **In this machine** tab, the button is **Lock** or **Unlock**.
+8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist. In the **In this machine** tab, the button is **Lock** or **Unlock**.
 9. **Modules the planner can't use.** The row says why in orange, for example "Stuck in another machine". See [Messages you may see](#messages-you-may-see).
 10. **Progress.** The status line counts the layouts checked. The bar fills while no better layout turns up; the search stops by itself when it's full.
-11. **Optimize, Restart and Stop.** **Optimize** starts the search, and becomes **Restart** once one has run. The board updates as better layouts are found. **Stop** ends it early. Changing the shortlist, a lock or a Skip stops the search; press the button again afterwards.
+11. **Optimize, Restart and Stop.** **Optimize** starts the search, and becomes **Restart** once one has run. The board updates as better layouts are found. **Stop** ends it early. Changing the shortlist, a lock or the other-machines switch stops the search; press the button again afterwards.
 12. **Clear shortlist…** empties the shortlist. Press it twice to confirm.
 
 ## Locking modules
@@ -111,7 +111,7 @@ The planner only shows the layout; you move the modules in yourself. The small b
 | Can't go in this machine | This type of machine doesn't accept the module |
 | Special module, not optimized | Special modules are listed but not placed by the planner |
 | No longer a module | The item changed since you added it; remove it from the shortlist |
-| Left in … | You pressed **Skip**: the module stays in that machine. Press **Use** to let the planner take it |
+| In … · other machines not used | The switch above the list is set to **not used**; click it to use modules from other machines |
 | Reopen the window | The list is out of date; close the planner and open it again |
 | The shortlist changed, start the optimizer again | The search stopped because the shortlist changed; press the button again |
 | No workable layout found | The search found no layout for these settings; check your Target values |

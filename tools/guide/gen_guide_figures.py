@@ -260,11 +260,12 @@ def planner_window(out):
     fig.tab(rx, Y + 74, 120, 30, "Shortlist (6)", True)
     fig.tab(rx + 126, Y + 74, 170, 30, "In this machine (1)", False)
     fig.text(rx, Y + 112, 560, 24, "Wheel-click a module to shortlist it · saved when you sleep", 14, DIM)
+    fig.tab(rx, Y + 144, 300, 28, "Modules in other machines (1): used", True, 13)
     for label, dx, w in [("All", 0, 44), ("Performance", 50, 110), ("Quality", 166, 76), ("Efficiency", 248, 92),
                          ("Special", 346, 76), ("Placed", 428, 70)]:
-        fig.tab(rx + dx, Y + 144, w, 28, label, label == "All", 13)
-    ly = Y + 182
-    fig.rect(rx, ly, 586, 372, PANEL, EDGE)
+        fig.tab(rx + dx, Y + 180, w, 28, label, label == "All", 13)
+    ly = Y + 218
+    fig.rect(rx, ly, 586, 336, PANEL, EDGE)
     items = [("#1", "Performance Module", "In Storage", "+16 / 0 / 0", "red", [(0, 0), (1, 0), (2, 0), (1, 1)], False),
              ("#2", "Refining Module", "In Storage", "-10 / +31 / -18", "yellow", [(0, 0), (1, 0), (1, 1), (1, 2)],
               False),
@@ -273,16 +274,14 @@ def planner_window(out):
              ("#5", "Performance Module", "Stuck in another machine", "+19 / 0 / 0", "red",
               [(0, 0), (1, 0), (2, 0), (1, 1)], True)]
     for k, (num, name, where, stats, color, shape, warn) in enumerate(items):
-        iy = ly + 6 + k * 72
-        fig.rect(rx + 6, iy, 562, 66, ROW, EDGE)
-        fig.icon(rx + 18, iy + 20, shape, color, 9)
-        fig.text(rx + 60, iy + 18, 40, 30, num, 15)
-        fig.text(rx + 110, iy + 8, 220, 26, name, 15)
-        fig.text(rx + 110, iy + 34, 220, 22, where, 12, WARN if warn else DIM)
-        fig.text(rx + 290, iy + 18, 120, 30, stats, 14)
-        if where.startswith("In Furnace"):
-            fig.button(rx + 392, iy + 16, 76, 32, "Skip", 13)
-        fig.button(rx + 474, iy + 16, 84, 32, "Remove", 13)
+        iy = ly + 6 + k * 65
+        fig.rect(rx + 6, iy, 562, 60, ROW, EDGE)
+        fig.icon(rx + 18, iy + 17, shape, color, 9)
+        fig.text(rx + 60, iy + 15, 40, 30, num, 15)
+        fig.text(rx + 110, iy + 5, 220, 26, name, 15)
+        fig.text(rx + 110, iy + 31, 220, 22, where, 12, WARN if warn else DIM)
+        fig.text(rx + 320, iy + 15, 140, 30, stats, 14)
+        fig.button(rx + 474, iy + 14, 84, 32, "Remove", 13)
     fig.rect(rx + 572, ly + 6, 8, 120, "#C9C4C0", rounded=4)
 
     sy = Y + 600
@@ -301,9 +300,9 @@ def planner_window(out):
     fig.badge(X - 40, by + 2 * cell + 16, 4)
     fig.badge(X - 40, ty + 60, 5)
     fig.badge(rx + 300, Y + 76, 6)
-    fig.badge(rx + 504, Y + 144, 7)
+    fig.badge(rx + 504, Y + 180, 7)
     fig.badge(X + W + 12, ly + 24, 8)
-    fig.badge(X + W + 12, ly + 6 + 4 * 72 + 18, 9)
+    fig.badge(X + W + 12, ly + 6 + 4 * 65 + 14, 9)
     fig.badge(X + W + 12, sy, 10)
     fig.badge(X - 40, Y + 643, 11)
     fig.badge(X + W + 12, Y + 643, 12)

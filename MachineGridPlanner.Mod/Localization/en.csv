@@ -36,6 +36,8 @@ note_click_lock,Click a module to lock it
 tab_bag,Shortlist ({0})
 tab_machine,In this machine ({0})
 bag_hint,Wheel-click a module to shortlist it · saved when you sleep
+other_machines_on,Modules in other machines ({0}): used
+other_machines_off,Modules in other machines ({0}): not used
 button_start,Optimize
 button_restart,Restart
 button_stop,Stop
@@ -44,8 +46,6 @@ button_clear_confirm,Press again to clear
 button_lock,Lock
 button_unlock,Unlock
 button_remove,Remove
-button_keep,Skip
-button_use,Use
 col_stat,Stat
 col_current,Now
 col_optimized,Best
@@ -69,7 +69,7 @@ why_not_module,No longer a module
 why_not_fit,Can't go in this machine
 why_special,"Special module, not optimized"
 why_reopen,Reopen the window
-why_kept,Left in {0}
+why_other_machines_off,In {0} · other machines not used
 locked_here,Locked in this machine
 in_other,In another {0}
 in_place,In {0}

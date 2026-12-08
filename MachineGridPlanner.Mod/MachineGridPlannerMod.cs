@@ -35,10 +35,7 @@ namespace MachineGridPlanner.Mod
         private Bag? bag;
         // The modules locked in their machines; null like the Bag until a run is loaded
         private HashSet<long>? locks;
-        private UidSetRepository lockRepo = null!;
-        // Shortlisted modules the player chose to leave in the machine they sit in; null like the shortlist until a run is loaded
-        private HashSet<long>? kept;
-        private UidSetRepository keptRepo = null!;
+        private LockRepository lockRepo = null!;
 
         public void Init(ModManifest manifest)
         {
@@ -48,11 +45,9 @@ namespace MachineGridPlanner.Mod
             reader = new GameInventoryReader(rules);
             bags = new BagRepository(Id, decoder);
             toast = new Toast(Id);
-            lockRepo = new UidSetRepository(Id, UidSetRepository.Locks);
-            keptRepo = new UidSetRepository(Id, UidSetRepository.KeptInMachine);
+            lockRepo = new LockRepository(Id);
             optimizer = new OptimizerWindow(Id, rules, decoder, new SettingsRepository(Id, rules), bags, new ModBackgroundRunner(Id),
-                () => bag, () => locks, () => lockRepo.Save(locks!), () => kept, () => keptRepo.Save(kept!), Endpoint,
-                message => log.Log(message));
+                () => bag, () => locks, () => lockRepo.Save(locks!), Endpoint, message => log.Log(message));
             spareKey = (KeyCode)PlayerPrefs.GetInt(SpareKeyPref, (int)KeyCode.M);
             log.Log("Loaded");
         }
@@ -96,7 +91,6 @@ namespace MachineGridPlanner.Mod
             if (host != null) UnityEngine.Object.Destroy(host);
             bag = null;
             locks = null;
-            kept = null;
             log.Log("Disabled");
         }
 
@@ -109,7 +103,6 @@ namespace MachineGridPlanner.Mod
             optimizer.Close();
             bag = null;
             locks = null;
-            kept = null;
         });
 
         private void OnGameLoaded() => Endpoint("load", LoadBag);
@@ -123,8 +116,7 @@ namespace MachineGridPlanner.Mod
             if (adopted > 0) log.Log($"Moved {adopted} saved entries from the old ID {LegacyData.OldId}");
             bag = bags.Load();
             locks = lockRepo.Load();
-            kept = keptRepo.Load();
-            log.Log($"Bag loaded: {bag.Entries.Count} modules, {locks.Count} locked, {kept.Count} kept in their machines");
+            log.Log($"Bag loaded: {bag.Entries.Count} modules, {locks.Count} locked");
         }
 
         private void OnKey()

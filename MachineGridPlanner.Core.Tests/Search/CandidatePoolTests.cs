@@ -127,26 +127,35 @@ namespace MachineGridPlanner.Core.Tests.Search
             Assert.False(pool.Candidates[1].LocationKnown);
         }
 
-        // The player can choose not to take a module out of the machine it sits in; one lying elsewhere is always used
+        // The player can leave out every shortlisted module that sits in another machine; ones lying elsewhere are always used
         [Fact]
-        public void ModulesKeptInTheirMachineAreLeftOut()
+        public void ModulesInOtherMachinesCanBeLeftOut()
         {
             var items = Find(Ordinary).Take(3).ToArray();
             var bag = new Bag(Decoder);
             foreach (var i in items) bag.Toggle(i, "Shelf");
             CurrentItem? Lookup(long uid) =>
                 uid == items[0].UniqueId ? new CurrentItem(items[0], "Base > Furnace 2", stuckInMachine: false, inMachine: true)
-                : uid == items[1].UniqueId ? new CurrentItem(items[1], "Base > AgeWell 1", stuckInMachine: false, inMachine: true)
-                : uid == items[2].UniqueId ? new CurrentItem(items[2], "Base > Shelf", stuckInMachine: false)
+                : uid == items[1].UniqueId ? new CurrentItem(items[1], "Base > Shelf", stuckInMachine: false)
                 : (CurrentItem?)null;
-            var kept = new HashSet<long> { items[0].UniqueId!.Value, items[2].UniqueId!.Value };
 
             var everything = CandidatePool.Build(Machine(), bag, Rules, Decoder, Lookup);
             Assert.Equal(new[] { "#1", "#2", "#3" }, everything.Candidates.Select(c => c.Label));
 
-            var pool = CandidatePool.Build(Machine(), bag, Rules, Decoder, Lookup, kept);
-            // #1 stays in Furnace 2; #3 is kept too but lies on a shelf, so there is nothing to keep it in
+            var pool = CandidatePool.Build(Machine(), bag, Rules, Decoder, Lookup, useModulesInOtherMachines: false);
             Assert.Equal(new[] { "#2", "#3" }, pool.Candidates.Select(c => c.Label));
+        }
+
+        // Modules already in this machine are its own, whatever the switch says
+        [Fact]
+        public void ThisMachinesModulesStayCandidates()
+        {
+            var item = Find(Ordinary).First();
+            var bag = new Bag(Decoder);
+            bag.Toggle(item, "Base > Furnace 1");
+            CurrentItem? Lookup(long uid) => new CurrentItem(item, "Base > Furnace 1", stuckInMachine: false, inMachine: true);
+            var pool = CandidatePool.Build(Machine(At(item, 0)), bag, Rules, Decoder, Lookup, useModulesInOtherMachines: false);
+            Assert.Equal("#1", Assert.Single(pool.Candidates).Label);
         }
 
         // Something in the bay that is not a module keeps its cells: the search must not put anything there

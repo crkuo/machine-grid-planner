@@ -39,9 +39,9 @@ namespace MachineGridPlanner.Core.Search
             locked != null && candidate.StartCells != null && candidate.Uid.HasValue && locked.Contains(candidate.Uid.Value);
 
         // Throws ArgumentException when the bay's cells do not make sense (off the bay, overlapping, on a locked cell).
-        // `keptInTheirMachines`: uids the player chose not to take out of the machine they sit in; ignored for one lying elsewhere
+        // `useModulesInOtherMachines` false leaves out every Bag module that sits in another machine's bay
         public static CandidatePool Build(MachineSnapshot machine, Bag bag, MachineRules rules, ModuleDecoder decoder,
-            Func<long, CurrentItem?> currentItemByUid, IReadOnlyCollection<long>? keptInTheirMachines = null)
+            Func<long, CurrentItem?> currentItemByUid, bool useModulesInOtherMachines = true)
         {
             var start = Board.WithLocked(machine.BlockedCells ?? rules.LockedCells(rules.Tier(machine.Name, machine.UpgradeStage)));
             var candidates = new List<Candidate>();
@@ -72,7 +72,7 @@ namespace MachineGridPlanner.Core.Search
                 if (counted.Contains(entry.Uid)) continue;
                 var current = currentItemByUid(entry.Uid);
                 if (current != null && current.StuckInMachine) continue;
-                if (IsKeptInItsMachine(current, entry.Uid, keptInTheirMachines)) continue;
+                if (!useModulesInOtherMachines && IsInAnotherMachine(current)) continue;
                 var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
                 if (module == null || !rules.Fits(module, machine.Name) || rules.IsSpecial(module)) continue;
                 candidates.Add(new Candidate(module, Label(entry.Number, ref machineNumber), entry.Uid, entry.Number,
@@ -81,8 +81,8 @@ namespace MachineGridPlanner.Core.Search
             return new CandidatePool(machine.Name, candidates, start, rules);
         }
 
-        public static bool IsKeptInItsMachine(CurrentItem? current, long uid, IReadOnlyCollection<long>? keptInTheirMachines) =>
-            current != null && current.InMachine && keptInTheirMachines != null && keptInTheirMachines.Contains(uid);
+        // For a Bag module not in this machine (those are counted from the bay first): in some other machine's bay
+        public static bool IsInAnotherMachine(CurrentItem? current) => current != null && current.InMachine;
 
         private static IReadOnlyList<int> CheckedCells(PlacedSnapshot placed)
         {

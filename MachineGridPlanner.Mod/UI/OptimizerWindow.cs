@@ -46,8 +46,8 @@ namespace MachineGridPlanner.Mod.UI
         private readonly Func<Bag?> currentBag;
         private readonly Func<HashSet<long>?> currentLocks;
         private readonly Action saveLocks;
-        private readonly Func<HashSet<long>?> currentKept;
-        private readonly Action saveKept;
+        // Whether shortlisted modules sitting in other machines are candidates: one choice for every save, like the spare key
+        private readonly string useOtherMachinesPref;
         // Wraps every button callback in the mod's endpoint, so a failure is logged and shown instead of lost in Unity's UI code
         private readonly Action<string, Action> endpoint;
 
@@ -91,7 +91,7 @@ namespace MachineGridPlanner.Mod.UI
 
         public OptimizerWindow(string modId, MachineRules rules, ModuleDecoder decoder, SettingsRepository settingsRepo, BagRepository bagRepo,
             IBackgroundRunner runner, Func<Bag?> currentBag, Func<HashSet<long>?> currentLocks, Action saveLocks,
-            Func<HashSet<long>?> currentKept, Action saveKept, Action<string, Action> endpoint, Action<string> log)
+            Action<string, Action> endpoint, Action<string> log)
         {
             this.log = log;
             windowId = modId + ".optimizer";
@@ -103,8 +103,7 @@ namespace MachineGridPlanner.Mod.UI
             this.currentBag = currentBag;
             this.currentLocks = currentLocks;
             this.saveLocks = saveLocks;
-            this.currentKept = currentKept;
-            this.saveKept = saveKept;
+            useOtherMachinesPref = modId + ".use_other_machines";
             this.endpoint = endpoint;
         }
 
@@ -236,7 +235,7 @@ namespace MachineGridPlanner.Mod.UI
             latest = null;
             notice = why;
             var bag = currentBag() ?? new Bag(decoder);
-            pool = CandidatePool.Build(machine, bag, rules, decoder, currentItem, currentKept());
+            pool = CandidatePool.Build(machine, bag, rules, decoder, currentItem, UseOtherMachines);
             currentStats = new BoardStatsCalculator(pool.Candidates.Select(c => c.Module).ToList()).Calculate(pool.Start);
             Rebuild();
         }
@@ -292,6 +291,14 @@ namespace MachineGridPlanner.Mod.UI
             b.AddLabel(bag == null
                 ? Loc.T("bag_not_loaded")
                 : Loc.T("bag_hint"), "bagHint");
+            var inOtherMachines = bag == null ? 0 : CountInOtherMachines(bag);
+            if (showBag && inOtherMachines > 0)
+            {
+                b.BeginRow(4);
+                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", inOtherMachines), UseOtherMachines,
+                    () => SetUseOtherMachines(!UseOtherMachines));
+                b.End();
+            }
             b.BeginRow(4);
             foreach (var (f, name) in Filters) Tab(b, name, filter == f, () => { filter = f; Rebuild(); });
             b.End();
@@ -561,10 +568,8 @@ namespace MachineGridPlanner.Mod.UI
         private sealed class ModuleRow
         {
             public ModuleRow(Module module, string name, string label, string location, bool removable, int? bagNumber, bool placed, string? excluded,
-                Candidate? inMachine, bool locked, long? inOtherMachine = null, bool kept = false)
+                Candidate? inMachine, bool locked)
             {
-                InOtherMachine = inOtherMachine;
-                Kept = kept;
                 InMachine = inMachine;
                 Locked = locked;
                 Module = module;
@@ -590,10 +595,6 @@ namespace MachineGridPlanner.Mod.UI
             // The candidate when the module is in this machine (only those can be locked)
             public Candidate? InMachine { get; }
             public bool Locked { get; }
-            // The uid of a shortlisted module that sits in another machine: the player may leave it there
-            public long? InOtherMachine { get; }
-            // Left in that machine: not a candidate here
-            public bool Kept { get; }
         }
 
         private IEnumerable<ModuleRow> Rows(Bag? bag, Board? best)
@@ -614,11 +615,8 @@ namespace MachineGridPlanner.Mod.UI
                     var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
                     var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
                     var inMachine = index >= 0 && pool.Candidates[index].StartCells != null ? pool.Candidates[index] : null;
-                    var current = currentItem(entry.Uid);
-                    long? inOther = inMachine == null && current != null && current.InMachine && !current.StuckInMachine ? entry.Uid : (long?)null;
-                    var kept = inOther.HasValue && CandidatePool.IsKeptInItsMachine(current, entry.Uid, currentKept());
                     return new ModuleRow(module, GameName(entry.Uid, module), "#" + entry.Number, location, true, entry.Number, placed.Contains(index), why,
-                        inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks), inOther, kept);
+                        inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks));
                 });
             }
             else
@@ -657,15 +655,24 @@ namespace MachineGridPlanner.Mod.UI
             InputsChanged(null);
         }
 
-        // Leave a shortlisted module in the machine it sits in, or let the planner take it out again
-        private void ToggleKept(long uid)
+        private bool UseOtherMachines => PlayerPrefs.GetInt(useOtherMachinesPref, 1) == 1;
+
+        private void SetUseOtherMachines(bool use)
         {
-            var kept = currentKept() ?? throw new InvalidOperationException("The kept modules are not loaded");
-            var nowKept = !kept.Remove(uid);
-            if (nowKept) kept.Add(uid);
-            saveKept();
-            log($"{(nowKept ? "Keeping" : "No longer keeping")} uid {uid} in its machine; {kept.Count} kept");
+            PlayerPrefs.SetInt(useOtherMachinesPref, use ? 1 : 0);
+            log($"Modules in other machines: {(use ? "used" : "not used")}");
             InputsChanged(null);
+        }
+
+        // Shortlisted modules that sit in another machine and could come here (stuck ones never can)
+        private int CountInOtherMachines(Bag bag)
+        {
+            var here = new HashSet<long>(pool.Candidates.Where(c => c.StartCells != null && c.Uid.HasValue).Select(c => c.Uid!.Value));
+            return bag.Entries.Count(e =>
+            {
+                var current = currentItem(e.Uid);
+                return !here.Contains(e.Uid) && CandidatePool.IsInAnotherMachine(current) && !current!.StuckInMachine;
+            });
         }
 
         // The same tests CandidatePool.Build makes, in words
@@ -673,7 +680,7 @@ namespace MachineGridPlanner.Mod.UI
         {
             var current = currentItem(entry.Uid);
             if (current != null && current.StuckInMachine) return Loc.T("why_stuck");
-            if (CandidatePool.IsKeptInItsMachine(current, entry.Uid, currentKept())) return Loc.T("why_kept", LastPart(current!.LocationPath));
+            if (!UseOtherMachines && CandidatePool.IsInAnotherMachine(current)) return Loc.T("why_other_machines_off", LastPart(current!.LocationPath));
             var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
             if (module == null) return Loc.T("why_not_module");
             if (!rules.Fits(module, machine.Name)) return Loc.T("why_not_fit");
@@ -726,11 +733,6 @@ namespace MachineGridPlanner.Mod.UI
             {
                 var uid = row.InMachine.Uid.Value;
                 Button(b, row.Locked ? Loc.T("button_unlock") : Loc.T("button_lock"), () => ToggleLock(uid), null, RowButton);
-            }
-            if (row.InOtherMachine.HasValue)
-            {
-                var uid = row.InOtherMachine.Value;
-                Button(b, row.Kept ? Loc.T("button_use") : Loc.T("button_keep"), () => ToggleKept(uid), null, RowButton);
             }
             if (row.Removable && row.BagNumber.HasValue)
             {
@@ -785,10 +787,8 @@ namespace MachineGridPlanner.Mod.UI
         private void RemoveFromBag(int number)
         {
             var bag = currentBag() ?? throw new InvalidOperationException("The Bag is not loaded");
-            var uid = bag.Entries.First(e => e.Number == number).Uid;
             bag.Remove(number);
             bagRepo.Save(bag);
-            ForgetKept(new[] { uid });
             InputsChanged(null);
         }
 
@@ -803,19 +803,9 @@ namespace MachineGridPlanner.Mod.UI
                 return;
             }
             clearArmedUntil = -1f;
-            var uids = bag.Entries.Select(e => e.Uid).ToList();
             foreach (var number in bag.Entries.Select(e => e.Number).ToList()) bag.Remove(number);
             bagRepo.Save(bag);
-            ForgetKept(uids);
             InputsChanged(Loc.T("bag_cleared"));
-        }
-
-        private void ForgetKept(IEnumerable<long> uids)
-        {
-            var kept = currentKept() ?? throw new InvalidOperationException("The kept modules are not loaded");
-            var changed = false;
-            foreach (var uid in uids) changed |= kept.Remove(uid);
-            if (changed) saveKept();
         }
 
         private void Tab(CustomUIBuilder b, string text, bool selected, Action onClick)
