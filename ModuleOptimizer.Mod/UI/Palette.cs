@@ -14,6 +14,8 @@ namespace ModuleOptimizer.Mod.UI
         public static readonly Color Text = Hex(0xE0DAD5);
         public static readonly Color Dim = Hex(0xB3CBC2);
         public static readonly Color Warn = Hex(0xC47959);
+        // The light inner edge of the design's inset frames (layout-design.png)
+        public static readonly Color Edge = Hex(0x76646F);
 
         // Toned-down module colours, as the website draws them
         public static Color Of(ModuleColor color) => color switch

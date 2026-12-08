@@ -309,6 +309,22 @@ namespace ModuleOptimizer.Mod.UI
                 if (scroll.verticalScrollbar == null) continue;
                 var bar = (RectTransform)scroll.verticalScrollbar.transform;
                 bar.sizeDelta = new Vector2(ScrollbarWidth, bar.sizeDelta.y);
+                // A dark track, a light handle, and a line between the list and the bar
+                var track = scroll.verticalScrollbar.GetComponent<UnityEngine.UI.Image>();
+                if (track != null) track.color = Palette.LockedCell;
+                var handle = scroll.verticalScrollbar.handleRect != null ? scroll.verticalScrollbar.handleRect.GetComponent<UnityEngine.UI.Image>() : null;
+                if (handle != null) handle.color = Palette.Dim;
+                var divider = new GameObject("divider", typeof(RectTransform), typeof(UnityEngine.UI.Image));
+                divider.transform.SetParent(bar, false);
+                var line = (RectTransform)divider.transform;
+                line.anchorMin = new Vector2(0f, 0f);
+                line.anchorMax = new Vector2(0f, 1f);
+                line.pivot = new Vector2(1f, 0.5f);
+                line.sizeDelta = new Vector2(2f, 0f);
+                line.anchoredPosition = new Vector2(-3f, 0f);
+                var lineImage = divider.GetComponent<UnityEngine.UI.Image>();
+                lineImage.color = Palette.Edge;
+                lineImage.raycastTarget = false;
             }
         }
 
