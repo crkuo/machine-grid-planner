@@ -8,6 +8,7 @@ namespace ModuleOptimizer.Mod.UI
         private const float Seconds = 2.5f;
         private readonly string windowId;
         private float closeAt = -1f;
+        private const float TitleScale = 0.6f;
 
         public Toast(string modId) => windowId = modId + ".toast";
 
@@ -24,6 +25,14 @@ namespace ModuleOptimizer.Mod.UI
             // Every window gets the frame's close cross; a message that closes by itself has no use for it
             var cross = window?.frame?.closeButton;
             if (cross != null) cross.gameObject.SetActive(false);
+            // The frame's title is a window heading, too big over a one-line message: a small, dim label instead
+            var title = window?.frame?.titleText;
+            if (title != null)
+            {
+                title.enableAutoSizing = false;
+                title.fontSize = Mathf.Round(title.fontSize * TitleScale);
+                title.color = Palette.Dim;
+            }
             closeAt = Time.unscaledTime + Seconds;
         }
 
