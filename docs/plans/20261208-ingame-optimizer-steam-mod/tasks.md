@@ -3,11 +3,11 @@
 ## Step 0 — 實測遊戲 API 與平台邊界（spike，不屬於 TDD）
 - [x] a：確認遊戲是 Mono 還是 IL2CPP，記下 Managed 資料夾的路徑
 - [x] b：記下遊戲內建 Newtonsoft.Json 的版本
-- [ ] c：用 F9 debug 按鈕印出 GameItem 的欄位（uniqueId、identifier、形狀、標籤、上層容器）
+- [x] c：用 F9 debug 按鈕印出 GameItem 的欄位（uniqueId、identifier、形狀、標籤、上層容器）
 - [ ] d：用 `MachineHelper.GetModuleInv` 讀出機器內模組的格位、方向和擴充階段，和網站匯入同一個存檔的結果比對
-- [ ] e：同時開 1、2、4、8 個 `RunInBackground` 純計算工作，各自計時
+- [x] e：同時開 1、2、4、8 個 `RunInBackground` 純計算工作，各自計時
 - [ ] f：用 `mod-scan` 確認讀 CPU 核心數會不會被擋
-- [ ] g：實測滾輪按下、M 不會觸發遊戲本身的操作（程式碼已查過，見 `docs/game-api.md`）
+- [x] g：實測滾輪按下、M 不會觸發遊戲本身的操作（程式碼已查過，見 `docs/game-api.md`）
 - [ ] h：用 `CustomUIManager` 做 7×5 彩色盤面的雛形
 - [ ] i：最小模組 `mod-scan` 不需要任何權限
 - [ ] 把以上結論寫進 `docs/game-api.md`，判斷要不要繼續
