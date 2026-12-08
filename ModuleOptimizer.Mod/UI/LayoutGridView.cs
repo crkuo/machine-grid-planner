@@ -48,6 +48,8 @@ namespace ModuleOptimizer.Mod.UI
             {
                 view.cells[c] = window.Get(CellId(c)).image;
                 var cell = c;
+                // The game's plain images ignore the mouse (they are decoration); these cells are clicked
+                view.cells[c].raycastTarget = true;
                 var button = view.cells[c].gameObject.AddComponent<Button>();
                 button.transition = Selectable.Transition.None;
                 button.onClick.AddListener(() =>

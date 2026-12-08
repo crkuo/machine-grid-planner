@@ -411,6 +411,7 @@ namespace ModuleOptimizer.Mod.UI
         // A click on the board: lock or unlock the module, if it is one of this machine's
         private void ModuleClicked(int index)
         {
+            log($"Board click on {pool.Candidates[index].Label}");
             var candidate = pool.Candidates[index];
             if (candidate.StartCells != null && candidate.Uid.HasValue) { ToggleLock(candidate.Uid.Value); return; }
             notice = $"{candidate.Label} 還不在這台機器裡，只能鎖定機器裡的模組";
@@ -421,8 +422,10 @@ namespace ModuleOptimizer.Mod.UI
         private void ToggleLock(long uid)
         {
             var locks = currentLocks() ?? throw new InvalidOperationException("The locks are not loaded");
-            if (!locks.Remove(uid)) locks.Add(uid);
+            var nowLocked = !locks.Remove(uid);
+            if (nowLocked) locks.Add(uid);
             saveLocks();
+            log($"{(nowLocked ? "Locked" : "Unlocked")} uid {uid} in {machine.Name}; {locks.Count} locked");
             InputsChanged(null);
         }
 
