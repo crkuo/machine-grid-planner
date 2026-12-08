@@ -15,6 +15,8 @@ namespace ModuleOptimizer.Mod.UI
     public sealed class LayoutGridView
     {
         public const float CellSize = 68f;
+        // The layout-only window's smaller board
+        public const float OverlayCellSize = 52f;
         private const float Gap = 2f;
         private readonly Image[] cells = new Image[Board.CellCount];
         private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[Board.CellCount];
@@ -31,17 +33,17 @@ namespace ModuleOptimizer.Mod.UI
 
         private LayoutGridView() { }
 
-        public static void Build(CustomUIBuilder builder)
+        public static void Build(CustomUIBuilder builder, float cellSize = CellSize)
         {
-            builder.BeginGrid(Board.Width, CellSize, CellSize, Gap);
-            for (var c = 0; c < Board.CellCount; c++) builder.AddImage((Sprite)null!, CellSize, CellSize, CellId(c));
+            builder.BeginGrid(Board.Width, cellSize, cellSize, Gap);
+            for (var c = 0; c < Board.CellCount; c++) builder.AddImage((Sprite)null!, cellSize, cellSize, CellId(c));
             builder.End();
         }
 
         /* After the window is shown: find the cells and give each a label in the window's own font. `onModuleClicked` gets the index
          * (into the candidates) of the module whose cell was clicked
          */
-        public static LayoutGridView Bind(CustomUIWindow window, TMP_FontAsset font, System.Action<int> onModuleClicked)
+        public static LayoutGridView Bind(CustomUIWindow window, TMP_FontAsset font, System.Action<int> onModuleClicked, float cellSize = CellSize)
         {
             var view = new LayoutGridView();
             for (var c = 0; c < Board.CellCount; c++)
@@ -66,7 +68,7 @@ namespace ModuleOptimizer.Mod.UI
                 rect.offsetMax = Vector2.zero;
                 var text = go.AddComponent<TextMeshProUGUI>();
                 text.font = font;
-                text.fontSize = 22;
+                text.fontSize = Mathf.Round(cellSize * 0.32f);
                 text.alignment = TextAlignmentOptions.Center;
                 text.color = Palette.CellText;
                 text.raycastTarget = false;

@@ -36,6 +36,7 @@ namespace ModuleOptimizer.Mod.UI
         private const float UpdateEvery = 0.1f;
 
         private readonly string windowId;
+        private readonly LayoutOverlay overlay;
         private readonly MachineRules rules;
         private readonly ModuleDecoder decoder;
         private readonly SettingsRepository settingsRepo;
@@ -80,6 +81,7 @@ namespace ModuleOptimizer.Mod.UI
         {
             this.log = log;
             windowId = modId + ".optimizer";
+            overlay = new LayoutOverlay(modId);
             this.rules = rules;
             this.decoder = decoder;
             this.settingsRepo = settingsRepo;
@@ -124,6 +126,22 @@ namespace ModuleOptimizer.Mod.UI
             result = latest.Best != null ? latest : null;
             notice = result == null ? "沒有找到可行的版面" : null;
             Rebuild();
+        }
+
+        // The board alone in a see-through window, showing what this window shows (optimized or current)
+        private void ToggleOverlay()
+        {
+            var shown = Shown;
+            var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
+            overlay.Toggle($"版面 · {machine.Name}", board, pool.Candidates, LockedIndexes());
+            Rebuild();
+        }
+
+        // Loading another save: the overlay's board belongs to the old one
+        public void CloseAll()
+        {
+            Close();
+            overlay.Close();
         }
 
         public void Close()
@@ -202,6 +220,8 @@ namespace ModuleOptimizer.Mod.UI
             Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
             Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
             b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "點盤面上的模組可鎖定／解鎖", "boardNote");
+            b.AddFlexibleSpace();
+            Tab(b, "浮動版面", overlay.IsOpen, () => endpoint("overlay", ToggleOverlay));
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
@@ -251,6 +271,7 @@ namespace ModuleOptimizer.Mod.UI
             }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
             grid.Show(board, pool.Candidates, LockedIndexes());
+            overlay.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
             window.Get("stop").SetInteractable(search != null);
             window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
@@ -413,6 +434,7 @@ namespace ModuleOptimizer.Mod.UI
             if (progress.Best != null && showOptimized)
             {
                 grid!.Show(progress.Best, pool.Candidates, LockedIndexes());
+                overlay.Show(progress.Best, pool.Candidates, LockedIndexes());
                 ShowValues(progress.Stats);
                 window!.Get("boardNote").SetText("點盤面上的模組可鎖定／解鎖");
             }

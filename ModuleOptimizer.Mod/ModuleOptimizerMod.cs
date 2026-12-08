@@ -83,7 +83,7 @@ namespace ModuleOptimizer.Mod
             ModHook.OnGameLoadedInit -= OnGameLoaded;
             ModHelper.RemoveGameOptions(Id);
             toast.Close();
-            optimizer.Close();
+            optimizer.CloseAll();
             if (host != null) UnityEngine.Object.Destroy(host);
             bag = null;
             locks = null;
@@ -92,7 +92,7 @@ namespace ModuleOptimizer.Mod
 
         private void OnGameLoaded() => Endpoint("load", () =>
         {
-            optimizer.Close();
+            optimizer.CloseAll();
             bag = null;
             locks = null;
             bag = bags.Load();
@@ -102,6 +102,8 @@ namespace ModuleOptimizer.Mod
 
         private void OnKey()
         {
+            var selected = GameSelection.Items();
+            if (selected.Count > 0) { AddSelectionToBag(selected); return; }
             var item = HoverTracker.ItemUnderMouse();
             if (item != null && IsSupportedMachine(item)) { OpenMachine(item); return; }
             // Storage and machines the rules do not cover (a tape player) have a grid too, but nothing to optimize
@@ -109,6 +111,27 @@ namespace ModuleOptimizer.Mod
             if (item != null) { ToggleBag(item); return; }
             var machine = HoverTracker.WindowOwnerUnderMouse(IsSupportedMachine);
             if (machine != null) OpenMachine(machine);
+        }
+
+        // A box selection goes into the Bag in one go: only adds (a module already in the Bag stays), non-modules are skipped
+        private void AddSelectionToBag(IReadOnlyList<GameItem> items)
+        {
+            if (bag == null) { toast.Show("Bag 還沒載入（請先載入存檔）"); return; }
+            int added = 0, already = 0, skipped = 0;
+            foreach (var item in items)
+            {
+                if (bag.Contains(item.uniqueId)) { already++; continue; }
+                var action = bag.Toggle(reader.ReadItem(item), reader.LocationPath(item));
+                if (action.Kind == BagActionKind.Added) added++;
+                else skipped++;
+            }
+            if (added > 0)
+            {
+                bags.Save(bag);
+                optimizer.BagChanged();
+            }
+            log.Log($"Bag selection of {items.Count}: {added} added, {already} already in, {skipped} not modules; Bag holds {bag.Entries.Count}");
+            toast.Show($"已加入 {added} 個模組" + (already > 0 ? $"，{already} 個已在 Bag" : "") + (skipped > 0 ? $"，略過 {skipped} 個非模組" : ""));
         }
 
         private bool IsSupportedMachine(GameItem item) => rules.NameOf(item.identifier) != null && reader.HasModuleBay(item);
