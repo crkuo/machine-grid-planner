@@ -375,6 +375,16 @@ Module/interface：`HoverTracker.Hovered`；`InputWatcher` 是模組自己的 Mo
 6. 換一個存檔，看到的是另一份 Bag。
 7. 玩家正在設定按鍵時（`SuppressHotkeys`），滾輪和備用鍵都沒有反應。
 
+**實作結果（2026-12-08，第 15–17 步一起做，遊戲內驗證待做）：**
+- 檔案和計畫不同的地方：`Input/` 改名 `Controls/`（命名空間 `ModuleOptimizer.Mod.Input` 會蓋掉 Unity 的 `Input`）；`HoverTracker` 放在 `Game/`，不是在按鍵當下以外記住任何東西，而是提供 `ItemUnderMouse()` 和 `WindowOwnerUnderMouse()`（第 0 步第四輪的做法）。
+- `ModuleOptimizerMod` 是唯一的 endpoint：按鍵處理、`OnGameLoadedInit`、F9 按鈕在這裡 catch，完整例外寫進 ModLog，訊息顯示在 Toast。
+- 備用鍵的值由模組自己存在 `PlayerPrefs`（官方文件：「You own the value」）。
+- 存檔的 Bag 讀不出來時，`bag` 保持 null、拒絕加入，避免把存檔裡的 Bag 蓋掉。
+- 第 16 步的 `DumpCrossCheckTests` 用 `Support/SaveFileItems` 讀存檔（照網站 `readSaveInventory` 的做法）；用第 13 號存檔自己做成的假 dump 跑過一次，163 個模組全部一致，確認對照程式本身沒問題。
+- 第 18 步之前，滑鼠停在機器上按鍵只顯示「機器名稱：機器內 N 個物品」並寫記錄。
+- F9 另有「Module Optimizer: scan」，把掃描報告寫進記錄。
+- 部署：`scratch/win/deploy-mod.sh`（不提交）建置後用 scp 放進遊戲的 `Mods/ModuleOptimizer/`。
+
 ## Step 18 — 視窗與設定（OptimizerWindow、SettingsRepository）
 
 File(s)：`ModuleOptimizer.Mod/UI/OptimizerWindow.cs`、`ModuleOptimizer.Mod/UI/LayoutGridView.cs`、`ModuleOptimizer.Mod/Storage/SettingsRepository.cs`

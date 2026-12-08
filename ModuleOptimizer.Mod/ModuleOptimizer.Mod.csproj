@@ -5,6 +5,10 @@
     <RootNamespace>ModuleOptimizer.Mod</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- The game loads the mod from its folder: manifest.xml beside the two DLLs -->
+    <None Include="manifest.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\ModuleOptimizer.Core\ModuleOptimizer.Core.csproj" />
   </ItemGroup>
   <ItemGroup Condition="'$(HasGame)' == 'true'">
