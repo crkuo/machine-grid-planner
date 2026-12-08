@@ -46,7 +46,7 @@
 
 ## 機器的模組格子
 
-- `MachineHelper.GetModuleInv(machine)` 回傳 `GameGridInventory`；`childItems` 是格子裡的物品。
+- `MachineHelper.GetModuleInv(machine)` 回傳 `GameGridInventory`；`childItems` 是格子裡的物品。**注意：** 它把 `GetBodyStorage(item, 1)` 直接轉型成 `GameGridInventory`，對第二個儲存格不是格子的物品會丟 `InvalidCastException`（第 15–17 步實測，F9 dump 走訪所有物品時發生）。模組改用 `MachineHelper.GetBodyStorage(item, 1) as GameGridInventory`。
 - 每件物品佔的格子：在 `modifiedShape.minX..maxX`、`minY..maxY` 範圍內，`modifiedShape.Get(x, y) != 0` 的格子。這樣直接得到 `PlacedSnapshot.Cells`，不用自己算旋轉。
 - 擴充階段：機器的標籤 `MODULE_UPGRADE_STAGE_INT`（0、1、2）。格子本身的形狀在 `GameGridInventory.inventoryShape`。遊戲用的三組封鎖格（`"1"` 代表封鎖）：
   - 階段 0：`10000010001000001110000010001000001`（封鎖 0、6、10、16、17、18、24、28、34）

@@ -37,7 +37,7 @@ namespace ModuleOptimizer.Mod.Game
         // Null when the item has no module bay
         public MachineSnapshot? ReadMachine(GameItem machine)
         {
-            var bay = MachineHelper.GetModuleInv(machine);
+            var bay = ModuleBay(machine);
             if (bay == null) return null;
             var placed = new List<PlacedSnapshot>();
             foreach (var child in bay.childItems)
@@ -45,7 +45,12 @@ namespace ModuleOptimizer.Mod.Game
             return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed);
         }
 
-        public bool HasModuleBay(GameItem item) => MachineHelper.GetModuleInv(item) != null;
+        public bool HasModuleBay(GameItem item) => ModuleBay(item) != null;
+
+        /* MachineHelper.GetModuleInv casts the second body storage to a grid without checking, and throws on the many items whose second
+         * storage is something else; this is the same lookup with the cast checked
+         */
+        private static GameGridInventory? ModuleBay(GameItem item) => MachineHelper.GetBodyStorage(item, 1) as GameGridInventory;
 
         // Where the item sits, outermost first, e.g. "超科技儲藏區 > 3D打印机"
         public string LocationPath(GameItem item)
