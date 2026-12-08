@@ -119,6 +119,8 @@ namespace MachineGridPlanner.Mod.UI
             compact = false;
             filter = CardFilter.All;
             InputsChanged(null);
+            var bag = currentBag();
+            if (bag != null) log($"Shortlist: {bag.Entries.Count} modules, {CountInOtherMachines(bag)} in other machines");
         }
 
         // The Bag changed outside the window (the wheel on a module): its candidates are rebuilt, and a running search is stopped
@@ -292,7 +294,7 @@ namespace MachineGridPlanner.Mod.UI
                 ? Loc.T("bag_not_loaded")
                 : Loc.T("bag_hint"), "bagHint");
             var inOtherMachines = bag == null ? 0 : CountInOtherMachines(bag);
-            if (showBag && inOtherMachines > 0)
+            if (showBag && bag != null && bag.Entries.Count > 0)
             {
                 b.BeginRow(4);
                 Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", inOtherMachines), UseOtherMachines,
