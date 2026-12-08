@@ -54,6 +54,6 @@ This produces `dist/MachineGridPlanner/` with `manifest.xml`, both DLLs, `Textur
 
 Upload follows the official guide's "Publishing with steamcmd", on a Windows PC that has the game:
 
-1. Copy `dist/MachineGridPlanner` to Windows. Copy `build/workshop.vdf.template` to `machine_grid_planner.vdf`, replace `{{CONTENT_FOLDER}}` with that folder's full path (with doubled backslashes) and `{{CHANGE_NOTE}}` with this version's notes.
+1. Copy `dist/MachineGridPlanner` to Windows. Copy `build/workshop.vdf.template` to `machine_grid_planner.vdf`, replace `{{CONTENT_FOLDER}}` with that folder's full path (with doubled backslashes), `{{PREVIEW_FILE}}` with the full path of `docs/images/workshop/banner.gif` copied next to it (the Workshop banner, at most 1 MB) and `{{CHANGE_NOTE}}` with this version's notes. The description shows the step GIFs from `docs/images/workshop/` on GitHub, so push them before uploading.
 2. `steamcmd +login <account> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
 3. The item is published as Workshop item `3852933363`, and the template already carries that id in `publishedfileid`, so running the command updates that item instead of creating a new one. `visibility` is `2` (hidden) in the template; use `0` for public.
