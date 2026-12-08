@@ -309,6 +309,14 @@ namespace ModuleOptimizer.Mod.UI
                 if (scroll.verticalScrollbar == null) continue;
                 var bar = (RectTransform)scroll.verticalScrollbar.transform;
                 bar.sizeDelta = new Vector2(ScrollbarWidth, bar.sizeDelta.y);
+                // Rows flush with the frame on the left, and up to the bar on the right (the official view pads both sides)
+                if (scroll.viewport != null)
+                {
+                    scroll.viewport.offsetMin = new Vector2(0f, scroll.viewport.offsetMin.y);
+                    scroll.viewport.offsetMax = new Vector2(-(ScrollbarWidth + 6f), scroll.viewport.offsetMax.y);
+                }
+                var rows = scroll.content != null ? scroll.content.GetComponent<UnityEngine.UI.VerticalLayoutGroup>() : null;
+                if (rows != null) rows.padding = new RectOffset(0, 0, rows.padding.top, rows.padding.bottom);
                 // A dark track, a light handle, and a line between the list and the bar
                 var track = scroll.verticalScrollbar.GetComponent<UnityEngine.UI.Image>();
                 if (track != null) track.color = Palette.LockedCell;
