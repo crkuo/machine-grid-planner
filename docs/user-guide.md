@@ -53,7 +53,7 @@ A short message near the bottom of the screen confirms each action, for example 
 The shortlist is your list of modules the planner may use, on top of the ones already in the machine. Add modules from your backpack, storage, or other machines.
 
 - **Numbers.** Each module gets a number (#1, #2…) that stays the same while it's on the shortlist, so you can find it on the board. A new module takes the smallest free number.
-- **Modules in other machines.** A switch above the list shows how many shortlisted modules sit in other machines: **Modules in other machines (n): used**. Click it to change it to **not used**, and the planner leaves every other machine alone, using only modules from storage, your backpack and this machine. Click again to use them. The choice applies to every save.
+- **Modules in other machines.** A switch below the stats table shows how many shortlisted modules sit in other machines: **Modules in other machines (n): used**. Click it to change it to **not used**, and the planner leaves every other machine alone, using only modules from storage, your backpack and this machine. Click again to use them. The choice applies to every save.
 - **One shortlist per save.** Each save slot has its own shortlist.
 - **Saving.** The shortlist is saved when the game saves at night. If you quit without sleeping, changes since your last save are lost, the same as the rest of that day's progress.
 
@@ -71,7 +71,9 @@ The shortlist is your list of modules the planner may use, on top of the ones al
    - **Off:** ignore this stat. Its **Target** and **Rank** boxes turn dark.
 
    **Rank** decides which stats matter most when they compete: 1 comes first. Settings are kept for each type of machine and shared by all your saves. Machine types you haven't changed start with sensible defaults.
-6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now. Below them, the **Modules in other machines** switch decides whether the planner may use them (see [Your shortlist](#your-shortlist)).
+
+   Under the table, the **Modules in other machines** switch decides whether the planner may take shortlisted modules out of other machines (see [Your shortlist](#your-shortlist)).
+6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now.
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**). Special modules are the ones only certain machines take, such as the Furnace's Junk Processing and Blast modules, the Alarm Transmitter, and the Hydroponic, DNA Manipulator, 3D Printer and Evaporator modules. One already in a machine stays in it; a shortlisted one is used when you open a machine that takes it.
 8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist. In the **In this machine** tab, the button is **Lock** or **Unlock**.
 9. **Modules the planner can't use.** The row says why in orange, for example "Stuck in another machine". See [Messages you may see](#messages-you-may-see).

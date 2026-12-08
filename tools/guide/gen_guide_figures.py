@@ -230,7 +230,7 @@ def controls(out):
 
 def planner_window(out):
     fig = Figure()
-    X, Y, W, H = 50, 30, 1100, 690
+    X, Y, W, H = 50, 30, 1100, 720
     fig.window(X, Y, W, H, "Machine Grid Planner · Furnace")
     fig.text(X + 14, Y + 42, 700, 24, "Hyper-tech Storage > Furnace · upgrade level 2 · 9 candidate modules", 14, DIM)
     fig.tab(X + 14, Y + 74, 100, 30, "Optimized", True)
@@ -260,12 +260,11 @@ def planner_window(out):
     fig.tab(rx, Y + 74, 120, 30, "Shortlist (6)", True)
     fig.tab(rx + 126, Y + 74, 170, 30, "In this machine (1)", False)
     fig.text(rx, Y + 112, 560, 24, "Wheel-click a module to shortlist it · saved when you sleep", 14, DIM)
-    fig.tab(rx, Y + 144, 300, 28, "Modules in other machines (1): used", True, 13)
     for label, dx, w in [("All", 0, 44), ("Performance", 50, 110), ("Quality", 166, 76), ("Efficiency", 248, 92),
                          ("Special", 346, 76), ("Placed", 428, 70)]:
-        fig.tab(rx + dx, Y + 180, w, 28, label, label == "All", 13)
-    ly = Y + 218
-    fig.rect(rx, ly, 586, 336, PANEL, EDGE)
+        fig.tab(rx + dx, Y + 144, w, 28, label, label == "All", 13)
+    ly = Y + 182
+    fig.rect(rx, ly, 586, 372, PANEL, EDGE)
     items = [("#1", "Performance Module", "In Storage", "+16 / 0 / 0", "red", [(0, 0), (1, 0), (2, 0), (1, 1)], False),
              ("#2", "Refining Module", "In Storage", "-10 / +31 / -18", "yellow", [(0, 0), (1, 0), (1, 1), (1, 2)],
               False),
@@ -284,14 +283,15 @@ def planner_window(out):
         fig.button(rx + 474, iy + 14, 84, 32, "Remove", 13)
     fig.rect(rx + 572, ly + 6, 8, 120, "#C9C4C0", rounded=4)
 
-    sy = Y + 600
+    fig.tab(X + 14, ty + 140, 330, 28, "Modules in other machines (1): used", True, 13)
+    sy = Y + 630
     fig.text(X + 14, sy, 480, 26, "Searching: 48,210 layouts checked · 3 searches in the background", 13)
     fig.rect(X + 500, sy + 4, 586, 16, LOCKED, EDGE)
     fig.rect(X + 502, sy + 6, 360, 12, MINT)
     fig.text(X + 500, sy + 22, 300, 20, "Stops by itself when this bar fills", 11, DIM)
-    fig.button(X + 14, Y + 640, 110, 34, "Restart", 14)
-    fig.button(X + 132, Y + 640, 80, 34, "Stop", 14)
-    fig.button(X + W - 144, Y + 640, 130, 34, "Clear shortlist…", 14)
+    fig.button(X + 14, Y + 670, 110, 34, "Restart", 14)
+    fig.button(X + 132, Y + 670, 80, 34, "Stop", 14)
+    fig.button(X + W - 144, Y + 670, 130, 34, "Clear shortlist…", 14)
 
     # Numbered callouts, explained in the guide
     fig.badge(X - 40, Y + 8, 1)
@@ -300,12 +300,12 @@ def planner_window(out):
     fig.badge(X - 40, by + 2 * cell + 16, 4)
     fig.badge(X - 40, ty + 60, 5)
     fig.badge(rx + 300, Y + 76, 6)
-    fig.badge(rx + 504, Y + 180, 7)
+    fig.badge(rx + 504, Y + 144, 7)
     fig.badge(X + W + 12, ly + 24, 8)
     fig.badge(X + W + 12, ly + 6 + 4 * 65 + 14, 9)
     fig.badge(X + W + 12, sy, 10)
-    fig.badge(X - 40, Y + 643, 11)
-    fig.badge(X + W + 12, Y + 643, 12)
+    fig.badge(X - 40, Y + 673, 11)
+    fig.badge(X + W + 12, Y + 673, 12)
     fig.save(out, "planner-window")
 
 

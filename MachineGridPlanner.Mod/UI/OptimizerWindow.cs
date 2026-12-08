@@ -282,6 +282,13 @@ namespace MachineGridPlanner.Mod.UI
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
+            if (bag != null && bag.Entries.Count > 0)
+            {
+                b.BeginRow(4);
+                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", CountInOtherMachines(bag)), UseOtherMachines,
+                    () => SetUseOtherMachines(!UseOtherMachines));
+                b.End();
+            }
             b.End();
 
             // Right: the Bag and the machine's own modules
@@ -293,14 +300,6 @@ namespace MachineGridPlanner.Mod.UI
             b.AddLabel(bag == null
                 ? Loc.T("bag_not_loaded")
                 : Loc.T("bag_hint"), "bagHint");
-            var inOtherMachines = bag == null ? 0 : CountInOtherMachines(bag);
-            if (showBag && bag != null && bag.Entries.Count > 0)
-            {
-                b.BeginRow(4);
-                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", inOtherMachines), UseOtherMachines,
-                    () => SetUseOtherMachines(!UseOtherMachines));
-                b.End();
-            }
             b.BeginRow(4);
             foreach (var (f, name) in Filters) Tab(b, name, filter == f, () => { filter = f; Rebuild(); });
             b.End();
@@ -339,6 +338,7 @@ namespace MachineGridPlanner.Mod.UI
                 {
                     window.Get("priority" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
                 }
+                else FlattenDropdown(window.Get("priority" + stat));
             }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
             grid.Show(board, pool.Candidates, LockedIndexes());
@@ -398,6 +398,29 @@ namespace MachineGridPlanner.Mod.UI
             }
             b.AddLabel("", "targets");
         }
+
+        /* The official dropdown draws its arrow on a darker square a little taller than the field, which sticks out of the table row.
+         * Only the field's own background is kept; the list it opens (the template) is left as the game draws it
+         */
+        private void FlattenDropdown(CustomUIElement element)
+        {
+            var dropdown = element.dropdown ?? throw new InvalidOperationException("The priority field has no dropdown");
+            var hidden = new List<string>();
+            foreach (var image in element.root.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            {
+                if (image.gameObject == element.root || image.gameObject == dropdown.gameObject) continue;
+                if (dropdown.template != null && image.transform.IsChildOf(dropdown.template)) continue;
+                image.enabled = false;
+                hidden.Add(image.gameObject.name);
+            }
+            if (!loggedDropdown)
+            {
+                loggedDropdown = true;
+                log($"Dropdown {element.root.name}: field on {dropdown.gameObject.name}; hid {string.Join(", ", hidden)}");
+            }
+        }
+
+        private bool loggedDropdown;
 
         // The official scroll view's bar is as thick as a button; the module list wants a slim one
         private const float ScrollbarWidth = 10f;
