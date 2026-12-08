@@ -261,10 +261,10 @@ namespace ModuleOptimizer.Mod.UI
                 b.End();
                 b.AddInput("—", settings.Targets[stat]?.ToString(CultureInfo.InvariantCulture) ?? "",
                     text => endpoint("target", () => SetTarget(stat, text)), "target" + stat);
-                b.Last.SetPreferredSize(90, 30);
+                b.Last.SetFixedWidth(90);
                 b.AddDropdown(new[] { "1", "2", "3" }, Math.Min(settings.Priority[stat], 3) - 1,
                     index => endpoint("priority", () => SetPriority(stat, index + 1)), "priority" + stat);
-                b.Last.SetPreferredSize(70, 30);
+                b.Last.SetFixedWidth(64);
                 b.End();
             }
             b.AddLabel("", "targets");
@@ -383,19 +383,15 @@ namespace ModuleOptimizer.Mod.UI
             b.AddImage((Sprite)null!, ShapeIcon.Size, ShapeIcon.Size, iconId);
             Cell(b, row.Label, 40);
             b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
-            b.BeginColumn(0);
-            b.AddLabel(row.Module.DisplayName);
-            var note = !row.Fits ? "不能放進這台機器"
-                : row.Location != machine.LocationPath ? "在 " + LastPart(row.Location)
+            // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
+            var note = !row.Fits ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>不能放進這台機器</color>"
+                : row.Location != machine.LocationPath ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>在 {LastPart(row.Location)}</color>"
                 : "";
-            if (note.Length > 0)
-            {
-                b.AddLabel(note);
-                b.Last.SetTextColor(row.Fits ? Palette.Dim : Palette.Warn);
-            }
-            b.End();
+            Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 230);
+            SingleLines(b.Last);
             var s = row.Module.BaseStats;
-            Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 110);
+            Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 140);
+            SingleLines(b.Last);
             if (row.Removable && row.BagNumber.HasValue)
             {
                 var number = row.BagNumber.Value;
@@ -488,6 +484,12 @@ namespace ModuleOptimizer.Mod.UI
         {
             b.AddLabel(text, id!);
             b.Last.SetFixedWidth(width);
+        }
+
+        private static void SingleLines(CustomUIElement label)
+        {
+            label.text.enableWordWrapping = false;
+            label.text.overflowMode = TMPro.TextOverflowModes.Ellipsis;
         }
 
         private string StageText() => machine.UpgradeStage.HasValue ? $"擴充 {machine.UpgradeStage.Value} 次" : "沒有擴充資料";
