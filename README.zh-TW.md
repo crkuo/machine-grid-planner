@@ -2,70 +2,68 @@
 
 [English](README.md) · **繁體中文**
 
-*Probably Stolen* 的遊戲內模組最佳化工具：用遊戲官方的模組載入器，透過 Steam 工作坊發布。在遊戲裡挑模組、對著機器按一個鍵，就能算出最好的擺法，不再需要存檔、匯入網站、再匯出回遊戲。
+*Probably Stolen* 的模組，直接在遊戲裡幫機器找出最好的模組擺法。把想用的模組收進 Bag，打開一台機器，規劃器就會依你重視的屬性算出格子該怎麼擺。之後由你自己照著擺：模組不會搬動你的任何物品。
 
-規則和計分移植自既有的 *Probably Stolen* 模組最佳化網站。網站程式算出的對照資料在 2026-12-08 一次性匯出到 `golden/` 和 `MachineGridPlanner.Core/Data/machine-rules.json` 後就凍結，C# 版必須和它逐項相同。本 repo 不依賴任何網站程式，自己就是規則的標準，網站之後的改動不會自動帶過來。
+![預覽圖](MachineGridPlanner.Mod/preview.png)
 
-## 狀態
+## 安裝
 
-功能已完成並在遊戲 0.46D 實測，尚未發布到 Steam 工作坊。計畫在 [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md)，進度看該資料夾的 `tasks.md`。
+1. 把 `MachineGridPlanner` 資料夾放進遊戲的 `Mods` 資料夾。在 Steam 對 *Probably Stolen* 按右鍵，選 **管理 > 瀏覽本機檔案**，打開 `Mods`（沒有就自己建一個）。
+2. 啟動遊戲，從主選單打開 **Mods**，選 **Machine Grid Planner** 並啟用。
+3. 遊戲要求重新啟動時，重開一次。
 
-## 怎麼用
+第一次打開 Mods 選單時，遊戲會提醒模組可能含有程式碼。這個模組不需要任何特殊權限，遊戲自己的檢查也沒有發現需要申報的項目。
 
-- **加入 Bag：** 滑鼠停在模組上按滾輪（或備用鍵 M，可在遊戲的按鍵設定改）。再按一次移出。框選多個物品後按滾輪，會一次全部加入。
-- **開啟最佳化：** 滑鼠停在機器上、機器視窗的空格子或標題列上按滾輪。
-- **設定：** 每項屬性選自動、目標或關閉，可設目標 % 和優先順序。設定依機器種類保存，所有存檔共用。
-- **鎖定：** 點盤面上的模組或清單的「鎖定」，讓它一定留在這台機器裡。
-- **縮小：** 標題列 ✕ 旁的按鈕把視窗縮成只有盤面的半透明版面，可以疊在機器視窗上照著擺。
-- **只顯示：** 模組不會搬動任何物品。Bag 和鎖定跟著存檔，睡覺存檔時一起保存。
-- 介面跟著遊戲語系，支援英文和中文。
+## 操作
 
-## 結構
+以下操作都要在手上沒拿東西時進行。
 
-| 路徑 | 內容 |
+| 操作 | 結果 |
 |---|---|
-| `MachineGridPlanner.Core/` | 純邏輯，`netstandard2.1`。不參照遊戲、不開執行緒 |
-| `MachineGridPlanner.Core.Tests/` | xUnit 測試，`net8.0`，在 Linux 上也能跑 |
-| `MachineGridPlanner.Mod/` | 遊戲內的部分，參照遊戲的 DLL |
-| `golden/` | 從網站一次性匯出、凍結的對照資料（解析、盤面數值、形狀方向、效能基準） |
-| `tools/diagrams/` | 產生版面設計圖和線框圖的腳本（draw.io） |
-| `tools/icons/` | 畫標題列圖示和工作坊預覽圖的腳本 |
-| `build/` | 打包腳本和工作坊描述檔範本 |
-| `docs/` | 計畫、遊戲 API 實測結論 |
-| `scratch/` | 暫存檔，不提交 |
+| 滑鼠停在模組上，按**滾輪** | 加入 Bag；已經在 Bag 裡就移出 |
+| 框選多個物品後按**滾輪** | 把選取範圍裡的模組全部加入 Bag |
+| 滑鼠停在機器上，按**滾輪** | 打開這台機器的規劃器 |
 
-## 建置
+在機器自己的視窗裡，停在空格子或標題列上也能打開規劃器。**M** 鍵和滾輪的作用一樣，可以在遊戲的按鍵設定裡改，項目叫「Machine Grid Planner：加入 Bag／開啟」。拖曳物品時，滾輪照舊是翻面。
 
-需要 .NET 8 SDK。沒有裝在系統上的話，可以用官方的 [dotnet-install.sh](https://dot.net/v1/dotnet-install.sh) 裝在 repo 裡（`.dotnet/` 不會提交）：
+## 你的 Bag
 
-```bash
-bash dotnet-install.sh --channel 8.0 --install-dir .dotnet --no-path
-export DOTNET_ROOT=$PWD/.dotnet PATH=$PWD/.dotnet:$PATH
+Bag 是規劃器可以使用的模組清單，機器裡原有的模組之外的都從這裡來。背包、倉庫或其他機器裡的模組都可以加入。每個模組會拿到一個編號（#1、#2…），在 Bag 裡時編號不變，方便你在盤面上找到它。
 
-dotnet build
-dotnet test MachineGridPlanner.Core.Tests --filter "Category!=Bench"
-```
+每個存檔有自己的 Bag，在遊戲夜間存檔時一起保存。沒睡覺就離開遊戲的話，上次存檔後對 Bag 的改動會遺失，和那天其他的進度一樣。
 
-`MachineGridPlanner.Mod` 要參照遊戲本身的 DLL，所以要在裝了遊戲的 Windows 電腦上設定 `PS_MANAGED_DIR`，指到 `...\Probably Stolen_Data\Managed`。沒設定時，這個專案只會建出空的 DLL，Core 和測試照常建置。
+## 規劃器視窗
 
-## 平台限制
+**盤面（左側）。** 在 **目前版面**（機器現在的樣子）和 **最佳化後**（找到的最佳擺法）之間切換。機器裡原有的模組標成 M1、M2…，從 Bag 來的標成 #1、#2…。
 
-依官方模組文件（[dragonpan2/probably-stolen-modding](https://github.com/dragonpan2/probably-stolen-modding)），2026-12-10 的遊戲更新起：
+**屬性表（盤面下方）。** 每項屬性（效能、品質、效率）選擇計分方式：
+- **自動：** 盡量拉高。
+- **目標：** 至少達到 **目標 %** 欄填的數字。
+- **關閉：** 不考慮這項屬性。
 
-- 不能自己開執行緒。背景工作改用 `ModHelper.RunInBackground`。
-- 不能用反射存取遊戲以外的型別，也不能用原生程式或動態載入的程式碼。
-- 遊戲內建的函式庫（例如 `Newtonsoft.Json`、`0Harmony`）不能自己另附一份。
+**優先** 決定屬性互相衝突時誰比較重要。設定依機器種類保存，所有存檔共用。沒改過的機器種類會用預設值。
 
-## 發布
+**模組清單（右側）。** **我的 Bag** 列出 Bag 裡的模組，**機器內模組** 列出機器目前裝的模組。篩選按鈕可以依屬性、特殊模組，或最佳擺法用到的模組（**已放入**）縮小清單。**移出** 把模組從 Bag 拿掉。規劃器不能使用某個 Bag 模組時，那一列會寫出原因，例如「卡在其他機器裡，拿不出來」。
 
-```bash
-PS_MANAGED_DIR=/path/to/Probably\ Stolen_Data/Managed build/package.sh
-```
+**鎖定。** 點盤面上的模組，或按清單裡的 **鎖定**，讓它一定留在這台機器。規劃器可能把它移到別的格子，但不會把它拿出來。鎖定的模組有薄荷綠外框。只有機器裡原有的模組可以鎖定。
 
-產出 `dist/MachineGridPlanner/`：`manifest.xml`、兩個 DLL、`Textures/Items/`、`Localization/` 和 `preview.png`。沒有遊戲 DLL 建出的空 DLL 會被拒絕。預覽圖由 `python3 tools/icons/draw_preview.py` 產生。
+**開始最佳化。** 按 **開始最佳化** 開始搜尋。找到更好的擺法時盤面會更新，底部的進度條滿了就會自動停止，也可以按 **停止** 提早結束。改動 Bag 或鎖定會停止搜尋，之後再按一次開始最佳化即可。
 
-上傳依官方文件〈Publishing with steamcmd〉，在有遊戲的 Windows 電腦上：
+**縮小。** 標題列 ✕ 旁的按鈕把視窗縮成只有盤面的半透明版面，可用 **透明度** 滑桿調整。把它疊在機器視窗上照著擺：點擊會穿過盤面，直接作用在底下的遊戲畫面。同一個按鈕可以放大回完整視窗。
 
-1. 把 `dist/MachineGridPlanner` 複製到 Windows，複製 `build/workshop.vdf.template` 成 `machine_grid_planner.vdf`，把 `{{CONTENT_FOLDER}}` 換成那個資料夾的完整路徑（反斜線要寫兩次），`{{CHANGE_NOTE}}` 換成這版的說明。
-2. `steamcmd +login <帳號> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
-3. steamcmd 會把新項目的 id 寫回 `publishedfileid`。保留這個檔，之後更新用同一個檔再跑一次。範本預設 `visibility` 為 `2`（隱藏），測試完再改成 `0`（公開）。
+**清空 Bag…** 清空整個 Bag，要按兩次確認。
+
+## 注意事項
+
+- 模組只顯示擺法，不會移動、新增或刪除任何物品。
+- 介面跟著遊戲語系，支援英文和中文。模組名稱會以建立時的語言顯示，因為遊戲是這樣存在存檔裡的。
+- 在遊戲 0.46D 版測試過。
+
+## 開發者
+
+建置、程式結構和打包說明在 [docs/development.zh-TW.md](docs/development.zh-TW.md)。
+
+## 致謝
+
+- **[Razboy20](https://github.com/Razboy20/probably-stolen-module-optimization)** 改寫的求解器（對擺放位置做反覆區域搜尋）啟發了本模組的搜尋方式。
+- *Probably Stolen* 版權屬於 Questing Goose Studio。這是非官方的玩家自製模組。
