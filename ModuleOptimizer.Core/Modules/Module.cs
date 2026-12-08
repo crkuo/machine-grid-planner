@@ -78,6 +78,9 @@ namespace ModuleOptimizer.Core.Modules
         public bool IsStuck { get; }
         public Stats BaseStats { get; }
 
+        // The same module kept in its machine (the player locked it there)
+        public Module Locked() => new Module(Uid, Shape, Color, DisplayName, Effects, EffectValues, isLocked: true, IsStuck, BaseStats);
+
         // For logs and test messages
         public override string ToString() =>
             $"{DisplayName} ({Shape}, {Color}; {string.Join(", ", System.Linq.Enumerable.Select(Effects, (e, i) => $"{ItemEffects.Name(e)} {EffectValues[i]}"))}; " +

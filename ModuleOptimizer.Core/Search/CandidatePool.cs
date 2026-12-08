@@ -31,8 +31,12 @@ namespace ModuleOptimizer.Core.Search
         // The bay now: a cell holds an index into Candidates
         public Board Start { get; }
 
-        public SearchProblem ToProblem(ObjectiveSettings settings) =>
-            new SearchProblem(Candidates.Select(c => c.Module).ToList(), Start, settings, rules, MachineName);
+        // `locked`: uids the player locked in their machine. Only a module in this machine can be kept in it; other uids are ignored
+        public SearchProblem ToProblem(ObjectiveSettings settings, IReadOnlyCollection<long>? locked = null) =>
+            new SearchProblem(Candidates.Select(c => IsLockedHere(c, locked) ? c.Module.Locked() : c.Module).ToList(), Start, settings, rules, MachineName);
+
+        public static bool IsLockedHere(Candidate candidate, IReadOnlyCollection<long>? locked) =>
+            locked != null && candidate.StartCells != null && candidate.Uid.HasValue && locked.Contains(candidate.Uid.Value);
 
         // Throws ArgumentException when the bay's cells do not make sense (off the bay, overlapping, on a locked cell)
         public static CandidatePool Build(MachineSnapshot machine, Bag bag, MachineRules rules, ModuleDecoder decoder,

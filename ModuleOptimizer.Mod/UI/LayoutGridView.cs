@@ -62,7 +62,8 @@ namespace ModuleOptimizer.Mod.UI
             return view;
         }
 
-        public void Show(Board board, IReadOnlyList<Candidate> candidates)
+        // `locked`: candidate indexes the player locked, outlined in mint all round
+        public void Show(Board board, IReadOnlyList<Candidate> candidates, ICollection<int> locked)
         {
             var cellsOf = new Dictionary<int, List<int>>();
             for (var c = 0; c < Board.CellCount; c++)
@@ -77,7 +78,10 @@ namespace ModuleOptimizer.Mod.UI
             foreach (var pair in cellsOf) labels[Middle(pair.Value)].text = candidates[pair.Key].Label;
             for (var c = 0; c < Board.CellCount; c++)
                 for (var side = 0; side < 4; side++)
+                {
                     edges[c, side].SetActive(board[c] >= 0 && Neighbour(board, c, side) != board[c]);
+                    edges[c, side].GetComponent<Image>().color = board[c] >= 0 && locked.Contains(board[c]) ? Palette.Mint : Palette.CellText;
+                }
         }
 
         private static int Neighbour(Board board, int cell, int side)

@@ -40,6 +40,8 @@ namespace ModuleOptimizer.Mod.UI
         private readonly BagRepository bagRepo;
         private readonly IBackgroundRunner runner;
         private readonly Func<Bag?> currentBag;
+        private readonly Func<HashSet<long>?> currentLocks;
+        private readonly Action saveLocks;
         // Wraps every button callback in the mod's endpoint, so a failure is logged and shown instead of lost in Unity's UI code
         private readonly Action<string, Action> endpoint;
 
@@ -71,7 +73,8 @@ namespace ModuleOptimizer.Mod.UI
         private readonly Action<string> log;
 
         public OptimizerWindow(string modId, MachineRules rules, ModuleDecoder decoder, SettingsRepository settingsRepo, BagRepository bagRepo,
-            IBackgroundRunner runner, Func<Bag?> currentBag, Action<string, Action> endpoint, Action<string> log)
+            IBackgroundRunner runner, Func<Bag?> currentBag, Func<HashSet<long>?> currentLocks, Action saveLocks,
+            Action<string, Action> endpoint, Action<string> log)
         {
             this.log = log;
             windowId = modId + ".optimizer";
@@ -81,6 +84,8 @@ namespace ModuleOptimizer.Mod.UI
             this.bagRepo = bagRepo;
             this.runner = runner;
             this.currentBag = currentBag;
+            this.currentLocks = currentLocks;
+            this.saveLocks = saveLocks;
             this.endpoint = endpoint;
         }
 
@@ -133,7 +138,7 @@ namespace ModuleOptimizer.Mod.UI
             result = null;
             notice = null;
             var workers = Math.Max(1, Math.Min(8, Environment.ProcessorCount - 2));
-            search = ParallelSearch.Start(pool.ToProblem(settings), workers, runner, Environment.TickCount, NowMs());
+            search = ParallelSearch.Start(pool.ToProblem(settings, currentLocks()), workers, runner, Environment.TickCount, NowMs());
             log($"Search started on {machine.Name}: {pool.Candidates.Count} candidates, {workers} workers");
             showOptimized = true;
             Rebuild();
@@ -226,7 +231,7 @@ namespace ModuleOptimizer.Mod.UI
 
             window = b.Show();
             grid = LayoutGridView.Bind(window, window.Get("path").text.font);
-            grid.Show(board, pool.Candidates);
+            grid.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
             window.Get("stop").SetInteractable(search != null);
             window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
@@ -287,7 +292,7 @@ namespace ModuleOptimizer.Mod.UI
         {
             if (progress.Best != null && showOptimized)
             {
-                grid!.Show(progress.Best, pool.Candidates);
+                grid!.Show(progress.Best, pool.Candidates, LockedIndexes());
                 ShowValues(progress.Stats);
                 window!.Get("boardNote").SetText("");
             }
@@ -310,8 +315,11 @@ namespace ModuleOptimizer.Mod.UI
 
         private sealed class ModuleRow
         {
-            public ModuleRow(Module module, string label, string location, bool removable, int? bagNumber, bool placed, bool fits)
+            public ModuleRow(Module module, string label, string location, bool removable, int? bagNumber, bool placed, bool fits,
+                Candidate? inMachine, bool locked)
             {
+                InMachine = inMachine;
+                Locked = locked;
                 Module = module;
                 Label = label;
                 Location = location;
@@ -328,11 +336,15 @@ namespace ModuleOptimizer.Mod.UI
             public int? BagNumber { get; }
             public bool Placed { get; }
             public bool Fits { get; }
+            // The candidate when the module is in this machine (only those can be locked)
+            public Candidate? InMachine { get; }
+            public bool Locked { get; }
         }
 
         private IEnumerable<ModuleRow> Rows(Bag? bag, Board? best)
         {
             var placed = new HashSet<int>();
+            var locks = currentLocks();
             if (best != null)
                 for (var c = 0; c < Board.CellCount; c++)
                     if (best[c] >= 0) placed.Add(best[c]);
@@ -345,15 +357,33 @@ namespace ModuleOptimizer.Mod.UI
                     var index = IndexOf(c => c.BagNumber == entry.Number);
                     var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
                     var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
-                    return new ModuleRow(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), index >= 0);
+                    var inMachine = index >= 0 && pool.Candidates[index].StartCells != null ? pool.Candidates[index] : null;
+                    return new ModuleRow(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), index >= 0,
+                        inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks));
                 });
             }
             else
             {
                 rows = pool.Candidates.Select((c, i) => (c, i)).Where(p => p.c.StartCells != null)
-                    .Select(p => new ModuleRow(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), true));
+                    .Select(p => new ModuleRow(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), true,
+                        p.c, CandidatePool.IsLockedHere(p.c, locks)));
             }
             return rows.Where(Matches);
+        }
+
+        private HashSet<int> LockedIndexes()
+        {
+            var locks = currentLocks();
+            return new HashSet<int>(Enumerable.Range(0, pool.Candidates.Count).Where(i => CandidatePool.IsLockedHere(pool.Candidates[i], locks)));
+        }
+
+        // Lock or unlock a module of this machine: a locked one stays in it, the search only moves it around
+        private void ToggleLock(long uid)
+        {
+            var locks = currentLocks() ?? throw new InvalidOperationException("The locks are not loaded");
+            if (!locks.Remove(uid)) locks.Add(uid);
+            saveLocks();
+            InputsChanged(null);
         }
 
         private int IndexOf(Func<Candidate, bool> match)
@@ -384,7 +414,8 @@ namespace ModuleOptimizer.Mod.UI
             Cell(b, row.Label, 40);
             b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
             // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
-            var note = !row.Fits ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>不能放進這台機器</color>"
+            var note = row.Locked ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>鎖定在這台機器</color>"
+                : !row.Fits ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>不能放進這台機器</color>"
                 : row.Location != machine.LocationPath ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>在 {LastPart(row.Location)}</color>"
                 : "";
             Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 230);
@@ -392,6 +423,11 @@ namespace ModuleOptimizer.Mod.UI
             var s = row.Module.BaseStats;
             Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 140);
             SingleLines(b.Last);
+            if (row.InMachine?.Uid != null)
+            {
+                var uid = row.InMachine.Uid.Value;
+                Button(b, row.Locked ? "解鎖" : "鎖定", () => ToggleLock(uid), null, 52);
+            }
             if (row.Removable && row.BagNumber.HasValue)
             {
                 var number = row.BagNumber.Value;

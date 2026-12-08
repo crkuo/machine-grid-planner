@@ -126,5 +126,33 @@ namespace ModuleOptimizer.Core.Tests.Search
                 }
             }
         }
+
+        // A module the player locks stays on the board even when the search would rather take it off
+        [Fact]
+        public void LockedModulesNeverLeave()
+        {
+            // A capped Neural Core costs 100 Efficiency for 50 Quality (Performance is Off here): the search takes it off unless it is locked
+            var core = TestModules.Make("Neural Core Module (Capped)", ModuleShape.Square4_Base, ModuleColor.Purple, uid: 960);
+            Assert.False(core.IsLocked);
+            var index = (short)Mixed().Modules.Count;
+            Board Start()
+            {
+                var start = Board.WithLocked(TestModules.Rules.LockedCells(1));
+                foreach (var c in new[] { 1, 2, 8, 9 }) start[c] = index;
+                return start;
+            }
+            bool OnBest(SearchSession s) => Enumerable.Range(0, Board.CellCount).Any(c => s.Best[c] == index);
+
+            var free = new SearchSession(Mixed(Start(), new List<Module> { core }), seed: 13, SearchTuning.Default);
+            free.Step(3000);
+            Assert.False(OnBest(free));
+
+            var locked = new SearchSession(Mixed(Start(), new List<Module> { core.Locked() }), seed: 13, SearchTuning.Default);
+            for (var round = 0; round < 15; round++)
+            {
+                locked.Step(200);
+                Assert.True(OnBest(locked));
+            }
+        }
     }
 }

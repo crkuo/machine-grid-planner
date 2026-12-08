@@ -138,6 +138,20 @@ namespace ModuleOptimizer.Core.Tests.Search
             Assert.Equal(Board.Locked, pool.Start[21]);
         }
 
+        // The player's lock keeps a module of the machine on its board; a lock on a module that is not in the machine does nothing
+        [Fact]
+        public void PlayerLocksKeepModulesInTheMachine()
+        {
+            var ordinary = Find(Ordinary).Take(3).ToList();
+            var bag = new Bag(Decoder);
+            bag.Toggle(ordinary[2], "Base");
+            var pool = CandidatePool.Build(Machine(At(ordinary[0], 0), At(ordinary[1], 3)), bag, Rules, Decoder, Nowhere);
+            var locked = new HashSet<long> { ordinary[0].UniqueId!.Value, ordinary[2].UniqueId!.Value };
+            var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)), locked);
+            Assert.Equal(new[] { true, false, false }, problem.Fixed);
+            Assert.Equal(new[] { 1, 2 }, problem.Free);
+        }
+
         // The bay the game reports wins over the stage's layout: a furnace without a stage tag can still have an upgraded bay
         [Fact]
         public void TheBaysOwnBlockedCellsWin()

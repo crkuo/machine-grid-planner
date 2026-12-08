@@ -413,6 +413,7 @@ Module/interface：`OptimizerWindow.Open(MachineSnapshot)`、`Render(SearchProgr
   - 和設計圖不同：優先順序用下拉選單（1–3），不做拖曳；卡片沒有形狀小圖；「永遠置頂」和「選項…」沒做（備用鍵已在遊戲按鍵設定裡）。清空 Bag 要在 3 秒內按兩次。
   - 第 19 步的開始、停止和即時更新一起做了，兩步一起在遊戲內驗證。
   - **使用者看過第一版後的調整：** 拿掉擺放順序清單（使用者認為多餘；`ResultPresenter.Placements` 暫時沒有地方用）；Bag 和機器內模組從卡片改成一行一個的清單，每行前面有模組形狀小圖（方形、L 形…）；盤面上每個模組畫出外框，同色模組相鄰也分得出來；Bag 說明縮成一行。
+  - **鎖定（使用者要求新增）：** 機器裡的模組可以按「鎖定」，搜尋時它一定留在這台機器（位置仍可調整，等同網站的 locked）。Core：`Module.Locked()`、`CandidatePool.ToProblem(settings, lockedUids)`，只對本來就在這台機器的模組生效；測試 `PlayerLocksKeepModulesInTheMachine`、`LockedModulesNeverLeave`。鎖定清單依存檔記錄（`LockRepository`，`SetModData("locks")`，和 Bag 一樣在睡覺存檔時保存）；盤面上鎖定的模組用薄荷綠外框。
   - 開始最佳化沒反應的原因：用同一個 id 重開視窗會先關掉舊視窗並執行它的 `onClose`，而 `onClose` 會停止搜尋。重建時忽略這個 `onClose`。
 
 ## Step 19 — 串接求解（開始、停止、即時更新）

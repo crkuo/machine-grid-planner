@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using ModuleOptimizer.Core.Bags;
 using ModuleOptimizer.Core.Modules;
@@ -32,6 +33,9 @@ namespace ModuleOptimizer.Mod
         private KeyCode spareKey = KeyCode.M;
         // Null until a run is loaded, and when the save's Bag could not be read (so it is never overwritten)
         private Bag? bag;
+        // The modules locked in their machines; null like the Bag until a run is loaded
+        private HashSet<long>? locks;
+        private LockRepository lockRepo = null!;
 
         public void Init(ModManifest manifest)
         {
@@ -41,8 +45,9 @@ namespace ModuleOptimizer.Mod
             reader = new GameInventoryReader(rules);
             bags = new BagRepository(Id, decoder);
             toast = new Toast(Id);
+            lockRepo = new LockRepository(Id);
             optimizer = new OptimizerWindow(Id, rules, decoder, new SettingsRepository(Id, rules), bags, new ModBackgroundRunner(Id),
-                () => bag, Endpoint, message => log.Log(message));
+                () => bag, () => locks, () => lockRepo.Save(locks!), Endpoint, message => log.Log(message));
             spareKey = (KeyCode)PlayerPrefs.GetInt(SpareKeyPref, (int)KeyCode.M);
             log.Log("Loaded");
         }
@@ -81,6 +86,7 @@ namespace ModuleOptimizer.Mod
             optimizer.Close();
             if (host != null) UnityEngine.Object.Destroy(host);
             bag = null;
+            locks = null;
             log.Log("Disabled");
         }
 
@@ -88,8 +94,10 @@ namespace ModuleOptimizer.Mod
         {
             optimizer.Close();
             bag = null;
+            locks = null;
             bag = bags.Load();
-            log.Log($"Bag loaded: {bag.Entries.Count} modules");
+            locks = lockRepo.Load();
+            log.Log($"Bag loaded: {bag.Entries.Count} modules, {locks.Count} locked");
         });
 
         private void OnKey()
