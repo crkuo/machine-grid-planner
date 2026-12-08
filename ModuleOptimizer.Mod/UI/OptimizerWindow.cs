@@ -15,9 +15,9 @@ using UnityEngine;
 
 namespace ModuleOptimizer.Mod.UI
 {
-    /* The optimizer window for one machine: the board (current or optimized), the placement list, the comparison table with the
+    /* The optimizer window for one machine: the board (current or optimized), the comparison table with the
      * settings, the Bag, and the search controls. It is rebuilt whole on every change the player makes; while a search runs only the
-     * board, the comparison values, the placement rows and the status bar are updated, at most ten times a second
+     * board, the comparison values and the status bar are updated, at most ten times a second
      */
     public sealed class OptimizerWindow
     {
@@ -63,6 +63,8 @@ namespace ModuleOptimizer.Mod.UI
         private float nextUpdate;
 
         private CustomUIWindow? window;
+        // The shape icons of the module list, drawn once the window is shown
+        private readonly List<(string Id, Module Module)> icons = new List<(string, Module)>();
         private LayoutGridView? grid;
         // Reopening under the same id closes the old window, which runs its onClose: that is no player closing the window
         private bool rebuilding;
@@ -179,22 +181,14 @@ namespace ModuleOptimizer.Mod.UI
             b.AddLabel($"{machine.LocationPath} · {StageText()} · {pool.Candidates.Count} 個候選模組", "path");
             b.BeginRow(16);
 
-            // Left: board, placement list, comparison and settings
+            // Left: board, comparison and settings
             b.BeginColumn(6);
             b.BeginRow(4);
             Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
             Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
             b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "", "boardNote");
             b.End();
-            b.BeginRow(10);
             LayoutGridView.Build(b);
-            b.BeginColumn(2);
-            b.AddLabel($"擺放順序（{pool.Candidates.Count}）");
-            b.BeginScroll(LayoutGridView.CellSize * 5);
-            for (var i = 0; i < pool.Candidates.Count; i++) b.AddLabel("", "place" + i);
-            b.End();
-            b.End();
-            b.End();
             BuildComparison(b);
             b.End();
 
@@ -206,14 +200,13 @@ namespace ModuleOptimizer.Mod.UI
             b.End();
             b.AddLabel(bag == null
                 ? "Bag 還沒載入：請先載入存檔"
-                : "在模組上按滾輪（或備用鍵）加入 Bag；Bag 的變更會在下次存檔（睡覺）時保存", "bagHint");
+                : "滾輪點模組加入 Bag · 睡覺存檔時保存", "bagHint");
             b.BeginRow(4);
             foreach (var (f, name) in Filters) Tab(b, name, filter == f, () => { filter = f; Rebuild(); });
             b.End();
-            b.BeginScroll(400);
-            b.BeginGrid(3, 168, 92, 6);
-            foreach (var card in Cards(bag, shown?.Best)) BuildCard(b, card);
-            b.End();
+            icons.Clear();
+            b.BeginScroll(430);
+            foreach (var row in Rows(bag, shown?.Best)) BuildRow(b, row);
             b.End();
             b.End();
 
@@ -234,9 +227,10 @@ namespace ModuleOptimizer.Mod.UI
             window = b.Show();
             grid = LayoutGridView.Bind(window, window.Get("path").text.font);
             grid.Show(board, pool.Candidates);
+            foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
             window.Get("stop").SetInteractable(search != null);
             window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
-            ShowValues(showOptimized && shown?.Best != null ? board : pool.Start, bestStats);
+            ShowValues(bestStats);
             ShowStatus(shown);
         }
 
@@ -276,7 +270,7 @@ namespace ModuleOptimizer.Mod.UI
             b.AddLabel("", "targets");
         }
 
-        private void ShowValues(Board board, BoardStats shownStats)
+        private void ShowValues(BoardStats shownStats)
         {
             var rows = ResultPresenter.Comparison(currentStats, shownStats, settings);
             foreach (var row in rows)
@@ -287,10 +281,6 @@ namespace ModuleOptimizer.Mod.UI
             var targets = ResultPresenter.Targets(shownStats, settings);
             window!.Get("targets").SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
                 $"{(t.Met ? "已達成" : "未達成")}：{StatNames[t.Stat]} ≥ {t.Target.ToString(CultureInfo.InvariantCulture)}%")));
-
-            var placements = ResultPresenter.Placements(board, pool.Candidates);
-            for (var i = 0; i < pool.Candidates.Count; i++)
-                window.Get("place" + i).SetText(i < placements.Count ? $"{placements[i].Label,-4} {placements[i].Name}  {placements[i].Position}" : "");
         }
 
         private void ShowLive(SearchProgress progress)
@@ -298,7 +288,7 @@ namespace ModuleOptimizer.Mod.UI
             if (progress.Best != null && showOptimized)
             {
                 grid!.Show(progress.Best, pool.Candidates);
-                ShowValues(progress.Best, progress.Stats);
+                ShowValues(progress.Stats);
                 window!.Get("boardNote").SetText("");
             }
             ShowStatus(progress);
@@ -318,9 +308,9 @@ namespace ModuleOptimizer.Mod.UI
             window.Get("stall").SetProgress(stall, search != null ? "停滯到滿格時自動結束" : "");
         }
 
-        private sealed class Card
+        private sealed class ModuleRow
         {
-            public Card(Module module, string label, string location, bool removable, int? bagNumber, bool placed, bool fits)
+            public ModuleRow(Module module, string label, string location, bool removable, int? bagNumber, bool placed, bool fits)
             {
                 Module = module;
                 Label = label;
@@ -340,30 +330,30 @@ namespace ModuleOptimizer.Mod.UI
             public bool Fits { get; }
         }
 
-        private IEnumerable<Card> Cards(Bag? bag, Board? best)
+        private IEnumerable<ModuleRow> Rows(Bag? bag, Board? best)
         {
             var placed = new HashSet<int>();
             if (best != null)
                 for (var c = 0; c < Board.CellCount; c++)
                     if (best[c] >= 0) placed.Add(best[c]);
 
-            IEnumerable<Card> cards;
+            IEnumerable<ModuleRow> rows;
             if (showBag)
             {
-                cards = (bag?.Entries ?? (IReadOnlyList<BagEntry>)Array.Empty<BagEntry>()).Select(entry =>
+                rows = (bag?.Entries ?? (IReadOnlyList<BagEntry>)Array.Empty<BagEntry>()).Select(entry =>
                 {
                     var index = IndexOf(c => c.BagNumber == entry.Number);
                     var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
                     var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
-                    return new Card(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), index >= 0);
+                    return new ModuleRow(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), index >= 0);
                 });
             }
             else
             {
-                cards = pool.Candidates.Select((c, i) => (c, i)).Where(p => p.c.StartCells != null)
-                    .Select(p => new Card(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), true));
+                rows = pool.Candidates.Select((c, i) => (c, i)).Where(p => p.c.StartCells != null)
+                    .Select(p => new ModuleRow(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), true));
             }
-            return cards.Where(Matches);
+            return rows.Where(Matches);
         }
 
         private int IndexOf(Func<Candidate, bool> match)
@@ -373,7 +363,7 @@ namespace ModuleOptimizer.Mod.UI
             return -1;
         }
 
-        private bool Matches(Card card) => filter switch
+        private bool Matches(ModuleRow card) => filter switch
         {
             CardFilter.Performance => card.Module.BaseStats.Performance > 0,
             CardFilter.Quality => card.Module.BaseStats.Quality > 0,
@@ -383,30 +373,35 @@ namespace ModuleOptimizer.Mod.UI
             _ => true,
         };
 
-        private void BuildCard(CustomUIBuilder b, Card card)
+        // One line per module: its shape, label, name (and where it is), stats, and a remove button in the Bag
+        private void BuildRow(CustomUIBuilder b, ModuleRow row)
         {
-            b.BeginPanel(168, 92, TextAnchor.UpperLeft, 6, 2);
-            b.BeginRow(4);
-            b.AddLabel(card.Label);
-            b.Last.SetTextColor(card.Placed ? Palette.Mint : Palette.Text);
-            b.AddFlexibleSpace();
-            if (card.Removable && card.BagNumber.HasValue)
-            {
-                var number = card.BagNumber.Value;
-                Button(b, "移出", () => RemoveFromBag(number), null, 48);
-            }
-            b.End();
-            b.AddLabel(card.Module.DisplayName);
-            var s = card.Module.BaseStats;
-            b.AddLabel($"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}");
-            var note = !card.Fits ? "不能放進這台機器"
-                : card.Location != machine.LocationPath ? "在 " + LastPart(card.Location)
+            var iconId = "icon" + icons.Count;
+            icons.Add((iconId, row.Module));
+            b.BeginPanel(-1, 50, TextAnchor.MiddleLeft, 4, 0);
+            b.BeginRow(8, TextAnchor.MiddleLeft);
+            b.AddImage((Sprite)null!, ShapeIcon.Size, ShapeIcon.Size, iconId);
+            Cell(b, row.Label, 40);
+            b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
+            b.BeginColumn(0);
+            b.AddLabel(row.Module.DisplayName);
+            var note = !row.Fits ? "不能放進這台機器"
+                : row.Location != machine.LocationPath ? "在 " + LastPart(row.Location)
                 : "";
             if (note.Length > 0)
             {
                 b.AddLabel(note);
-                b.Last.SetTextColor(card.Fits ? Palette.Dim : Palette.Warn);
+                b.Last.SetTextColor(row.Fits ? Palette.Dim : Palette.Warn);
             }
+            b.End();
+            var s = row.Module.BaseStats;
+            Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 110);
+            if (row.Removable && row.BagNumber.HasValue)
+            {
+                var number = row.BagNumber.Value;
+                Button(b, "移出", () => RemoveFromBag(number), null, 52);
+            }
+            b.End();
             b.End();
         }
 

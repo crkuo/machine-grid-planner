@@ -9,7 +9,8 @@ using UnityEngine.UI;
 namespace ModuleOptimizer.Mod.UI
 {
     /* The 7x5 board. Cells are plain images (the official panels tint muddy, step 0h); each carries a label of its own, made here
-     * because the official kit has no text over an image. A module's label goes on the cell nearest its middle
+     * because the official kit has no text over an image, and four edges that outline a module where its neighbour is something else,
+     * so two modules of one colour side by side still read as two. A module's label goes on the cell nearest its middle
      */
     public sealed class LayoutGridView
     {
@@ -17,6 +18,14 @@ namespace ModuleOptimizer.Mod.UI
         private const float Gap = 2f;
         private readonly Image[] cells = new Image[Board.CellCount];
         private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[Board.CellCount];
+        private const float EdgeWidth = 3f;
+        // Up, right, down, left: the cell step and where the edge sits
+        private static readonly (int Dx, int Dy, Vector2 Min, Vector2 Max)[] Sides =
+        {
+            (0, -1, new Vector2(0, 1), new Vector2(1, 1)), (1, 0, new Vector2(1, 0), new Vector2(1, 1)),
+            (0, 1, new Vector2(0, 0), new Vector2(1, 0)), (-1, 0, new Vector2(0, 0), new Vector2(0, 1)),
+        };
+        private readonly GameObject[,] edges = new GameObject[Board.CellCount, 4];
 
         private LayoutGridView() { }
 
@@ -48,6 +57,7 @@ namespace ModuleOptimizer.Mod.UI
                 text.color = Palette.CellText;
                 text.raycastTarget = false;
                 view.labels[c] = text;
+                for (var side = 0; side < 4; side++) view.edges[c, side] = Edge(view.cells[c].transform, Sides[side].Min, Sides[side].Max);
             }
             return view;
         }
@@ -65,6 +75,36 @@ namespace ModuleOptimizer.Mod.UI
                 list.Add(c);
             }
             foreach (var pair in cellsOf) labels[Middle(pair.Value)].text = candidates[pair.Key].Label;
+            for (var c = 0; c < Board.CellCount; c++)
+                for (var side = 0; side < 4; side++)
+                    edges[c, side].SetActive(board[c] >= 0 && Neighbour(board, c, side) != board[c]);
+        }
+
+        private static int Neighbour(Board board, int cell, int side)
+        {
+            var x = cell % Board.Width + Sides[side].Dx;
+            var y = cell / Board.Width + Sides[side].Dy;
+            return x < 0 || x >= Board.Width || y < 0 || y >= Board.Height ? Board.Empty : board[y * Board.Width + x];
+        }
+
+        private static GameObject Edge(Transform cell, Vector2 anchorMin, Vector2 anchorMax)
+        {
+            var go = new GameObject("edge", typeof(RectTransform), typeof(Image));
+            go.transform.SetParent(cell, false);
+            var rect = (RectTransform)go.transform;
+            rect.anchorMin = anchorMin;
+            rect.anchorMax = anchorMax;
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            // Along the side it stretches; across it is EdgeWidth thick, inside the cell
+            var horizontal = anchorMin.y == anchorMax.y;
+            rect.sizeDelta = horizontal ? new Vector2(0, EdgeWidth) : new Vector2(EdgeWidth, 0);
+            rect.anchoredPosition = horizontal ? new Vector2(0, anchorMin.y == 1 ? -EdgeWidth / 2 : EdgeWidth / 2)
+                : new Vector2(anchorMin.x == 1 ? -EdgeWidth / 2 : EdgeWidth / 2, 0);
+            var image = go.GetComponent<Image>();
+            image.color = Palette.CellText;
+            image.raycastTarget = false;
+            go.SetActive(false);
+            return go;
         }
 
         private static int Middle(List<int> cells)
