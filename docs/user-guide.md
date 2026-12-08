@@ -5,7 +5,7 @@ Machine Grid Planner finds the best module layout for a machine in *Probably Sto
 - [How it works](#how-it-works)
 - [Installing](#installing)
 - [Controls](#controls)
-- [Your Bag](#your-bag)
+- [Your shortlist](#your-shortlist)
 - [The planner window](#the-planner-window)
 - [Locking modules](#locking-modules)
 - [Placing the layout: the small board view](#placing-the-layout-the-small-board-view)
@@ -16,7 +16,7 @@ Machine Grid Planner finds the best module layout for a machine in *Probably Sto
 
 ![The four steps: collect, open, optimize, place](images/workflow.png)
 
-1. **Collect.** Hover each module you'd like the planner to consider and click the mouse wheel. It goes into your Bag.
+1. **Collect.** Hover each module you'd like the planner to consider and click the mouse wheel. It goes on your shortlist.
 2. **Open.** Hover the machine you want to fill and click the wheel. The planner opens for that machine.
 3. **Optimize.** Choose which stats matter and press **Optimize**. The best layout found appears on the board.
 4. **Place.** Shrink the planner to its board, lay it over the machine's window, and move the modules in by hand.
@@ -38,23 +38,24 @@ All controls work with nothing held in your hand.
 
 | Do this | What happens |
 |---|---|
-| Hover a module and click the **mouse wheel** | Adds it to your Bag, or takes it out if it's already in |
+| Hover a module and click the **mouse wheel** | Adds it to your shortlist, or takes it off if it's already on |
 | Box-select several items and click the **wheel** | Adds every module in the selection; other items are skipped |
 | Hover a machine and click the **wheel** | Opens the planner for that machine |
 
 - **Inside a machine's window:** hovering an empty cell or the title bar and clicking the wheel also opens the planner.
-- **No wheel button?** The **M** key does the same as the wheel. Rebind it in the game's key settings, under *Machine Grid Planner: add to Bag / open*.
+- **No wheel button?** The **M** key does the same as the wheel. Rebind it in the game's key settings, under *Machine Grid Planner: shortlist / open*.
 - **Dragging an item:** while you hold an item, the wheel still flips it as usual.
 
-A short message near the bottom of the screen confirms each action, for example "Added to Bag #3" or "Added 4 modules, skipped 1 non-modules".
+A short message near the bottom of the screen confirms each action, for example "Added to the shortlist as #3" or "Added 4 modules, skipped 1 non-modules".
 
-## Your Bag
+## Your shortlist
 
-The Bag is your list of modules the planner may use, on top of the ones already in the machine. Add modules from your backpack, storage, or other machines.
+The shortlist is your list of modules the planner may use, on top of the ones already in the machine. Add modules from your backpack, storage, or other machines.
 
-- **Numbers.** Each module gets a number (#1, #2…) that stays the same while it's in the Bag, so you can find it on the board. A new module takes the smallest free number.
-- **One Bag per save.** Each save slot has its own Bag.
-- **Saving.** The Bag is saved when the game saves at night. If you quit without sleeping, Bag changes since your last save are lost, the same as the rest of that day's progress.
+- **Numbers.** Each module gets a number (#1, #2…) that stays the same while it's on the shortlist, so you can find it on the board. A new module takes the smallest free number.
+- **Modules in other machines.** A shortlisted module that sits in another machine is used too, unless you press **Skip** on its row: the planner then leaves it where it is, and the row says "Left in …". Press **Use** to let the planner take it again. Modules lying in storage or your backpack are always used.
+- **One shortlist per save.** Each save slot has its own shortlist.
+- **Saving.** The shortlist is saved when the game saves at night. If you quit without sleeping, changes since your last save are lost, the same as the rest of that day's progress.
 
 ## The planner window
 
@@ -63,20 +64,20 @@ The Bag is your list of modules the planner may use, on top of the ones already 
 1. **Title and location.** The machine's name, where it is, its upgrade level, and how many modules the planner can choose from.
 2. **Shrink and close.** The button next to ✕ shrinks the window to just the board; see [the small board view](#placing-the-layout-the-small-board-view).
 3. **Board tabs.** **Optimized** shows the best layout found; **Current** shows the machine as it is now.
-4. **Board.** The machine's grid. Modules already in the machine are labelled M1, M2…; modules from your Bag, #1, #2…, matching the list. Black cells can't be used. A mint outline marks a locked module.
+4. **Board.** The machine's grid. Modules already in the machine are labelled M1, M2…; modules from your shortlist, #1, #2…, matching the list. Black cells can't be used. A mint outline marks a locked module.
 5. **Stats table.** For each stat, **Now** is the machine as it is and **Best** is the layout found. Choose how each stat counts:
    - **Auto:** make it as high as possible.
    - **Target:** reach at least the percentage you type in the **Target** box.
    - **Off:** ignore this stat. Its **Target** and **Rank** boxes turn dark.
 
    **Rank** decides which stats matter most when they compete: 1 comes first. Settings are kept for each type of machine and shared by all your saves. Machine types you haven't changed start with sensible defaults.
-6. **List tabs.** **My Bag** lists your Bag; **In this machine** lists what the machine holds now.
+6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now.
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**).
-8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it out of the Bag. In the **In this machine** tab, the button is **Lock** or **Unlock**.
+8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist. A module that sits in another machine also has **Skip** / **Use** (see [Your shortlist](#your-shortlist)). In the **In this machine** tab, the button is **Lock** or **Unlock**.
 9. **Modules the planner can't use.** The row says why in orange, for example "Stuck in another machine". See [Messages you may see](#messages-you-may-see).
 10. **Progress.** The status line counts the layouts checked. The bar fills while no better layout turns up; the search stops by itself when it's full.
-11. **Optimize, Restart and Stop.** **Optimize** starts the search, and becomes **Restart** once one has run. The board updates as better layouts are found. **Stop** ends it early. Changing the Bag or a lock stops the search; press the button again afterwards.
-12. **Clear Bag…** empties the Bag. Press it twice to confirm.
+11. **Optimize, Restart and Stop.** **Optimize** starts the search, and becomes **Restart** once one has run. The board updates as better layouts are found. **Stop** ends it early. Changing the shortlist, a lock or a Skip stops the search; press the button again afterwards.
+12. **Clear shortlist…** empties the shortlist. Press it twice to confirm.
 
 ## Locking modules
 
@@ -102,16 +103,17 @@ The planner only shows the layout; you move the modules in yourself. The small b
 
 | Message | Meaning |
 |---|---|
-| Only modules can go in the Bag | The item you wheel-clicked isn't a module |
-| This module has no ID yet and can't be added | The game hasn't given this item an ID yet, so the Bag can't keep track of it |
-| The Bag is not loaded yet (load a save first) | You're in the main menu; load a save first |
+| Only modules can go on the shortlist | The item you wheel-clicked isn't a module |
+| This module has no ID yet and can't be added | The game hasn't given this item an ID yet, so the shortlist can't keep track of it |
+| The shortlist is not loaded yet (load a save first) | You're in the main menu; load a save first |
 | … is not a machine the optimizer supports | The item has a grid but nothing to optimize, such as storage or a tape player |
 | Stuck in another machine | The game won't let this module out of the machine it's in, so the planner can't use it elsewhere |
 | Can't go in this machine | This type of machine doesn't accept the module |
 | Special module, not optimized | Special modules are listed but not placed by the planner |
-| No longer a module | The item changed since you added it; remove it from the Bag |
+| No longer a module | The item changed since you added it; remove it from the shortlist |
+| Left in … | You pressed **Skip**: the module stays in that machine. Press **Use** to let the planner take it |
 | Reopen the window | The list is out of date; close the planner and open it again |
-| The Bag changed, start the optimizer again | The search stopped because the Bag changed; press the button again |
+| The shortlist changed, start the optimizer again | The search stopped because the shortlist changed; press the button again |
 | No workable layout found | The search found no layout for these settings; check your Target values |
 
 ## Good to know

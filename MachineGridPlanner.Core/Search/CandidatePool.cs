@@ -38,9 +38,10 @@ namespace MachineGridPlanner.Core.Search
         public static bool IsLockedHere(Candidate candidate, IReadOnlyCollection<long>? locked) =>
             locked != null && candidate.StartCells != null && candidate.Uid.HasValue && locked.Contains(candidate.Uid.Value);
 
-        // Throws ArgumentException when the bay's cells do not make sense (off the bay, overlapping, on a locked cell)
+        // Throws ArgumentException when the bay's cells do not make sense (off the bay, overlapping, on a locked cell).
+        // `keptInTheirMachines`: uids the player chose not to take out of the machine they sit in; ignored for one lying elsewhere
         public static CandidatePool Build(MachineSnapshot machine, Bag bag, MachineRules rules, ModuleDecoder decoder,
-            Func<long, CurrentItem?> currentItemByUid)
+            Func<long, CurrentItem?> currentItemByUid, IReadOnlyCollection<long>? keptInTheirMachines = null)
         {
             var start = Board.WithLocked(machine.BlockedCells ?? rules.LockedCells(rules.Tier(machine.Name, machine.UpgradeStage)));
             var candidates = new List<Candidate>();
@@ -71,6 +72,7 @@ namespace MachineGridPlanner.Core.Search
                 if (counted.Contains(entry.Uid)) continue;
                 var current = currentItemByUid(entry.Uid);
                 if (current != null && current.StuckInMachine) continue;
+                if (IsKeptInItsMachine(current, entry.Uid, keptInTheirMachines)) continue;
                 var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
                 if (module == null || !rules.Fits(module, machine.Name) || rules.IsSpecial(module)) continue;
                 candidates.Add(new Candidate(module, Label(entry.Number, ref machineNumber), entry.Uid, entry.Number,
@@ -78,6 +80,9 @@ namespace MachineGridPlanner.Core.Search
             }
             return new CandidatePool(machine.Name, candidates, start, rules);
         }
+
+        public static bool IsKeptInItsMachine(CurrentItem? current, long uid, IReadOnlyCollection<long>? keptInTheirMachines) =>
+            current != null && current.InMachine && keptInTheirMachines != null && keptInTheirMachines.Contains(uid);
 
         private static IReadOnlyList<int> CheckedCells(PlacedSnapshot placed)
         {

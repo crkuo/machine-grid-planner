@@ -76,8 +76,10 @@ namespace MachineGridPlanner.Mod.Game
         }
 
         // A module stuck in a machine's bay cannot be taken out, so the optimizer cannot move it elsewhere
-        public bool IsStuckInMachine(GameItem item, ItemSnapshot snapshot) =>
-            item.parentInventory != null && MachineHelper.IsModuleBay(item.parentInventory) && ModuleDecoder.HasStuckTag(snapshot);
+        public bool IsStuckInMachine(GameItem item, ItemSnapshot snapshot) => IsInMachine(item) && ModuleDecoder.HasStuckTag(snapshot);
+
+        // In some machine's bay
+        public static bool IsInMachine(GameItem item) => item.parentInventory != null && MachineHelper.IsModuleBay(item.parentInventory);
 
         // Every item the player owns, by unique id
         public Dictionary<long, GameItem> OwnedById()

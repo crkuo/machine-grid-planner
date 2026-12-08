@@ -18,7 +18,7 @@ The first time you open the Mods menu, the game warns that mods can contain code
 
 ![The four steps: collect, open, optimize, place](docs/images/workflow.png)
 
-1. Hover each module you want to use and click the **mouse wheel** to add it to your Bag. Box-select several items and click the wheel to add them all.
+1. Hover each module you want to use and click the **mouse wheel** to put it on your shortlist. Box-select several items and click the wheel to add them all.
 2. Hover a machine and click the wheel to open the planner.
 3. Choose how each stat counts and press **Optimize**.
 4. Shrink the planner to its board, lay it over the machine, and move the modules in by hand.
@@ -30,7 +30,7 @@ The **[User Guide](docs/user-guide.md)** explains every part of the window, lock
 ## Good to know
 
 - The mod only shows layouts. It never moves, adds or removes items.
-- Your Bag is saved when the game saves at night, and each save slot has its own.
+- Your shortlist is saved when the game saves at night, and each save slot has its own.
 - The interface follows the game's language: English or Chinese.
 - Tested on game version 0.46D.
 

@@ -1,16 +1,16 @@
 # Machine Grid Planner: English. One entry per line: key,text. {0}, {1}... are filled in by the mod
 machine_not_supported,{0} is not a machine the optimizer supports
-bag_not_loaded,The Bag is not loaded yet (load a save first)
+bag_not_loaded,The shortlist is not loaded yet (load a save first)
 batch_added,Added {0} modules
-batch_already,", {0} already in the Bag"
+batch_already,", {0} already on the shortlist"
 batch_skipped,", skipped {0} non-modules"
-bag_added,Added to Bag #{0}
-bag_removed,Removed from Bag (#{0})
-bag_not_module,Only modules can go in the Bag
+bag_added,Added to the shortlist as #{0}
+bag_removed,Removed from the shortlist (#{0})
+bag_not_module,Only modules can go on the shortlist
 bag_no_id,This module has no ID yet and can't be added
 error,Machine Grid Planner error ({0}): {1}
-keybind_name,Machine Grid Planner: add to Bag / open
-keybind_desc,Hover a module (add it to or remove it from your Bag) or a machine (open the optimizer). Clicking the mouse wheel does the same.
+keybind_name,Machine Grid Planner: shortlist / open
+keybind_desc,Hover a module (add it to or remove it from your shortlist) or a machine (open the planner). Clicking the mouse wheel does the same.
 stat_performance,Performance
 stat_quality,Quality
 stat_efficiency,Efficiency
@@ -33,17 +33,19 @@ tab_optimized,Optimized
 tab_current,Current
 note_not_optimized,"Not optimized yet, showing the current layout"
 note_click_lock,Click a module to lock it
-tab_bag,My Bag ({0})
+tab_bag,Shortlist ({0})
 tab_machine,In this machine ({0})
-bag_hint,Wheel-click a module to add it · saved when you sleep
+bag_hint,Wheel-click a module to shortlist it · saved when you sleep
 button_start,Optimize
 button_restart,Restart
 button_stop,Stop
-button_clear,Clear Bag…
+button_clear,Clear shortlist…
 button_clear_confirm,Press again to clear
 button_lock,Lock
 button_unlock,Unlock
 button_remove,Remove
+button_keep,Skip
+button_use,Use
 col_stat,Stat
 col_current,Now
 col_optimized,Best
@@ -58,15 +60,16 @@ status_searching,Searching: {0} layouts checked · {1} searches in the backgroun
 status_done,Done: {0} layouts checked
 status_idle,Press Optimize to find this machine's best layout
 stall_hint,Stops by itself when this bar fills
-bag_changed_restart,"The Bag changed, start the optimizer again"
+bag_changed_restart,"The shortlist changed, start the optimizer again"
 no_layout_found,No workable layout found
-bag_cleared,Bag cleared
+bag_cleared,Shortlist cleared
 not_in_machine_lock,{0} is not in this machine yet: only its own modules can be locked
 why_stuck,Stuck in another machine
 why_not_module,No longer a module
 why_not_fit,Can't go in this machine
 why_special,"Special module, not optimized"
 why_reopen,Reopen the window
+why_kept,Left in {0}
 locked_here,Locked in this machine
 in_other,In another {0}
 in_place,In {0}

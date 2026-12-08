@@ -153,7 +153,7 @@ def board(fig, x, y, cell, opacity=100):
 def workflow(out):
     fig = Figure()
     steps = [
-        ("1", "Collect", "Hover each module you want\nto use and click the wheel.\nIt goes in your Bag."),
+        ("1", "Collect", "Hover each module you want\nto use and click the wheel.\nIt goes on your shortlist."),
         ("2", "Open", "Hover the machine and\nclick the wheel. The planner\nopens for that machine."),
         ("3", "Optimize", "Choose which stats count\nand press Optimize. The best\nlayout appears on the board."),
         ("4", "Place", "Shrink the window over the\nmachine and move the modules\nin by hand."),
@@ -197,7 +197,7 @@ def controls(out):
     fig.piece(gx, gy, c, [(0, 2), (1, 2), (0, 3), (1, 3)], "green")
     fig.pointer(gx + 2.5 * c, gy + 0.5 * c)
     fig.mouse(x + 250, y + 228)
-    fig.rect(x, y + 228, 230, 40, PANEL, EDGE, "Added to Bag #3", 15, TEXT)
+    fig.rect(x, y + 228, 230, 40, PANEL, EDGE, "Added to the shortlist as #3", 15, TEXT)
 
     # Panel 2: box selection
     x = 370
@@ -257,9 +257,9 @@ def planner_window(out):
         fig.rect(bx + 412, ry + 2, 46, 26, "#2B242B" if rank else LOCKED, EDGE if rank else "none", rank, 13)
 
     rx = X + 500
-    fig.tab(rx, Y + 74, 120, 30, "My Bag (6)", True)
+    fig.tab(rx, Y + 74, 120, 30, "Shortlist (6)", True)
     fig.tab(rx + 126, Y + 74, 170, 30, "In this machine (1)", False)
-    fig.text(rx, Y + 112, 560, 24, "Wheel-click a module to add it · saved when you sleep", 14, DIM)
+    fig.text(rx, Y + 112, 560, 24, "Wheel-click a module to shortlist it · saved when you sleep", 14, DIM)
     for label, dx, w in [("All", 0, 44), ("Performance", 50, 110), ("Quality", 166, 76), ("Efficiency", 248, 92),
                          ("Special", 346, 76), ("Placed", 428, 70)]:
         fig.tab(rx + dx, Y + 144, w, 28, label, label == "All", 13)
@@ -268,7 +268,7 @@ def planner_window(out):
     items = [("#1", "Performance Module", "In Storage", "+16 / 0 / 0", "red", [(0, 0), (1, 0), (2, 0), (1, 1)], False),
              ("#2", "Refining Module", "In Storage", "-10 / +31 / -18", "yellow", [(0, 0), (1, 0), (1, 1), (1, 2)],
               False),
-             ("#3", "Efficiency Module", "In Backpack", "0 / 0 / +22", "green", [(1, 0), (1, 1), (0, 1)], False),
+             ("#3", "Efficiency Module", "In Furnace 2", "0 / 0 / +22", "green", [(1, 0), (1, 1), (0, 1)], False),
              ("#4", "Quality Module", "In Storage", "0 / +20 / 0", "purple", [(0, 0), (0, 1), (1, 1)], False),
              ("#5", "Performance Module", "Stuck in another machine", "+19 / 0 / 0", "red",
               [(0, 0), (1, 0), (2, 0), (1, 1)], True)]
@@ -279,7 +279,9 @@ def planner_window(out):
         fig.text(rx + 60, iy + 18, 40, 30, num, 15)
         fig.text(rx + 110, iy + 8, 220, 26, name, 15)
         fig.text(rx + 110, iy + 34, 220, 22, where, 12, WARN if warn else DIM)
-        fig.text(rx + 320, iy + 18, 140, 30, stats, 14)
+        fig.text(rx + 290, iy + 18, 120, 30, stats, 14)
+        if where.startswith("In Furnace"):
+            fig.button(rx + 392, iy + 16, 76, 32, "Skip", 13)
         fig.button(rx + 474, iy + 16, 84, 32, "Remove", 13)
     fig.rect(rx + 572, ly + 6, 8, 120, "#C9C4C0", rounded=4)
 
@@ -290,7 +292,7 @@ def planner_window(out):
     fig.text(X + 500, sy + 22, 300, 20, "Stops by itself when this bar fills", 11, DIM)
     fig.button(X + 14, Y + 640, 110, 34, "Restart", 14)
     fig.button(X + 132, Y + 640, 80, 34, "Stop", 14)
-    fig.button(X + W - 124, Y + 640, 110, 34, "Clear Bag…", 14)
+    fig.button(X + W - 144, Y + 640, 130, 34, "Clear shortlist…", 14)
 
     # Numbered callouts, explained in the guide
     fig.badge(X - 40, Y + 8, 1)

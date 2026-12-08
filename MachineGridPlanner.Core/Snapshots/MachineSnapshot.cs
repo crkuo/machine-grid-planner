@@ -43,8 +43,9 @@ namespace MachineGridPlanner.Core.Snapshots
     // Where the game has a Bag module now, when the window opens
     public sealed class CurrentItem
     {
-        public CurrentItem(ItemSnapshot item, string locationPath, bool stuckInMachine, string? displayName = null)
+        public CurrentItem(ItemSnapshot item, string locationPath, bool stuckInMachine, string? displayName = null, bool inMachine = false)
         {
+            InMachine = inMachine;
             DisplayName = displayName;
             Item = item ?? throw new ArgumentNullException(nameof(item));
             LocationPath = locationPath ?? throw new ArgumentNullException(nameof(locationPath));
@@ -57,5 +58,7 @@ namespace MachineGridPlanner.Core.Snapshots
         public string LocationPath { get; }
         // Stuck in some machine: it cannot be taken out, so it is no candidate anywhere else
         public bool StuckInMachine { get; }
+        // In some machine's bay (this one or another): the player may choose to leave it there
+        public bool InMachine { get; }
     }
 }
