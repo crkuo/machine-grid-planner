@@ -54,4 +54,4 @@ PS_MANAGED_DIR=/path/to/Probably\ Stolen_Data/Managed build/package.sh
 
 1. 把 `dist/MachineGridPlanner` 複製到 Windows，複製 `build/workshop.vdf.template` 成 `machine_grid_planner.vdf`，把 `{{CONTENT_FOLDER}}` 換成那個資料夾的完整路徑（反斜線要寫兩次），`{{CHANGE_NOTE}}` 換成這版的說明。
 2. `steamcmd +login <帳號> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
-3. steamcmd 會把新項目的 id 寫回 `publishedfileid`。保留這個檔，之後更新用同一個檔再跑一次。範本預設 `visibility` 為 `2`（隱藏），測試完再改成 `0`（公開）。
+3. 本模組已發布為工作坊項目 `3852933363`，範本的 `publishedfileid` 已填好這個 id，所以跑同一個指令會更新該項目，不會另建新項目。範本的 `visibility` 為 `2`（隱藏），公開時改成 `0`。

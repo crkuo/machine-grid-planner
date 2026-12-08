@@ -56,4 +56,4 @@ Upload follows the official guide's "Publishing with steamcmd", on a Windows PC 
 
 1. Copy `dist/MachineGridPlanner` to Windows. Copy `build/workshop.vdf.template` to `machine_grid_planner.vdf`, replace `{{CONTENT_FOLDER}}` with that folder's full path (with doubled backslashes) and `{{CHANGE_NOTE}}` with this version's notes.
 2. `steamcmd +login <account> +workshop_build_item "C:\path\to\machine_grid_planner.vdf" +quit`
-3. steamcmd writes the new item's id back into `publishedfileid`. Keep the file: running the same command again updates the item. The template starts with `visibility` `2` (hidden); change it to `0` (public) after testing.
+3. The item is published as Workshop item `3852933363`, and the template already carries that id in `publishedfileid`, so running the command updates that item instead of creating a new one. `visibility` is `2` (hidden) in the template; use `0` for public.
