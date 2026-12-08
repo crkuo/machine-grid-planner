@@ -92,7 +92,7 @@ namespace ModuleOptimizer.Mod.Game
         // The English name Core's rules know the machine by ("3D Printer"), or what the game shows when the rules do not know it
         public string MachineName(GameItem machine) => rules.NameOf(machine.identifier) ?? DisplayName(machine);
 
-        private static string DisplayName(GameItem item) => item.GetDisplayName() ?? item.identifier ?? "?";
+        public static string DisplayName(GameItem item) => item.GetDisplayName() ?? item.identifier ?? "?";
 
         private static int? UpgradeStage(GameItem machine)
         {

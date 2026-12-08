@@ -67,9 +67,9 @@ namespace ModuleOptimizer.Mod
 
             ModHook.OnGameLoadedInit += OnGameLoaded;
             ModHelper.AddGameOptionKeyBind(Id, ModHelper.OPTION_SECTION_KEYBIND, "spare_key",
-                () => "Module Optimizer: add to Bag / open", () => spareKey,
+                () => Loc.T("keybind_name"), () => spareKey,
                 k => { spareKey = k; PlayerPrefs.SetInt(SpareKeyPref, (int)k); },
-                () => "Hover a module (add to or remove from your Bag) or a machine (open the optimizer). The wheel click does the same.");
+                () => Loc.T("keybind_desc"));
             ModHelper.AddDebugFunction(Id, ModHelper.DEBUG_CATEGORY_MODDING, "Module Optimizer: dump snapshots",
                 () => Endpoint("dump", () => toast.Show("Dump: " + SnapshotDump.Write(Id, reader, decoder))));
             // The scanner's report (what F8 mod-scan prints) into the log, where it can be read back
@@ -107,7 +107,7 @@ namespace ModuleOptimizer.Mod
             var item = HoverTracker.ItemUnderMouse();
             if (item != null && IsSupportedMachine(item)) { OpenMachine(item); return; }
             // Storage and machines the rules do not cover (a tape player) have a grid too, but nothing to optimize
-            if (item != null && reader.HasModuleBay(item)) { toast.Show($"{reader.MachineName(item)} 不在支援的機器清單"); return; }
+            if (item != null && reader.HasModuleBay(item)) { toast.Show(Loc.T("machine_not_supported", GameInventoryReader.DisplayName(item))); return; }
             if (item != null) { ToggleBag(item); return; }
             var machine = HoverTracker.WindowOwnerUnderMouse(IsSupportedMachine);
             if (machine != null) OpenMachine(machine);
@@ -116,7 +116,7 @@ namespace ModuleOptimizer.Mod
         // A box selection goes into the Bag in one go: only adds (a module already in the Bag stays), non-modules are skipped
         private void AddSelectionToBag(IReadOnlyList<GameItem> items)
         {
-            if (bag == null) { toast.Show("Bag 還沒載入（請先載入存檔）"); return; }
+            if (bag == null) { toast.Show(Loc.T("bag_not_loaded")); return; }
             int added = 0, already = 0, skipped = 0;
             foreach (var item in items)
             {
@@ -131,14 +131,14 @@ namespace ModuleOptimizer.Mod
                 optimizer.BagChanged();
             }
             log.Log($"Bag selection of {items.Count}: {added} added, {already} already in, {skipped} not modules; Bag holds {bag.Entries.Count}");
-            toast.Show($"已加入 {added} 個模組" + (already > 0 ? $"，{already} 個已在 Bag" : "") + (skipped > 0 ? $"，略過 {skipped} 個非模組" : ""));
+            toast.Show(Loc.T("batch_added", added) + (already > 0 ? Loc.T("batch_already", already) : "") + (skipped > 0 ? Loc.T("batch_skipped", skipped) : ""));
         }
 
         private bool IsSupportedMachine(GameItem item) => rules.NameOf(item.identifier) != null && reader.HasModuleBay(item);
 
         private void ToggleBag(GameItem item)
         {
-            if (bag == null) { toast.Show("Bag 還沒載入（請先載入存檔）"); return; }
+            if (bag == null) { toast.Show(Loc.T("bag_not_loaded")); return; }
             var location = reader.LocationPath(item);
             var action = bag.Toggle(reader.ReadItem(item), location);
             if (action.Kind != BagActionKind.Rejected)
@@ -165,16 +165,16 @@ namespace ModuleOptimizer.Mod
         private CurrentItem Current(GameItem item)
         {
             var snapshot = reader.ReadItem(item);
-            return new CurrentItem(snapshot, reader.LocationPath(item), reader.IsStuckInMachine(item, snapshot));
+            return new CurrentItem(snapshot, reader.LocationPath(item), reader.IsStuckInMachine(item, snapshot), GameInventoryReader.DisplayName(item));
         }
 
         private static string Describe(BagAction action)
         {
             switch (action.Kind)
             {
-                case BagActionKind.Added: return $"已加入 Bag #{action.Number}";
-                case BagActionKind.Removed: return $"已移出 Bag（#{action.Number}）";
-                default: return action.Reason == BagRejectReason.NotAModule ? "只能加入模組" : "這個模組還沒有編號，無法加入";
+                case BagActionKind.Added: return Loc.T("bag_added", action.Number!);
+                case BagActionKind.Removed: return Loc.T("bag_removed", action.Number!);
+                default: return Loc.T(action.Reason == BagRejectReason.NotAModule ? "bag_not_module" : "bag_no_id");
             }
         }
 
@@ -184,7 +184,7 @@ namespace ModuleOptimizer.Mod
             catch (Exception e)
             {
                 log.Error($"{what} failed: {e}");
-                toast.Show($"Module Optimizer 發生錯誤（{what}）：{e.Message}");
+                toast.Show(Loc.T("error", what, e.Message));
             }
         }
     }

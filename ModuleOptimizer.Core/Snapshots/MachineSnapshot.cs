@@ -43,14 +43,17 @@ namespace ModuleOptimizer.Core.Snapshots
     // Where the game has a Bag module now, when the window opens
     public sealed class CurrentItem
     {
-        public CurrentItem(ItemSnapshot item, string locationPath, bool stuckInMachine)
+        public CurrentItem(ItemSnapshot item, string locationPath, bool stuckInMachine, string? displayName = null)
         {
+            DisplayName = displayName;
             Item = item ?? throw new ArgumentNullException(nameof(item));
             LocationPath = locationPath ?? throw new ArgumentNullException(nameof(locationPath));
             StuckInMachine = stuckInMachine;
         }
 
         public ItemSnapshot Item { get; }
+        // The game's name for the item as it shows it now, in the game's language (none when not read from the game)
+        public string? DisplayName { get; }
         public string LocationPath { get; }
         // Stuck in some machine: it cannot be taken out, so it is no candidate anywhere else
         public bool StuckInMachine { get; }

@@ -21,13 +21,13 @@ namespace ModuleOptimizer.Mod.UI
      */
     public sealed class OptimizerWindow
     {
-        private static readonly string[] StatNames = { "效能", "品質", "效率" };
+        private static string[] StatNames => new[] { Loc.T("stat_performance"), Loc.T("stat_quality"), Loc.T("stat_efficiency") };
         private static readonly StatMode[] AllModes = { StatMode.Auto, StatMode.Target, StatMode.Off };
         private enum CardFilter { All, Performance, Quality, Efficiency, Special, Placed }
-        private static readonly (CardFilter Filter, string Name)[] Filters =
+        private static (CardFilter Filter, string Name)[] Filters => new[]
         {
-            (CardFilter.All, "全部"), (CardFilter.Performance, "效能"), (CardFilter.Quality, "品質"),
-            (CardFilter.Efficiency, "效率"), (CardFilter.Special, "特殊"), (CardFilter.Placed, "已放入"),
+            (CardFilter.All, Loc.T("filter_all")), (CardFilter.Performance, Loc.T("stat_performance")), (CardFilter.Quality, Loc.T("stat_quality")),
+            (CardFilter.Efficiency, Loc.T("stat_efficiency")), (CardFilter.Special, Loc.T("filter_special")), (CardFilter.Placed, Loc.T("filter_placed")),
         };
         private const int Width = 1240;
         // The board and the comparison table need this much; the module list takes the rest of the width
@@ -55,6 +55,8 @@ namespace ModuleOptimizer.Mod.UI
         private Vector2 position = new Vector2(0, 20);
         // Compact: only the board, see-through, to lay over the game's machine window while placing modules by hand
         private bool compact;
+        // The game's language the window was built in
+        private string shownLanguage = "";
         private bool builtCompact;
         private Vector2 compactPosition = new Vector2(-420f, 0f);
         private float opacity = 0.6f;
@@ -118,12 +120,13 @@ namespace ModuleOptimizer.Mod.UI
         public void BagChanged()
         {
             if (!IsOpen) return;
-            InputsChanged(search != null || result != null ? "Bag 已變更，請重新開始最佳化" : null);
+            InputsChanged(search != null || result != null ? Loc.T("bag_changed_restart") : null);
         }
 
         // Called every frame by the mod's component
         public void Tick()
         {
+            if (IsOpen && Loc.Code != shownLanguage) Rebuild();
             if (search == null || !IsOpen || Time.unscaledTime < nextUpdate) return;
             nextUpdate = Time.unscaledTime + UpdateEvery;
             latest = search.Poll(NowMs());
@@ -132,7 +135,7 @@ namespace ModuleOptimizer.Mod.UI
             log($"Search finished: {latest.Evaluated} boards, best {(latest.Best != null ? latest.BestScore?.ToString() : "none")}");
             if (latest.Error != null) throw new InvalidOperationException("The search failed: " + latest.Error.Message, latest.Error);
             result = latest.Best != null ? latest : null;
-            notice = result == null ? "沒有找到可行的版面" : null;
+            notice = result == null ? Loc.T("no_layout_found") : null;
             Rebuild();
         }
 
@@ -148,7 +151,7 @@ namespace ModuleOptimizer.Mod.UI
             var shown = Shown;
             var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
             rebuilding = true;
-            var b = CustomUIManager.Window(windowId, $"版面 · {machine.Name}", CustomUIManager.LAYER_OVERLAY)
+            var b = CustomUIManager.Window(windowId, Loc.T("compact_title", MachineTitle), CustomUIManager.LAYER_OVERLAY)
                 .UseMachineryStyle()
                 .SetSize(CompactWidth, CompactHeight)
                 .SetPosition(compactPosition)
@@ -158,7 +161,7 @@ namespace ModuleOptimizer.Mod.UI
             rebuilding = false;
             b.BeginPanel(-1f, -1f, TextAnchor.MiddleLeft, 0f, 8f, "controls");
             b.BeginRow(8);
-            b.AddLabel("透明度");
+            b.AddLabel(Loc.T("opacity"));
             b.AddSlider(MinOpacity, 1f, opacity, value => endpoint("opacity", () => SetOpacity(value)), false, "opacity");
             b.End();
             b.End();
@@ -240,6 +243,7 @@ namespace ModuleOptimizer.Mod.UI
                 else position = window.Rect.anchoredPosition;
             }
             builtCompact = compact;
+            shownLanguage = Loc.Code;
             if (compact) { RebuildCompact(); return; }
             var bag = currentBag();
             var shown = Shown;
@@ -247,7 +251,7 @@ namespace ModuleOptimizer.Mod.UI
             var bestStats = shown?.Best != null ? shown.Stats : currentStats;
 
             rebuilding = true;
-            var b = CustomUIManager.Window(windowId, $"Module Optimizer · {machine.Name}", CustomUIManager.LAYER_PAPER)
+            var b = CustomUIManager.Window(windowId, Loc.T("window_title", MachineTitle), CustomUIManager.LAYER_PAPER)
                 .UseMachineryStyle()
                 .SetSize(Width, Height)
                 .SetPosition(position)
@@ -256,16 +260,16 @@ namespace ModuleOptimizer.Mod.UI
                 .OnClose(() => endpoint("close", OnPlayerClosed));
             rebuilding = false;
 
-            b.AddLabel($"{machine.LocationPath} · {StageText()} · {pool.Candidates.Count} 個候選模組", "path");
+            b.AddLabel(Loc.T("path_line", machine.LocationPath, StageText(), pool.Candidates.Count), "path");
             b.BeginRow(16);
 
             // Left: board, comparison and settings
             // Panels rather than columns: a column's width cannot be set. Their backgrounds are cleared once shown
             b.BeginPanel(LeftWidth, -1f, TextAnchor.UpperLeft, 0f, 6f, "leftColumn");
             b.BeginRow(4);
-            Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
-            Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
-            b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "點盤面上的模組可鎖定／解鎖", "boardNote");
+            Tab(b, Loc.T("tab_optimized"), showOptimized, () => { showOptimized = true; Rebuild(); });
+            Tab(b, Loc.T("tab_current"), !showOptimized, () => { showOptimized = false; Rebuild(); });
+            b.AddLabel(showOptimized && shown?.Best == null ? Loc.T("note_not_optimized") : Loc.T("note_click_lock"), "boardNote");
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
@@ -274,12 +278,12 @@ namespace ModuleOptimizer.Mod.UI
             // Right: the Bag and the machine's own modules
             b.BeginPanel(-1f, -1f, TextAnchor.UpperLeft, 0f, 6f, "rightColumn");
             b.BeginRow(4);
-            Tab(b, $"我的 Bag（{bag?.Entries.Count ?? 0}）", showBag, () => { showBag = true; Rebuild(); });
-            Tab(b, $"機器內模組（{pool.Candidates.Count(c => c.StartCells != null)}）", !showBag, () => { showBag = false; Rebuild(); });
+            Tab(b, Loc.T("tab_bag", bag?.Entries.Count ?? 0), showBag, () => { showBag = true; Rebuild(); });
+            Tab(b, Loc.T("tab_machine", pool.Candidates.Count(c => c.StartCells != null)), !showBag, () => { showBag = false; Rebuild(); });
             b.End();
             b.AddLabel(bag == null
-                ? "Bag 還沒載入：請先載入存檔"
-                : "滾輪點模組加入 Bag · 睡覺存檔時保存", "bagHint");
+                ? Loc.T("bag_not_loaded")
+                : Loc.T("bag_hint"), "bagHint");
             b.BeginRow(4);
             foreach (var (f, name) in Filters) Tab(b, name, filter == f, () => { filter = f; Rebuild(); });
             b.End();
@@ -297,10 +301,10 @@ namespace ModuleOptimizer.Mod.UI
             b.AddProgressBar(0f, "stall");
             b.End();
             b.BeginRow(10);
-            Button(b, search == null ? "▶ 開始最佳化" : "▶ 重新開始", StartSearch, "start");
-            Button(b, "■ 停止", () => { StopSearch(); Rebuild(); }, "stop");
+            Button(b, search == null ? Loc.T("button_start") : Loc.T("button_restart"), StartSearch, "start");
+            Button(b, Loc.T("button_stop"), () => { StopSearch(); Rebuild(); }, "stop");
             b.AddFlexibleSpace();
-            Button(b, Time.unscaledTime < clearArmedUntil ? "再按一次確認清空" : "清空 Bag…", ClearBag, "clear");
+            Button(b, Time.unscaledTime < clearArmedUntil ? Loc.T("button_clear_confirm") : Loc.T("button_clear"), ClearBag, "clear");
             b.End();
 
             window = b.Show();
@@ -330,12 +334,12 @@ namespace ModuleOptimizer.Mod.UI
         private void BuildComparison(CustomUIBuilder b)
         {
             b.BeginRow(4);
-            Cell(b, "屬性", StatCol);
-            Cell(b, "目前", NowCol);
-            Cell(b, "最佳化後", AfterCol);
-            Cell(b, "計分方式", ModeCol * 3 + ModeGap * 2);
-            Cell(b, "目標 %", TargetCol);
-            Cell(b, "優先", PriorityCol);
+            Cell(b, Loc.T("col_stat"), StatCol);
+            Cell(b, Loc.T("col_current"), NowCol);
+            Cell(b, Loc.T("col_optimized"), AfterCol);
+            Cell(b, Loc.T("col_mode"), ModeCol * 3 + ModeGap * 2);
+            Cell(b, Loc.T("col_target"), TargetCol);
+            Cell(b, Loc.T("col_priority"), PriorityCol);
             b.End();
             foreach (var s in Enumerable.Range(0, 3).OrderBy(s => settings.Priority[s]).ThenBy(s => s))
             {
@@ -349,7 +353,7 @@ namespace ModuleOptimizer.Mod.UI
                 foreach (var mode in AllModes)
                 {
                     var m = mode;
-                    Tab(b, m.ToString(), settings.Modes[stat] == m, () => SetMode(stat, m));
+                    Tab(b, ModeName(m), settings.Modes[stat] == m, () => SetMode(stat, m));
                     FixSize(b.Last, ModeCol, RowHeight);
                 }
                 b.End();
@@ -470,7 +474,7 @@ namespace ModuleOptimizer.Mod.UI
             }
             var targets = ResultPresenter.Targets(shownStats, settings);
             window!.Get("targets").SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
-                $"{(t.Met ? "已達成" : "未達成")}：{StatNames[t.Stat]} ≥ {t.Target.ToString(CultureInfo.InvariantCulture)}%")));
+                Loc.T("target_line", t.Met ? Loc.T("target_met") : Loc.T("target_unmet"), StatNames[t.Stat], t.Target.ToString(CultureInfo.InvariantCulture)))));
         }
 
         private void ShowLive(SearchProgress progress)
@@ -484,7 +488,7 @@ namespace ModuleOptimizer.Mod.UI
             {
                 grid!.Show(progress.Best, pool.Candidates, LockedIndexes());
                 ShowValues(progress.Stats);
-                window!.Get("boardNote").SetText("點盤面上的模組可鎖定／解鎖");
+                window!.Get("boardNote").SetText(Loc.T("note_click_lock"));
             }
             ShowStatus(progress);
         }
@@ -493,24 +497,25 @@ namespace ModuleOptimizer.Mod.UI
         {
             string text;
             if (search != null && progress != null)
-                text = $"搜尋中：已評估 {progress.Evaluated:N0} 個版面 · 背景 {search.WorkerCount} 組搜尋";
+                text = Loc.T("status_searching", progress.Evaluated.ToString("N0"), search.WorkerCount);
             else if (progress != null)
-                text = $"已完成：評估 {progress.Evaluated:N0} 個版面" + (notice != null ? " · " + notice : "");
+                text = Loc.T("status_done", progress.Evaluated.ToString("N0")) + (notice != null ? " · " + notice : "");
             else
-                text = notice ?? "按「開始最佳化」找出這台機器的最佳版面";
+                text = notice ?? Loc.T("status_idle");
             window!.Get("status").SetText(text);
             var stall = search != null && progress != null ? (float)progress.StallProgress : 0f;
-            window.Get("stall").SetProgress(stall, search != null ? "停滯到滿格時自動結束" : "");
+            window.Get("stall").SetProgress(stall, search != null ? Loc.T("stall_hint") : "");
         }
 
         private sealed class ModuleRow
         {
-            public ModuleRow(Module module, string label, string location, bool removable, int? bagNumber, bool placed, string? excluded,
+            public ModuleRow(Module module, string name, string label, string location, bool removable, int? bagNumber, bool placed, string? excluded,
                 Candidate? inMachine, bool locked)
             {
                 InMachine = inMachine;
                 Locked = locked;
                 Module = module;
+                Name = name;
                 Label = label;
                 Location = location;
                 Removable = removable;
@@ -520,6 +525,8 @@ namespace ModuleOptimizer.Mod.UI
             }
 
             public Module Module { get; }
+            // The game's name for it, in the game's language
+            public string Name { get; }
             public string Label { get; }
             public string Location { get; }
             public bool Removable { get; }
@@ -550,14 +557,14 @@ namespace ModuleOptimizer.Mod.UI
                     var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
                     var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
                     var inMachine = index >= 0 && pool.Candidates[index].StartCells != null ? pool.Candidates[index] : null;
-                    return new ModuleRow(module, "#" + entry.Number, location, true, entry.Number, placed.Contains(index), why,
+                    return new ModuleRow(module, GameName(entry.Uid, module), "#" + entry.Number, location, true, entry.Number, placed.Contains(index), why,
                         inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks));
                 });
             }
             else
             {
                 rows = pool.Candidates.Select((c, i) => (c, i)).Where(p => p.c.StartCells != null)
-                    .Select(p => new ModuleRow(p.c.Module, p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), null,
+                    .Select(p => new ModuleRow(p.c.Module, GameName(p.c.Uid, p.c.Module), p.c.Label, p.c.LocationPath, false, p.c.BagNumber, placed.Contains(p.i), null,
                         p.c, CandidatePool.IsLockedHere(p.c, locks)));
             }
             return rows.Where(Matches);
@@ -575,7 +582,7 @@ namespace ModuleOptimizer.Mod.UI
             log($"Board click on {pool.Candidates[index].Label}");
             var candidate = pool.Candidates[index];
             if (candidate.StartCells != null && candidate.Uid.HasValue) { ToggleLock(candidate.Uid.Value); return; }
-            notice = $"{candidate.Label} 還不在這台機器裡，只能鎖定機器裡的模組";
+            notice = Loc.T("not_in_machine_lock", candidate.Label);
             ShowStatus(Shown);
         }
 
@@ -594,12 +601,12 @@ namespace ModuleOptimizer.Mod.UI
         private string WhyNotACandidate(BagEntry entry)
         {
             var current = currentItem(entry.Uid);
-            if (current != null && current.StuckInMachine) return "卡在其他機器裡，拿不出來";
+            if (current != null && current.StuckInMachine) return Loc.T("why_stuck");
             var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
-            if (module == null) return "已經不是模組";
-            if (!rules.Fits(module, machine.Name)) return "不能放進這台機器";
-            if (rules.IsSpecial(module)) return "特殊模組，不參與最佳化";
-            return "請重新開啟視窗";
+            if (module == null) return Loc.T("why_not_module");
+            if (!rules.Fits(module, machine.Name)) return Loc.T("why_not_fit");
+            if (rules.IsSpecial(module)) return Loc.T("why_special");
+            return Loc.T("why_reopen");
         }
 
         private int IndexOf(Func<Candidate, bool> match)
@@ -631,11 +638,11 @@ namespace ModuleOptimizer.Mod.UI
             Cell(b, row.Label, 40);
             b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
             // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
-            var note = row.Locked ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>鎖定在這台機器</color>"
+            var note = row.Locked ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>{Loc.T("locked_here")}</color>"
                 : row.Excluded != null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>{row.Excluded}</color>"
                 : row.InMachine == null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>{WhereElse(row.Location)}</color>"
                 : "";
-            Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 220);
+            Cell(b, note.Length > 0 ? $"{row.Name}\n<size=80%>{note}</size>" : row.Name, 220);
             SingleLines(b.Last);
             // What the module gives by itself, after its own effects (Overload, Degrading...), as the game's tooltip shows it
             var s = ItemStats.Internal(row.Module);
@@ -646,12 +653,12 @@ namespace ModuleOptimizer.Mod.UI
             if (row.InMachine?.Uid != null)
             {
                 var uid = row.InMachine.Uid.Value;
-                Button(b, row.Locked ? "解鎖" : "鎖定", () => ToggleLock(uid), null, 52);
+                Button(b, row.Locked ? Loc.T("button_unlock") : Loc.T("button_lock"), () => ToggleLock(uid), null, 52);
             }
             if (row.Removable && row.BagNumber.HasValue)
             {
                 var number = row.BagNumber.Value;
-                Button(b, "移出", () => RemoveFromBag(number), null, 52);
+                Button(b, Loc.T("button_remove"), () => RemoveFromBag(number), null, 52);
             }
             b.End();
             b.End();
@@ -673,7 +680,7 @@ namespace ModuleOptimizer.Mod.UI
             var trimmed = text.Trim().TrimEnd('%').Trim();
             if (trimmed.Length == 0 || !double.TryParse(trimmed, NumberStyles.Float, CultureInfo.InvariantCulture, out var value))
             {
-                notice = $"目標要填數字（{StatNames[stat]}）";
+                notice = Loc.T("target_needs_number", StatNames[stat]);
                 Rebuild();
                 return;
             }
@@ -719,7 +726,7 @@ namespace ModuleOptimizer.Mod.UI
             clearArmedUntil = -1f;
             foreach (var number in bag.Entries.Select(e => e.Number).ToList()) bag.Remove(number);
             bagRepo.Save(bag);
-            InputsChanged("Bag 已清空");
+            InputsChanged(Loc.T("bag_cleared"));
         }
 
         private void Tab(CustomUIBuilder b, string text, bool selected, Action onClick)
@@ -748,7 +755,7 @@ namespace ModuleOptimizer.Mod.UI
             label.text.overflowMode = TMPro.TextOverflowModes.Ellipsis;
         }
 
-        private string StageText() => machine.UpgradeStage.HasValue ? $"擴充 {machine.UpgradeStage.Value} 次" : "沒有擴充資料";
+        private string StageText() => machine.UpgradeStage.HasValue ? Loc.T("stage", machine.UpgradeStage.Value) : Loc.T("stage_unknown");
 
         private static string Whole(double value)
         {
@@ -758,7 +765,21 @@ namespace ModuleOptimizer.Mod.UI
 
         // Where a module outside this machine is. Two machines can share a name and a place (two 3D printers in one storage)
         private string WhereElse(string location) =>
-            location == machine.LocationPath ? $"在另一台 {LastPart(location)}" : $"在 {LastPart(location)}";
+            location == machine.LocationPath ? Loc.T("in_other", LastPart(location)) : Loc.T("in_place", LastPart(location));
+
+        // The machine as the game names it (the last part of its path), in the game's language
+        private string MachineTitle => LastPart(machine.LocationPath);
+
+        // The game's own name for a module (its display name, in the game's language); the rules' English name when it is gone
+        private string GameName(long? uid, Module module) =>
+            uid.HasValue ? currentItem(uid.Value)?.DisplayName ?? module.DisplayName : module.DisplayName;
+
+        private static string ModeName(StatMode mode) => mode switch
+        {
+            StatMode.Auto => Loc.T("mode_auto"),
+            StatMode.Target => Loc.T("mode_target"),
+            _ => Loc.T("mode_off"),
+        };
 
         private static string LastPart(string path)
         {
