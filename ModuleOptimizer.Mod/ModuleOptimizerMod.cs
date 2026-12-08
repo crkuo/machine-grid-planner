@@ -93,8 +93,10 @@ namespace ModuleOptimizer.Mod
         private void ToggleBag(GameItem item)
         {
             if (bag == null) { toast.Show("Bag 還沒載入（請先載入存檔）"); return; }
-            var action = bag.Toggle(reader.ReadItem(item), reader.LocationPath(item));
+            var location = reader.LocationPath(item);
+            var action = bag.Toggle(reader.ReadItem(item), location);
             if (action.Kind != BagActionKind.Rejected) bags.Save(bag);
+            log.Log($"Bag {action} for {item.identifier} uid {item.uniqueId} at {location}; Bag holds {bag.Entries.Count}");
             toast.Show(Describe(action));
         }
 

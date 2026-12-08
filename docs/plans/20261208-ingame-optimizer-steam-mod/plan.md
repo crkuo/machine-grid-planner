@@ -384,6 +384,8 @@ Module/interface：`HoverTracker.Hovered`；`InputWatcher` 是模組自己的 Mo
 - 第 18 步之前，滑鼠停在機器上按鍵只顯示「機器名稱：機器內 N 個物品」並寫記錄。
 - F9 另有「Module Optimizer: scan」，把掃描報告寫進記錄。
 - 部署：`scratch/win/deploy-mod.sh`（不提交）建置後用 scp 放進遊戲的 `Mods/ModuleOptimizer/`。
+- **Bag 編號改成重用最小的空號（使用者實測後決定）：** 原本號碼只增不減，移出再加入的模組會拿到新號碼（#2、#3），使用者覺得不符預期。改成加入時拿最小的空號；還在 Bag 裡的模組號碼不變（盤面和擺放清單靠它對照）。存檔格式改為 2（不再存 `nextNumber`），仍能讀格式 1。
+- **Bag 只在遊戲存檔（睡覺）時保存：** 這是 `SetModData` 的行為，使用者認為「可以改進，但可接受」。第 18 步在 Bag 面板加一行說明「Bag 的變更會在下次存檔（睡覺）時保存」。之後若要改成立即寫檔，需要依存檔分開的檔案，並把該存檔沒有的模組標成「這個存檔裡找不到」。
 
 ## Step 18 — 視窗與設定（OptimizerWindow、SettingsRepository）
 

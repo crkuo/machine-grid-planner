@@ -13,12 +13,12 @@ namespace ModuleOptimizer.Core.Bags
      */
     public sealed class Bag
     {
-        private const int FormatVersion = 1;
+        // 2: no nextNumber, since numbers are reused. 1 (with nextNumber) is still read
+        private const int FormatVersion = 2;
 
         private readonly ModuleDecoder decoder;
         private readonly List<BagEntry> entries = new List<BagEntry>();
         private readonly HashSet<long> uids = new HashSet<long>();
-        private int nextNumber = 1;
 
         public Bag(ModuleDecoder decoder) => this.decoder = decoder;
 
@@ -27,16 +27,15 @@ namespace ModuleOptimizer.Core.Bags
 
         public bool Contains(long uid) => uids.Contains(uid);
 
-        // Alt+click on an item at `locationPath`: adds it, removes it when it is in already, or says why not
+        // The key on an item at `locationPath`: adds it under the smallest free number, removes it when it is in already, or says why not
         public BagAction Toggle(ItemSnapshot item, string locationPath)
         {
             var (decision, reason) = BagToggleRule.Decide(item, uids, decoder);
             switch (decision)
             {
                 case BagToggleRule.Decision.Add:
-                    var entry = new BagEntry(nextNumber++, item.UniqueId!.Value, item, locationPath);
-                    entries.Add(entry);
-                    uids.Add(entry.Uid);
+                    var entry = new BagEntry(SmallestFreeNumber(), item.UniqueId!.Value, item, locationPath);
+                    Insert(entry);
                     return BagAction.Added(entry.Number);
                 case BagToggleRule.Decision.Remove:
                     var number = entries.Single(e => e.Uid == item.UniqueId!.Value).Number;
@@ -57,12 +56,30 @@ namespace ModuleOptimizer.Core.Bags
             return true;
         }
 
+        // Entries stay in number order, so the smallest free number is the first gap
+        private int SmallestFreeNumber()
+        {
+            var number = 1;
+            foreach (var e in entries)
+            {
+                if (e.Number != number) break;
+                number++;
+            }
+            return number;
+        }
+
+        private void Insert(BagEntry entry)
+        {
+            var at = entries.FindIndex(e => e.Number > entry.Number);
+            entries.Insert(at < 0 ? entries.Count : at, entry);
+            uids.Add(entry.Uid);
+        }
+
         public string ToJson()
         {
             var o = new JObject
             {
                 ["version"] = FormatVersion,
-                ["nextNumber"] = nextNumber,
                 ["entries"] = new JArray(entries.Select(e => new JObject
                 {
                     ["number"] = e.Number,
@@ -80,16 +97,19 @@ namespace ModuleOptimizer.Core.Bags
             JObject o;
             try { o = JObject.Parse(json); }
             catch (JsonException e) { throw new FormatException("The saved Bag is not JSON: " + e.Message, e); }
-            if (o["version"]?.Type != JTokenType.Integer || (int)o["version"]! != FormatVersion)
-                throw new FormatException($"The saved Bag has format {o["version"]}, not {FormatVersion}");
-            var bag = new Bag(decoder) { nextNumber = Required<int>(o, "nextNumber") };
+            var version = o["version"]?.Type == JTokenType.Integer ? (int)o["version"]! : 0;
+            if (version != 1 && version != FormatVersion)
+                throw new FormatException($"The saved Bag has format {o["version"]}, not 1 or {FormatVersion}");
+            // Format 1 kept the next number to hand out; every saved number had to be below it
+            var limit = version == 1 ? Required<int>(o, "nextNumber") : int.MaxValue;
+            var bag = new Bag(decoder);
             foreach (var token in o["entries"] as JArray ?? throw new FormatException("The saved Bag has no entries list"))
             {
                 if (!(token is JObject e) || !(e["item"] is JObject item)) throw new FormatException("A saved Bag entry is malformed");
                 var entry = new BagEntry(Required<int>(e, "number"), Required<long>(e, "uid"), SaveItemJson.Parse(item), Required<string>(e, "location"));
-                if (entry.Number >= bag.nextNumber || !bag.uids.Add(entry.Uid))
-                    throw new FormatException($"Saved Bag entry #{entry.Number} repeats a uid or is past the next number");
-                bag.entries.Add(entry);
+                if (entry.Number < 1 || entry.Number >= limit || bag.uids.Contains(entry.Uid) || bag.entries.Any(x => x.Number == entry.Number))
+                    throw new FormatException($"Saved Bag entry #{entry.Number} repeats a number or a uid, or is out of range");
+                bag.Insert(entry);
             }
             return bag;
         }
