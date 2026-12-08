@@ -324,8 +324,10 @@ namespace ModuleOptimizer.Mod.UI
                 // A stat that is Off does not count, so neither does its priority: the same dark, locked block
                 if (settings.Modes[stat] == StatMode.Off)
                 {
-                    var priority = window.Get("priority" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
-                    if (priority.dropdown != null) priority.dropdown.captionText.color = Palette.Dim;
+                    // Every part of the field (its face and the arrow's), not only the root image
+                    var priority = window.Get("priority" + stat).SetInteractable(false);
+                    foreach (var image in priority.root.GetComponentsInChildren<UnityEngine.UI.Image>(true)) image.color = Palette.LockedCell;
+                    foreach (var text in priority.root.GetComponentsInChildren<TMPro.TMP_Text>(true)) text.color = Palette.Dim;
                 }
             }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
@@ -471,10 +473,13 @@ namespace ModuleOptimizer.Mod.UI
         {
             foreach (var button in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
             {
-                // A layout group on the button (room for an icon on the left) would place the label itself, with its padding
+                /* A layout group on the button places the label itself, and its padding also sizes a button that fits its text:
+                 * keep the padding (or the button shrinks to its text) but make it the same on both sides
+                 */
                 foreach (var group in button.GetComponentsInChildren<UnityEngine.UI.HorizontalOrVerticalLayoutGroup>(true))
                 {
-                    group.padding = new RectOffset(0, 0, group.padding.top, group.padding.bottom);
+                    var side = Math.Max(group.padding.left, group.padding.right);
+                    group.padding = new RectOffset(side, side, group.padding.top, group.padding.bottom);
                     group.childAlignment = TextAnchor.MiddleCenter;
                 }
                 foreach (var label in button.GetComponentsInChildren<TMPro.TMP_Text>(true))
