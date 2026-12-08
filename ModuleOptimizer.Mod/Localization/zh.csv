@@ -14,6 +14,9 @@ keybind_desc,滑鼠停在模組上（加入或移出 Bag）或機器上（開啟
 stat_performance,效能
 stat_quality,品質
 stat_efficiency,效率
+stat_short_performance,效能
+stat_short_quality,品質
+stat_short_efficiency,效率
 filter_all,全部
 filter_special,特殊
 filter_placed,已放入

@@ -22,6 +22,8 @@ namespace ModuleOptimizer.Mod.UI
     public sealed class OptimizerWindow
     {
         private static string[] StatNames => new[] { Loc.T("stat_performance"), Loc.T("stat_quality"), Loc.T("stat_efficiency") };
+        // The comparison table's narrow first column
+        private static string[] StatShortNames => new[] { Loc.T("stat_short_performance"), Loc.T("stat_short_quality"), Loc.T("stat_short_efficiency") };
         private static readonly StatMode[] AllModes = { StatMode.Auto, StatMode.Target, StatMode.Off };
         private enum CardFilter { All, Performance, Quality, Efficiency, Special, Placed }
         private static (CardFilter Filter, string Name)[] Filters => new[]
@@ -179,6 +181,7 @@ namespace ModuleOptimizer.Mod.UI
                 window.frame.dragHandle != null ? window.frame.dragHandle.gameObject : null,
                 window.frame.closeButton != null ? window.frame.closeButton.gameObject : null,
                 window.Get("controls").root);
+            FontFallback.Apply(window.root);
         }
 
         private void SetOpacity(float value)
@@ -327,6 +330,7 @@ namespace ModuleOptimizer.Mod.UI
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
             grid.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
+            FontFallback.Apply(window.root);
             window.Get("stop").SetInteractable(search != null);
             window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
             ShowValues(bestStats);
@@ -334,6 +338,8 @@ namespace ModuleOptimizer.Mod.UI
         }
 
         // Column widths of the comparison table, shared by its header and its rows so they line up
+        // Wide enough for "Remove" and "Unlock" in English
+        private const float RowButton = 72f;
         private const float StatCol = 44f, NowCol = 66f, AfterCol = 70f, ModeCol = 56f, TargetCol = 60f, PriorityCol = 54f, RowHeight = 30f;
         private const float ModeGap = 2f;
 
@@ -352,7 +358,7 @@ namespace ModuleOptimizer.Mod.UI
                 var stat = s;
                 var onTarget = settings.Modes[stat] == StatMode.Target;
                 b.BeginRow(4, TextAnchor.MiddleLeft);
-                Cell(b, StatNames[stat], StatCol);
+                Cell(b, StatShortNames[stat], StatCol);
                 Cell(b, "", NowCol, "now" + stat);
                 Cell(b, "", AfterCol, "after" + stat);
                 b.BeginRow(ModeGap, TextAnchor.MiddleLeft);
@@ -659,12 +665,12 @@ namespace ModuleOptimizer.Mod.UI
             if (row.InMachine?.Uid != null)
             {
                 var uid = row.InMachine.Uid.Value;
-                Button(b, row.Locked ? Loc.T("button_unlock") : Loc.T("button_lock"), () => ToggleLock(uid), null, 52);
+                Button(b, row.Locked ? Loc.T("button_unlock") : Loc.T("button_lock"), () => ToggleLock(uid), null, RowButton);
             }
             if (row.Removable && row.BagNumber.HasValue)
             {
                 var number = row.BagNumber.Value;
-                Button(b, Loc.T("button_remove"), () => RemoveFromBag(number), null, 52);
+                Button(b, Loc.T("button_remove"), () => RemoveFromBag(number), null, RowButton);
             }
             b.End();
             b.End();

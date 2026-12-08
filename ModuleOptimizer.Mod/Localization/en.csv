@@ -14,6 +14,9 @@ keybind_desc,Hover a module (add it to or remove it from your Bag) or a machine 
 stat_performance,Performance
 stat_quality,Quality
 stat_efficiency,Efficiency
+stat_short_performance,Perf.
+stat_short_quality,Qual.
+stat_short_efficiency,Eff.
 filter_all,All
 filter_special,Special
 filter_placed,Placed
@@ -29,13 +32,13 @@ stage_unknown,no upgrade data
 tab_optimized,Optimized
 tab_current,Current
 note_not_optimized,"Not optimized yet, showing the current layout"
-note_click_lock,Click a module on the board to lock or unlock it
+note_click_lock,Click a module to lock it
 tab_bag,My Bag ({0})
 tab_machine,In this machine ({0})
 bag_hint,Wheel-click a module to add it · saved when you sleep
-button_start,▶ Optimize
-button_restart,▶ Restart
-button_stop,■ Stop
+button_start,Optimize
+button_restart,Restart
+button_stop,Stop
 button_clear,Clear Bag…
 button_clear_confirm,Press again to clear
 button_lock,Lock
@@ -43,13 +46,13 @@ button_unlock,Unlock
 button_remove,Remove
 col_stat,Stat
 col_current,Now
-col_optimized,Optimized
+col_optimized,Best
 col_mode,Scoring
-col_target,Target %
-col_priority,Priority
+col_target,Target
+col_priority,Rank
 target_met,Met
 target_unmet,Not met
-target_line,{0}: {1} ≥ {2}%
+target_line,{0}: {1} >= {2}%
 target_needs_number,The target must be a number ({0})
 status_searching,Searching: {0} layouts checked · {1} searches in the background
 status_done,Done: {0} layouts checked

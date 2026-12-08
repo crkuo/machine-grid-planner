@@ -23,6 +23,7 @@ namespace ModuleOptimizer.Mod.UI
                 .AddLabel(text)
                 .Show();
             // Every window gets the frame's close cross; a message that closes by itself has no use for it
+            if (window != null) FontFallback.Apply(window.root);
             var cross = window?.frame?.closeButton;
             if (cross != null) cross.gameObject.SetActive(false);
             // The frame's title is a window heading, too big over a one-line message: a small, dim label instead
