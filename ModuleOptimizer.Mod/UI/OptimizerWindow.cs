@@ -59,6 +59,8 @@ namespace ModuleOptimizer.Mod.UI
         private Vector2 compactPosition = new Vector2(-420f, 0f);
         private float opacity = 0.6f;
         private const float CompactWidth = 420f, CompactHeight = 430f, MinOpacity = 0.2f;
+        // The mod's own pixel art in Textures/Items, drawn by tools/icons/draw_title_icons.py
+        private const string MinimizeIcon = "module_optimizer:title_minimize", MaximizeIcon = "module_optimizer:title_maximize";
 
         private bool showOptimized;
         private bool showBag = true;
@@ -155,7 +157,6 @@ namespace ModuleOptimizer.Mod.UI
             rebuilding = false;
             b.BeginPanel(-1f, -1f, TextAnchor.MiddleLeft, 0f, 8f, "controls");
             b.BeginRow(8);
-            Button(b, "放大", () => endpoint("expand", () => SetCompact(false)), "expand");
             b.AddLabel("透明度");
             b.AddSlider(MinOpacity, 1f, opacity, value => endpoint("opacity", () => SetOpacity(value)), false, "opacity");
             b.End();
@@ -165,7 +166,9 @@ namespace ModuleOptimizer.Mod.UI
             window.Get("controls").SetImageColor(Color.clear);
             grid = LayoutGridView.Bind(window, window.frame.titleText.font, _ => { }, LayoutGridView.OverlayCellSize);
             grid.Show(board, pool.Candidates, LockedIndexes());
+            var expand = TitleButton.Add(window, MaximizeIcon, () => endpoint("expand", () => SetCompact(false)));
             SeeThrough.Apply(window, opacity,
+                expand,
                 window.frame.dragHandle != null ? window.frame.dragHandle.gameObject : null,
                 window.frame.closeButton != null ? window.frame.closeButton.gameObject : null,
                 window.Get("controls").root);
@@ -259,8 +262,6 @@ namespace ModuleOptimizer.Mod.UI
             Tab(b, "最佳化後", showOptimized, () => { showOptimized = true; Rebuild(); });
             Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
             b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "點盤面上的模組可鎖定／解鎖", "boardNote");
-            b.AddFlexibleSpace();
-            Button(b, "縮小", () => endpoint("compact", () => SetCompact(true)), "compact");
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
@@ -299,6 +300,7 @@ namespace ModuleOptimizer.Mod.UI
             b.End();
 
             window = b.Show();
+            TitleButton.Add(window, MinimizeIcon, () => endpoint("compact", () => SetCompact(true)));
             window.Get("leftColumn").SetImageColor(Color.clear);
             window.Get("rightColumn").SetImageColor(Color.clear);
             ThinScrollbars(window);
