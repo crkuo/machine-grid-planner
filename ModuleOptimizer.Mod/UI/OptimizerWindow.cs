@@ -317,6 +317,12 @@ namespace ModuleOptimizer.Mod.UI
             {
                 // Left as the game draws it when on Target; a darker, locked block otherwise
                 if (settings.Modes[stat] != StatMode.Target) window.Get("target" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
+                // A stat that is Off does not count, so neither does its priority: the same dark, locked block
+                if (settings.Modes[stat] == StatMode.Off)
+                {
+                    var priority = window.Get("priority" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
+                    if (priority.dropdown != null) priority.dropdown.captionText.color = Palette.Dim;
+                }
             }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
             grid.Show(board, pool.Candidates, LockedIndexes());
