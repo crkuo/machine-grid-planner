@@ -324,10 +324,7 @@ namespace ModuleOptimizer.Mod.UI
                 // A stat that is Off does not count, so neither does its priority: the same dark, locked block
                 if (settings.Modes[stat] == StatMode.Off)
                 {
-                    // Every part of the field (its face and the arrow's), not only the root image
-                    var priority = window.Get("priority" + stat).SetInteractable(false);
-                    foreach (var image in priority.root.GetComponentsInChildren<UnityEngine.UI.Image>(true)) image.color = Palette.LockedCell;
-                    foreach (var text in priority.root.GetComponentsInChildren<TMPro.TMP_Text>(true)) text.color = Palette.Dim;
+                    window.Get("priority" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
                 }
             }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
@@ -377,8 +374,12 @@ namespace ModuleOptimizer.Mod.UI
                 b.AddInput("", onTarget ? settings.Targets[stat]?.ToString(CultureInfo.InvariantCulture) ?? "" : "",
                     text => endpoint("target", () => SetTarget(stat, text)), "target" + stat);
                 FixSize(b.Last, TargetCol, RowHeight);
-                b.AddDropdown(new[] { "1", "2", "3" }, Math.Min(settings.Priority[stat], 3) - 1,
-                    index => endpoint("priority", () => SetPriority(stat, index + 1)), "priority" + stat);
+                // An Off stat does not count, so it has no priority: the same empty, locked block as a target field off Target
+                if (settings.Modes[stat] == StatMode.Off)
+                    b.AddInput("", "", null, "priority" + stat);
+                else
+                    b.AddDropdown(new[] { "1", "2", "3" }, Math.Min(settings.Priority[stat], 3) - 1,
+                        index => endpoint("priority", () => SetPriority(stat, index + 1)), "priority" + stat);
                 FixSize(b.Last, PriorityCol, RowHeight);
                 b.End();
             }
