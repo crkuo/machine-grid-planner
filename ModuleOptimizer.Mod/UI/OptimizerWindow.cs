@@ -31,7 +31,7 @@ namespace ModuleOptimizer.Mod.UI
         };
         private const int Width = 1240;
         // The board and the comparison table need this much; the module list takes the rest of the width
-        private const float LeftWidth = 610f;
+        private const float LeftWidth = 500f;
         private const int Height = 760;
         private const float UpdateEvery = 0.1f;
 
@@ -235,6 +235,11 @@ namespace ModuleOptimizer.Mod.UI
             window = b.Show();
             window.Get("leftColumn").SetImageColor(Color.clear);
             window.Get("rightColumn").SetImageColor(Color.clear);
+            for (var stat = 0; stat < 3; stat++)
+            {
+                // Left as the game draws it when on Target; a darker, locked block otherwise
+                if (settings.Modes[stat] != StatMode.Target) window.Get("target" + stat).SetInteractable(false).SetImageColor(Palette.LockedCell);
+            }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font);
             grid.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
@@ -244,40 +249,61 @@ namespace ModuleOptimizer.Mod.UI
             ShowStatus(shown);
         }
 
+        // Column widths of the comparison table, shared by its header and its rows so they line up
+        private const float StatCol = 44f, NowCol = 66f, AfterCol = 70f, ModeCol = 50f, TargetCol = 66f, PriorityCol = 54f, RowHeight = 30f;
+        private const float ModeGap = 2f;
+
         private void BuildComparison(CustomUIBuilder b)
         {
-            b.AddLabel("比較");
-            b.BeginRow(6);
-            Cell(b, "屬性", 60);
-            Cell(b, "目前", 70);
-            Cell(b, "最佳化後", 80);
-            Cell(b, "計分方式", 230);
-            Cell(b, "目標 %", 90);
-            Cell(b, "優先", 70);
+            b.BeginRow(4);
+            Cell(b, "屬性", StatCol);
+            Cell(b, "目前", NowCol);
+            Cell(b, "最佳化後", AfterCol);
+            Cell(b, "計分方式", ModeCol * 3 + ModeGap * 2);
+            Cell(b, "目標 %", TargetCol);
+            Cell(b, "優先", PriorityCol);
             b.End();
             foreach (var s in Enumerable.Range(0, 3).OrderBy(s => settings.Priority[s]).ThenBy(s => s))
             {
                 var stat = s;
-                b.BeginRow(6);
-                Cell(b, StatNames[stat], 60);
-                Cell(b, "", 70, "now" + stat);
-                Cell(b, "", 80, "after" + stat);
-                b.BeginRow(2);
+                var onTarget = settings.Modes[stat] == StatMode.Target;
+                b.BeginRow(4, TextAnchor.MiddleLeft);
+                Cell(b, StatNames[stat], StatCol);
+                Cell(b, "", NowCol, "now" + stat);
+                Cell(b, "", AfterCol, "after" + stat);
+                b.BeginRow(ModeGap, TextAnchor.MiddleLeft);
                 foreach (var mode in AllModes)
                 {
                     var m = mode;
                     Tab(b, m.ToString(), settings.Modes[stat] == m, () => SetMode(stat, m));
+                    FixSize(b.Last, ModeCol, RowHeight);
                 }
                 b.End();
-                b.AddInput("—", settings.Targets[stat]?.ToString(CultureInfo.InvariantCulture) ?? "",
+                // Only a stat on Target has a target: otherwise the field is an empty dark block
+                b.AddInput("", onTarget ? settings.Targets[stat]?.ToString(CultureInfo.InvariantCulture) ?? "" : "",
                     text => endpoint("target", () => SetTarget(stat, text)), "target" + stat);
-                b.Last.SetFixedWidth(90);
+                FixSize(b.Last, TargetCol, RowHeight);
                 b.AddDropdown(new[] { "1", "2", "3" }, Math.Min(settings.Priority[stat], 3) - 1,
                     index => endpoint("priority", () => SetPriority(stat, index + 1)), "priority" + stat);
-                b.Last.SetFixedWidth(64);
+                FixSize(b.Last, PriorityCol, RowHeight);
                 b.End();
             }
             b.AddLabel("", "targets");
+        }
+
+        // The official input and dropdown bring layout sizes of their own: these win over them
+        private static void FixSize(CustomUIElement element, float width, float height)
+        {
+            var layouts = element.root.GetComponents<UnityEngine.UI.LayoutElement>();
+            if (layouts.Length == 0) layouts = new[] { element.root.AddComponent<UnityEngine.UI.LayoutElement>() };
+            foreach (var layout in layouts)
+            {
+                layout.layoutPriority = 10;
+                layout.minWidth = layout.preferredWidth = width;
+                layout.flexibleWidth = 0f;
+                layout.minHeight = layout.preferredHeight = height;
+                layout.flexibleHeight = 0f;
+            }
         }
 
         private void ShowValues(BoardStats shownStats)

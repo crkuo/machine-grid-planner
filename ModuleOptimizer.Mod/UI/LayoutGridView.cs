@@ -14,11 +14,11 @@ namespace ModuleOptimizer.Mod.UI
      */
     public sealed class LayoutGridView
     {
-        public const float CellSize = 44f;
+        public const float CellSize = 68f;
         private const float Gap = 2f;
         private readonly Image[] cells = new Image[Board.CellCount];
         private readonly TextMeshProUGUI[] labels = new TextMeshProUGUI[Board.CellCount];
-        private const float EdgeWidth = 3f;
+        private const float EdgeWidth = 4f;
         // Up, right, down, left: the cell step and where the edge sits
         private static readonly (int Dx, int Dy, Vector2 Min, Vector2 Max)[] Sides =
         {
@@ -52,7 +52,7 @@ namespace ModuleOptimizer.Mod.UI
                 rect.offsetMax = Vector2.zero;
                 var text = go.AddComponent<TextMeshProUGUI>();
                 text.font = font;
-                text.fontSize = 16;
+                text.fontSize = 22;
                 text.alignment = TextAlignmentOptions.Center;
                 text.color = Palette.CellText;
                 text.raycastTarget = false;
