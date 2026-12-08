@@ -182,6 +182,7 @@ namespace ModuleOptimizer.Mod.UI
                 window.frame.closeButton != null ? window.frame.closeButton.gameObject : null,
                 window.Get("controls").root);
             FontFallback.Apply(window.root);
+            CenterButtonLabels(window.root);
         }
 
         private void SetOpacity(float value)
@@ -331,6 +332,7 @@ namespace ModuleOptimizer.Mod.UI
             grid.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
             FontFallback.Apply(window.root);
+            CenterButtonLabels(window.root);
             window.Get("stop").SetInteractable(search != null);
             window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
             ShowValues(bestStats);
@@ -462,6 +464,27 @@ namespace ModuleOptimizer.Mod.UI
         }
 
         // The official input and dropdown bring layout sizes of their own: these win over them
+        /* The button prefab's label keeps its own alignment and side margins, which leave it off centre once a button is sized here
+         * (or its text is shorter than the prefab expects): centred, no margins, one line
+         */
+        private static void CenterButtonLabels(GameObject root)
+        {
+            foreach (var button in root.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+            {
+                foreach (var label in button.GetComponentsInChildren<TMPro.TMP_Text>(true))
+                {
+                    label.alignment = TMPro.TextAlignmentOptions.Center;
+                    label.margin = Vector4.zero;
+                    label.enableWordWrapping = false;
+                    var rect = label.rectTransform;
+                    rect.anchorMin = Vector2.zero;
+                    rect.anchorMax = Vector2.one;
+                    rect.offsetMin = Vector2.zero;
+                    rect.offsetMax = Vector2.zero;
+                }
+            }
+        }
+
         private static void FixSize(CustomUIElement element, float width, float height)
         {
             var layouts = element.root.GetComponents<UnityEngine.UI.LayoutElement>();
