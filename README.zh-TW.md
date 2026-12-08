@@ -8,7 +8,7 @@
 
 ## 狀態
 
-功能已完成並在遊戲 0.46D 實測，尚未發布到 Steam 工作坊。計畫在 [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md)，進度看該資料夾的 `tasks.md`。
+功能已完成並在遊戲 0.46D 實測，尚未發布到 Steam 工作坊：發布前要先取得計分規則原作者的同意（原程式沒有授權條款，見下方〈發布〉）。計畫在 [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md)，進度看該資料夾的 `tasks.md`。
 
 ## 怎麼用
 

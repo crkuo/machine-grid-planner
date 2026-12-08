@@ -10,7 +10,7 @@ The rules and scoring are ported from an existing *Probably Stolen* module optim
 
 ## Status
 
-Feature complete and tested in game version 0.46D. Not published to the Steam Workshop yet. The plan is in [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md), and progress is tracked in that folder's `tasks.md`. The plan documents are in Chinese.
+Feature complete and tested in game version 0.46D. Not published to the Steam Workshop yet: publishing waits for permission from the original author of the scoring rules, whose code has no license (see [Publishing](#publishing)). The plan is in [`docs/plans/20261208-ingame-optimizer-steam-mod/`](docs/plans/20261208-ingame-optimizer-steam-mod/plan.md), and progress is tracked in that folder's `tasks.md`. The plan documents are in Chinese.
 
 ## How to use
 
