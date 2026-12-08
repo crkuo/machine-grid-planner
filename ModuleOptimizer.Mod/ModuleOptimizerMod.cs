@@ -42,7 +42,7 @@ namespace ModuleOptimizer.Mod
             bags = new BagRepository(Id, decoder);
             toast = new Toast(Id);
             optimizer = new OptimizerWindow(Id, rules, decoder, new SettingsRepository(Id, rules), bags, new ModBackgroundRunner(Id),
-                () => bag, Endpoint);
+                () => bag, Endpoint, message => log.Log(message));
             spareKey = (KeyCode)PlayerPrefs.GetInt(SpareKeyPref, (int)KeyCode.M);
             log.Log("Loaded");
         }

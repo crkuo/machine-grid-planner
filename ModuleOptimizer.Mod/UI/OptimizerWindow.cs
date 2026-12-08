@@ -64,10 +64,14 @@ namespace ModuleOptimizer.Mod.UI
 
         private CustomUIWindow? window;
         private LayoutGridView? grid;
+        // Reopening under the same id closes the old window, which runs its onClose: that is no player closing the window
+        private bool rebuilding;
+        private readonly Action<string> log;
 
         public OptimizerWindow(string modId, MachineRules rules, ModuleDecoder decoder, SettingsRepository settingsRepo, BagRepository bagRepo,
-            IBackgroundRunner runner, Func<Bag?> currentBag, Action<string, Action> endpoint)
+            IBackgroundRunner runner, Func<Bag?> currentBag, Action<string, Action> endpoint, Action<string> log)
         {
+            this.log = log;
             windowId = modId + ".optimizer";
             this.rules = rules;
             this.decoder = decoder;
@@ -99,6 +103,7 @@ namespace ModuleOptimizer.Mod.UI
             latest = search.Poll(NowMs());
             if (!latest.Finished) { ShowLive(latest); return; }
             search = null;
+            log($"Search finished: {latest.Evaluated} boards, best {(latest.Best != null ? latest.BestScore?.ToString() : "none")}");
             if (latest.Error != null) throw new InvalidOperationException("The search failed: " + latest.Error.Message, latest.Error);
             result = latest.Best != null ? latest : null;
             notice = result == null ? "沒有找到可行的版面" : null;
@@ -112,6 +117,14 @@ namespace ModuleOptimizer.Mod.UI
             window = null;
         }
 
+        private void OnPlayerClosed()
+        {
+            if (rebuilding) return;
+            StopSearch();
+            search = null;
+            window = null;
+        }
+
         private void StartSearch()
         {
             StopSearch();
@@ -119,6 +132,7 @@ namespace ModuleOptimizer.Mod.UI
             notice = null;
             var workers = Math.Max(1, Math.Min(8, Environment.ProcessorCount - 2));
             search = ParallelSearch.Start(pool.ToProblem(settings), workers, runner, Environment.TickCount, NowMs());
+            log($"Search started on {machine.Name}: {pool.Candidates.Count} candidates, {workers} workers");
             showOptimized = true;
             Rebuild();
         }
@@ -152,13 +166,15 @@ namespace ModuleOptimizer.Mod.UI
             var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
             var bestStats = shown?.Best != null ? shown.Stats : currentStats;
 
+            rebuilding = true;
             var b = CustomUIManager.Window(windowId, $"Module Optimizer · {machine.Name}", CustomUIManager.LAYER_PAPER)
                 .UseMachineryStyle()
                 .SetSize(Width, Height)
                 .SetPosition(position)
                 .SetDraggable(true)
                 .SetCloseOnEscape(true)
-                .OnClose(() => endpoint("close", () => { StopSearch(); search = null; window = null; }));
+                .OnClose(() => endpoint("close", OnPlayerClosed));
+            rebuilding = false;
 
             b.AddLabel($"{machine.LocationPath} · {StageText()} · {pool.Candidates.Count} 個候選模組", "path");
             b.BeginRow(16);
