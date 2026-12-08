@@ -121,7 +121,9 @@
 - **c 物品資料 ✅：** 滑鼠停在模組上按鍵，`RaycastElement<GameItem>` 0.1–0.3 ms 就拿到物品。`uniqueId`、`identifier`、名稱、`shape`、`modifiedShape`、`state.dict` 全部讀得到；標籤的名稱與值和存檔一致（例如 `BONUS_PERCENTAGE_PERFORMANCE_INT` int=45），`ModuleDecoder` 不用改。名稱是遊戲原文（存檔是簡體，例如「超频模组」），不是翻譯模組顯示的繁體。路徑 `parentInventory` 一路往上可得「3D打印机#11188 < 超科技儲藏區#55511」。
 - **d 機器 🔶：** 機器裡的模組讀得到，路徑也指出所在機器。但滑鼠停在**機器視窗**的空白處（不是某個模組）時，`RaycastElement<GameItem>` 回傳空：命中的是視窗本身，不是物品。改用命中節點的 `FindParentWindow().parentItems` 找出視窗所屬的機器，第二輪實測確認。
 - **e 平行 ✅：** 同一份純計算工作，同時開 1、2、4、8 個 `RunInBackground`，牆上時間都是 360 ms 左右（每個工作 350 ms），也就是 8 個工作真的同時跑在不同核心上。
-- **f CPU 核心數 ✅（掃描待確認）：** `Environment.ProcessorCount` 和 `SystemInfo.processorCount` 都是 16。模組啟用時遊戲的掃描結果是 `caps=none`、`trust=Match`，也就是用到的東西都不需要權限；`mod-scan` 的完整報告第二輪用模組自己呼叫 `ModSecurityDebug.Scan` 寫進記錄。
+- **f CPU 核心數 ✅：** `Environment.ProcessorCount` 和 `SystemInfo.processorCount` 都是 16。模組啟用時遊戲的掃描結果是 `caps=none`、`trust=Match`，也就是用到的東西都不需要權限；第二輪讓模組自己呼叫 `ModSecurityDebug.Scan`（就是 `mod-scan` 的內容），結果 `declared: none`、`detected: none`、「manifest covers everything detected」。
 - **g 按鍵 ✅：** 沒拿東西時按滾輪、按 M 都只觸發我們的偵測；拿著物品時按滾輪，`IsDraggingItem` 為 true（照常翻面，我們略過）。
 - **h 視窗 🔶：** `UseMachineryStyle()` 的視窗和遊戲機器視窗外觀一致，`BeginGrid(7, …)` 排出 7×5 格、格內 `#n` 標籤置中。但**面板**（`BeginPanel`）的底圖是深色，`SetImageColor` 是相乘，染出來的顏色暗而髒；**無底圖的圖片**（`AddImage(null)`）染色後顏色準確鮮明。所以盤面的彩色格子用圖片，或在 `CurrentContainer` 底下直接放 `UnityEngine.UI` 的 Image（可以把跨格的模組畫成一整塊）。`UnityEngine.UI` 屬於免權限的命名空間。
+- **i 掃描 ✅：** 同上，測試模組用到的所有東西（`RunInBackground`、`RaycastElement`、`EventSystem.RaycastAll`、自己的 `MonoBehaviour` 加 `DontDestroyOnLoad`、`Stopwatch`、`ModHelper` 的檔案讀寫、`CustomUIManager`）都不需要權限。`mod-scan` 只把結果印在 F8 主控台，不寫進記錄檔。
+- **d 機器（第三輪）：** 滑鼠停在**儲藏區裡的機器物品**上按 M，`GetModuleInv` 直接讀到模組格子（機器視窗沒開也可以）：格子形狀 `inventoryShape` 裡 `1` 是封鎖格，模組佔的格子算得出來（例如警報器的發射模組佔 (1,0)–(1,3)）。警報器沒有 `MODULE_UPGRADE_STAGE_INT` 標籤（讀成 -1），封鎖格要以 `inventoryShape` 為準，不能只靠擴充階段。滑鼠停在**機器視窗**的空白格時要靠視窗找機器，還沒拿到資料；儲藏區視窗的 `parentItems` 是空的。
 - **待確認：** 中文字在我們視窗裡的字型（記錄裡有 `OfficeCodePro` 字型缺中文字的警告，來源還不確定）。
