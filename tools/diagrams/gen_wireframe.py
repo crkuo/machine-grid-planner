@@ -84,7 +84,7 @@ rect(gx + 5 * cs + 4, gy + 3 * cs + 14, 190, 96, "#1E1E1E", "#777777", rounded=4
 text(gx + 5 * cs + 14, gy + 3 * cs + 22, 170, 18, "Quality Module (Premium)", 11, "#FFD400", True)
 text(gx + 5 * cs + 14, gy + 3 * cs + 42, 170, 16, "品質 +8", 11, "#DDDDDD")
 text(gx + 5 * cs + 14, gy + 3 * cs + 60, 170, 16, "詞綴：Side Mount", 11, "#DDDDDD")
-text(gx + 5 * cs + 14, gy + 3 * cs + 84, 170, 16, "Alt+左鍵：加入／移出 Bag", 11, "#FFB070", True)
+text(gx + 5 * cs + 14, gy + 3 * cs + 84, 170, 16, "按滾輪：加入／移出 Bag", 11, "#FFB070", True)
 note_dot(gx + 4 * cs - 16, gy + 2 * cs - 8, 1)
 
 # machine bay
@@ -98,10 +98,10 @@ text(ax + 165, ay + 470, 40, 30, "🖱", 22, "#000000")
 rect(ax + 150, ay + 500, 230, 74, "#1E1E1E", "#777777", rounded=4)
 text(ax + 160, ay + 508, 210, 18, "Furnace 2", 11, "#EEEEEE", True)
 text(ax + 160, ay + 528, 210, 16, "Inv. > Machine Bay 1 > Furnace 2", 10, "#AAAAAA")
-text(ax + 160, ay + 550, 210, 16, "按 O：開啟最佳化視窗", 11, "#FFB070", True)
+text(ax + 160, ay + 550, 210, 16, "按滾輪：開啟最佳化視窗", 11, "#FFB070", True)
 note_dot(ax + 120, ay + 504, 3)
 
-text(ax + 20, ay + 600, 400, 18, "＊ 快捷鍵可在遊戲「選項 › 模組」改。", 11, "#6B5D40")
+text(ax + 20, ay + 600, 400, 18, "＊ 沒有滾輪按鍵可用備用鍵 M（遊戲「選項 › 按鍵設定」可改）。", 11, "#6B5D40")
 text(ax + 20, ay + 620, 400, 18, "＊ 加入時記下模組的形狀、顏色、詞綴、Learning 進度與 uid。", 11, "#6B5D40")
 text(ax + 20, ay + 640, 400, 18, "＊ Bag 依存檔分開記錄，存在本機的模組資料檔。", 11, "#6B5D40")
 
@@ -192,7 +192,7 @@ rect(qx, qy, qw, qh, PANEL, LINE, rounded=2)
 text(qx + 14, qy + 10, 300, 20, "我的 Bag", 13, "#FFFFFF", True)
 text(qx + 100, qy + 10, 300, 20, "save_7 · 18 個模組 · 10 個已放入", 11, DIM)
 note_dot(qx + qw - 34, qy + 9, 6)
-text(qx + 14, qy + 34, 540, 18, "在遊戲背包 Alt+左鍵 點模組即可加入；點卡片右上 ✕ 移出。", 11, "#FFB070")
+text(qx + 14, qy + 34, 540, 18, "在遊戲背包滑鼠停在模組上按滾輪即可加入；點卡片右上 ✕ 移出。", 11, "#FFB070")
 for k, (lab, on) in enumerate([("全部", True), ("性能", False), ("純度", False), ("效率", False), ("特殊", False), ("已放入", False)]):
     rect(qx + 14 + k * 70, qy + 60, 64, 24, "#2F4F2F" if on else "#3A3A3A", "#3CB043" if on else "none", lab, 10,
          "#FFFFFF" if on else "#BBBBBB", rounded=10)
@@ -249,9 +249,9 @@ note_dot(qx + 14 - 11, ry - 11, 8)
 ny = 800
 text(20, ny, 600, 22, "說明", 14, "#222222", True)
 notes = [
-    "1  在遊戲背包或機器裡，滑鼠停在真實模組上按 Alt+左鍵：加入我的 Bag；已在 Bag 裡就移出。",
+    "1  在遊戲背包或機器裡，滑鼠停在真實模組上按滾輪（或 M）：加入我的 Bag；已在 Bag 裡就移出。",
     "2  加入或移出後，畫面上方短暫顯示結果；不是模組就提示「只能加入模組」，不做任何事。",
-    "3  滑鼠停在機器上按 O：開啟這台機器的最佳化視窗；機器種類與擴充階段自動帶入。",
+    "3  滑鼠停在機器上按滾輪（或 M）：開啟這台機器的最佳化視窗；機器種類與擴充階段自動帶入。",
     "4  Layout：預設顯示「目前版面」，求解後切到「最佳化後」。只顯示，不會自動搬模組，玩家照著擺。",
     "5  屬性卡與網站相同：Auto 最大化、Target 硬性下限、Off 不計分；顯示「目前 → 最佳化後」。設定依機器種類記在本機。",
     "6  我的 Bag：記錄在本機（依存檔分開），內容是加入時讀到的模組資料；同一個 #編號出現在 Layout 格子上。",

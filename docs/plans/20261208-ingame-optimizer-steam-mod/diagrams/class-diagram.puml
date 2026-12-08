@@ -138,10 +138,10 @@ package "ModuleOptimizer.Mod（netstandard2.1；參照遊戲 DLL；只能在遊�
     +Init / OnEnable / OnDisable
   }
   class HoverTracker {
-    +Hovered: GameItem?
+    +UnderMouse(): GameItem?
   }
   class InputWatcher <<MonoBehaviour>> {
-    +Update(): 偵測 Alt+左鍵 與 O
+    +Update(): 偵測滾輪按下（沒拿東西時）與備用鍵 M
   }
   class GameInventoryReader {
     +ReadItem(GameItem): ItemSnapshot
@@ -171,6 +171,8 @@ package "遊戲（Assembly-CSharp、官方 ModLoader）" as game {
   class GameItem <<game>>
   class ModHelper <<game>>
   class ModHook <<game>>
+  class RenderHandler <<game>>
+  class KeyBindHelper <<game>>
   class CustomUIManager <<game>>
   class MachineHelper <<game>>
 }
@@ -215,7 +217,8 @@ InputWatcher ..> HoverTracker
 InputWatcher --> OptimizerWindow
 InputWatcher --> Bag
 InputWatcher --> Toast
-HoverTracker ..> ModHook : OnCreateTooltip
+InputWatcher ..> KeyBindHelper : FLIP_ITEM_ALT、SuppressHotkeys
+HoverTracker ..> RenderHandler : RaycastElement
 GameInventoryReader ..> GameItem
 GameInventoryReader ..> MachineHelper : GetModuleInv
 GameInventoryReader --> ItemSnapshot

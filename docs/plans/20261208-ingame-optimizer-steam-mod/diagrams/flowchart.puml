@@ -4,8 +4,8 @@ title 遊戲內單機最佳化：控制流程
 start
 partition "加入或移出 Bag（任何時候）" {
   :玩家滑鼠停在模組上（背包或任何機器裡）;
-  :HoverTracker 從提示框 hook 記下這件物品;
-  :玩家按 Alt+左鍵;
+  :玩家按滾輪（沒拿東西時）或備用鍵 M;
+  :HoverTracker 用遊戲的 RaycastElement 取得滑鼠下的物品;
   :GameInventoryReader 抄成 ItemSnapshot\n（含它目前在哪台機器）;
   :BagToggleRule 判斷;
   if (結果？) then (不是模組)
@@ -21,7 +21,7 @@ partition "加入或移出 Bag（任何時候）" {
 }
 
 partition "開視窗與求解" {
-  :玩家滑鼠停在機器上，按 O;
+  :玩家滑鼠停在機器上，按滾輪或 M;
   :讀出機器快照（種類、擴充階段、機器內模組）;
   :SettingsRepository 讀出這種機器的設定\n（沒有就用 MachineRules 的預設值）;
   :OptimizerWindow 顯示目前版面、Bag、比較表;

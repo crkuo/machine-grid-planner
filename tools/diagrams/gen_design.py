@@ -154,10 +154,10 @@ tx, ty = gx + 4 * cs - 14, gy + 5 * cs + 40
 rect(tx, ty, 206, 84, WIN, FRAME_IN, sw=2)
 text(tx + 10, ty + 8, 186, 18, "Quality Module (Premium)", 12, YEL, True)
 text(tx + 10, ty + 28, 186, 16, "品質 +8 · Side Mount", 12, TEXT)
-rect(tx + 10, ty + 52, 186, 24, SEL, "none", "Alt+左鍵  加入我的 Bag", 12, MINT)
+rect(tx + 10, ty + 52, 186, 24, SEL, "none", "按滾輪  加入我的 Bag", 12, MINT)
 # toast + hint
 rect(ax, ay + ah + 22, aw, 34, SEL, SEL_LINE, "✓ 已加入 Bag：Quality Module #12", 13, MINT, sw=2)
-rect(ax, ay + ah + 70, aw, 36, WIN, FRAME_IN, "Furnace 2 · 按 O 開啟最佳化視窗", 13, TEXT, sw=2, align="left", spl=12)
+rect(ax, ay + ah + 70, aw, 36, WIN, FRAME_IN, "Furnace 2 · 按滾輪開啟最佳化視窗", 13, TEXT, sw=2, align="left", spl=12)
 
 # ================================================================ B. optimizer window
 bx, by, bw, bh = 470, 100, 1186, 720
@@ -166,7 +166,7 @@ text(bx + 330, by + 10, 400, 24, "Inv. > Machine Bay 1 > Furnace 2", 12, DIM)
 # top-right controls (reference: checkbox + bevel buttons)
 checkbox(bx + bw - 380, by + 12, True)
 text(bx + bw - 356, by + 10, 100, 22, "永遠置頂", 13, TEXT)
-button(bx + bw - 270, by + 8, 112, 28, "快捷鍵：O", 13)
+button(bx + bw - 270, by + 8, 112, 28, "備用鍵：M", 13)
 button(bx + bw - 154, by + 8, 112, 28, "選項…", 13)
 
 sy = by + bh - 84
@@ -254,7 +254,7 @@ panel(qx - 4, qy + 34, qw + 8, sy - qy - 42)
 tab(qx, qy, 110, 30, "我的 Bag", True)
 tab(qx + 114, qy, 150, 30, "機器內模組（4）", False)
 text(qx + 280, qy, 300, 30, "save_7 · 18 個 · 10 個已放入", 13, MINT)
-text(qx + 8, qy + 40, qw, 20, "在遊戲背包 Alt+左鍵 點模組即可加入；點卡片右上 ✕ 移出", 12, DIM)
+text(qx + 8, qy + 40, qw, 20, "在遊戲背包滑鼠停在模組上按滾輪即可加入；點卡片右上 ✕ 移出", 12, DIM)
 for k, (lab, on) in enumerate([("全部", True), ("性能", False), ("純度", False), ("效率", False), ("特殊", False), ("已放入", False)]):
     tab(qx + 8 + k * 78, qy + 64, 74, 26, lab, on, 12)
 
