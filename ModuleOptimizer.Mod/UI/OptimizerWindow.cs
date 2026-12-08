@@ -481,11 +481,12 @@ namespace ModuleOptimizer.Mod.UI
             // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
             var note = row.Locked ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>鎖定在這台機器</color>"
                 : row.Excluded != null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>{row.Excluded}</color>"
-                : row.Location != machine.LocationPath ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>在 {LastPart(row.Location)}</color>"
+                : row.InMachine == null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>{WhereElse(row.Location)}</color>"
                 : "";
             Cell(b, note.Length > 0 ? $"{row.Module.DisplayName}\n<size=80%>{note}</size>" : row.Module.DisplayName, 220);
             SingleLines(b.Last);
-            var s = row.Module.BaseStats;
+            // What the module gives by itself, after its own effects (Overload, Degrading...), as the game's tooltip shows it
+            var s = ItemStats.Internal(row.Module);
             Cell(b, $"{Whole(s.Performance)} / {Whole(s.Quality)} / {Whole(s.Efficiency)}", 130);
             SingleLines(b.Last);
             // The buttons sit at the row's right end
@@ -602,6 +603,10 @@ namespace ModuleOptimizer.Mod.UI
             var whole = (long)Math.Truncate(value);
             return (whole > 0 ? "+" : "") + whole.ToString(CultureInfo.InvariantCulture);
         }
+
+        // Where a module outside this machine is. Two machines can share a name and a place (two 3D printers in one storage)
+        private string WhereElse(string location) =>
+            location == machine.LocationPath ? $"在另一台 {LastPart(location)}" : $"在 {LastPart(location)}";
 
         private static string LastPart(string path)
         {
