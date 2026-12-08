@@ -684,7 +684,6 @@ namespace MachineGridPlanner.Mod.UI
             var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
             if (module == null) return Loc.T("why_not_module");
             if (!rules.Fits(module, machine.Name)) return Loc.T("why_not_fit");
-            if (rules.IsSpecial(module)) return Loc.T("why_special");
             return Loc.T("why_reopen");
         }
 
@@ -700,7 +699,7 @@ namespace MachineGridPlanner.Mod.UI
             CardFilter.Performance => card.Module.BaseStats.Performance > 0,
             CardFilter.Quality => card.Module.BaseStats.Quality > 0,
             CardFilter.Efficiency => card.Module.BaseStats.Efficiency > 0,
-            CardFilter.Special => rules.IsSpecial(card.Module) || card.Module.Effects.Count > 0,
+            CardFilter.Special => rules.IsSpecial(card.Module),
             CardFilter.Placed => card.Placed,
             _ => true,
         };

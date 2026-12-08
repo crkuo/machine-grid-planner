@@ -140,7 +140,8 @@ namespace MachineGridPlanner.Core.Scoring
          */
         private void ClassifyModule(Module module, int i, int[] valueStats, MachineRules rules)
         {
-            var special = rules.IsSpecial(module);
+            // Stuck modules count nothing either, as on the website
+            var special = module.IsStuck || rules.IsSpecial(module);
             if (module.DisplayName.Contains("Overclock"))
             {
                 holdBonus[i] = module.Effects.Contains(ItemEffect.LearningAlgorithm) ? OverclockBonus * 2 : OverclockBonus;

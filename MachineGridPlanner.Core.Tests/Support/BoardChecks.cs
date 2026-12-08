@@ -33,7 +33,7 @@ namespace MachineGridPlanner.Core.Tests.Support
                         && pair.Value[i] == anchor + o.Ys[i] * Board.Width + o.Xs[i]));
                 Assert.True(matches, $"{module.DisplayName} (module {pair.Key}) covers cells {string.Join(",", pair.Value)}, not one of its shapes");
                 var wasOnStart = Enumerable.Range(0, Board.CellCount).Any(c => start[c] == pair.Key);
-                Assert.True(wasOnStart || problem.Rules.Fits(module, problem.MachineName) && !problem.Rules.IsSpecial(module),
+                Assert.True(wasOnStart || problem.Rules.Fits(module, problem.MachineName),
                     $"{module.DisplayName} was put on a {problem.MachineName}");
             }
         }

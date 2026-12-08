@@ -74,7 +74,9 @@ namespace MachineGridPlanner.Core.Search
                 if (current != null && current.StuckInMachine) continue;
                 if (!useModulesInOtherMachines && IsInAnotherMachine(current)) continue;
                 var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
-                if (module == null || !rules.Fits(module, machine.Name) || rules.IsSpecial(module)) continue;
+                if (module == null || !rules.Fits(module, machine.Name)) continue;
+                // The decoder locks special modules to the machine they are in; coming from elsewhere, this one is free to be placed
+                if (module.IsLocked) module = module.Unlocked();
                 candidates.Add(new Candidate(module, Label(entry.Number, ref machineNumber), entry.Uid, entry.Number,
                     current?.LocationPath ?? entry.LocationPath, current != null, null));
             }

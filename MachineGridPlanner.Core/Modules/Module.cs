@@ -81,6 +81,9 @@ namespace MachineGridPlanner.Core.Modules
         // The same module kept in its machine (the player locked it there)
         public Module Locked() => new Module(Uid, Shape, Color, DisplayName, Effects, EffectValues, isLocked: true, IsStuck, BaseStats);
 
+        // The same module free to be placed (a shortlisted special module coming into a machine that takes it)
+        public Module Unlocked() => new Module(Uid, Shape, Color, DisplayName, Effects, EffectValues, isLocked: false, IsStuck, BaseStats);
+
         // For logs and test messages
         public override string ToString() =>
             $"{DisplayName} ({Shape}, {Color}; {string.Join(", ", System.Linq.Enumerable.Select(Effects, (e, i) => $"{ItemEffects.Name(e)} {EffectValues[i]}"))}; " +

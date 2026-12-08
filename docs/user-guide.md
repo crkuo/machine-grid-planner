@@ -72,7 +72,7 @@ The shortlist is your list of modules the planner may use, on top of the ones al
 
    **Rank** decides which stats matter most when they compete: 1 comes first. Settings are kept for each type of machine and shared by all your saves. Machine types you haven't changed start with sensible defaults.
 6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now. Below them, when shortlisted modules sit in other machines, the **Modules in other machines** switch decides whether the planner may use them (see [Your shortlist](#your-shortlist)).
-7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**).
+7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**). Special modules are the ones only certain machines take, such as the Furnace's Junk Processing and Blast modules, the Alarm Transmitter, and the Hydroponic, DNA Manipulator, 3D Printer and Evaporator modules. One already in a machine stays in it; a shortlisted one is used when you open a machine that takes it.
 8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist. In the **In this machine** tab, the button is **Lock** or **Unlock**.
 9. **Modules the planner can't use.** The row says why in orange, for example "Stuck in another machine". See [Messages you may see](#messages-you-may-see).
 10. **Progress.** The status line counts the layouts checked. The bar fills while no better layout turns up; the search stops by itself when it's full.
@@ -109,7 +109,6 @@ The planner only shows the layout; you move the modules in yourself. The small b
 | … is not a machine the optimizer supports | The item has a grid but nothing to optimize, such as storage or a tape player |
 | Stuck in another machine | The game won't let this module out of the machine it's in, so the planner can't use it elsewhere |
 | Can't go in this machine | This type of machine doesn't accept the module |
-| Special module, not optimized | Special modules are listed but not placed by the planner |
 | No longer a module | The item changed since you added it; remove it from the shortlist |
 | In … · other machines not used | The switch above the list is set to **not used**; click it to use modules from other machines |
 | Reopen the window | The list is out of date; close the planner and open it again |

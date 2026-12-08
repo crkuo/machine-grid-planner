@@ -67,7 +67,6 @@ not_in_machine_lock,{0} 還不在這台機器裡，只能鎖定機器裡的模�
 why_stuck,卡在其他機器裡，拿不出來
 why_not_module,已經不是模組
 why_not_fit,不能放進這台機器
-why_special,特殊模組，不參與最佳化
 why_reopen,請重新開啟視窗
 why_other_machines_off,在{0}，不使用其他機器的模組
 locked_here,鎖定在這台機器

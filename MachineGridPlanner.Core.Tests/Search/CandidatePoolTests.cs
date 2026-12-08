@@ -74,11 +74,34 @@ namespace MachineGridPlanner.Core.Tests.Search
         {
             var ordinary = Find(Ordinary).First();
             var otherMachines = Find(m => !Rules.Fits(m, Furnace)).First();
-            var special = Find(m => Rules.IsSpecial(m)).First();
+            var special = Find(m => Rules.IsSpecial(m) && !Rules.Fits(m, Furnace)).First();
             var bag = new Bag(Decoder);
             foreach (var i in new[] { ordinary, otherMachines, special }) bag.Toggle(i, "Player");
             var pool = CandidatePool.Build(Machine(), bag, Rules, Decoder, Nowhere);
             Assert.Equal(new[] { "#1" }, pool.Candidates.Select(c => c.Label));
+        }
+
+        // A shortlisted module limited to certain machines can come into one of them, free to be placed
+        [Fact]
+        public void ShortlistedSpecialModulesCanGoIntoTheirOwnMachine()
+        {
+            var furnaceOnly = Find(m => m.DisplayName.Contains("Junk Processing")).First();
+            var bag = new Bag(Decoder);
+            bag.Toggle(furnaceOnly, "Shelf");
+            var pool = CandidatePool.Build(Machine(), bag, Rules, Decoder, Nowhere);
+            Assert.Equal("#1", Assert.Single(pool.Candidates).Label);
+            var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)));
+            Assert.Equal(new[] { 0 }, problem.Free);
+        }
+
+        // One already in this machine stays in it: the search may move it around the bay, never out
+        [Fact]
+        public void SpecialModulesInThisMachineStayInIt()
+        {
+            var furnaceOnly = Find(m => m.DisplayName.Contains("Junk Processing")).First();
+            var pool = CandidatePool.Build(Machine(new PlacedSnapshot(furnaceOnly, new[] { 0, 1, 2, 3 })), new Bag(Decoder), Rules, Decoder, Nowhere);
+            var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)));
+            Assert.True(problem.Fixed[0]);
         }
 
         // A module stuck in this machine stays a candidate, pinned to where it is

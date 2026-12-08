@@ -65,6 +65,14 @@ namespace MachineGridPlanner.Core.Tests.Rules
             Assert.False(Rules.IsSpecial(TestModules.Make("Overclock Module", ModuleShape.P5, ModuleColor.Red)));
         }
 
+        // Special means limited to certain machines, nothing else: being stuck does not make a module special
+        [Fact]
+        public void OnlyModulesLimitedToCertainMachinesAreSpecial()
+        {
+            Assert.False(Rules.IsSpecial(TestModules.Make("Performance Module", ModuleShape.Square4_Base, ModuleColor.Red, stuck: true)));
+            Assert.True(Rules.IsSpecial(TestModules.Make("Alarm Transmitter Module", ModuleShape.Line4, ModuleColor.DarkRed)));
+        }
+
         [Fact]
         public void LockedCellsFollowTheUpgradeStage()
         {

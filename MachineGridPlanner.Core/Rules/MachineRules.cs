@@ -99,8 +99,10 @@ namespace MachineGridPlanner.Core.Rules
             return machines.Any(m => only.Contains(m.Type) && name.Contains(m.Keyword));
         }
 
-        // A module the optimizer leaves where it is unless the player says otherwise (useOptimizer.ts isSpecialModule)
-        public bool IsSpecial(Module module) => module.IsStuck || IsSpecialName(module.DisplayName);
+        /* A module limited to certain machines (IsSpecialName). One already in a machine stays in it; a shortlisted one may come into
+         * a machine that takes it. Being stuck is not special: the decoder pins stuck modules on its own
+         */
+        public bool IsSpecial(Module module) => IsSpecialName(module.DisplayName);
 
         /* The bay's layout (SaveFileImporter.tsx machineTier): the Evaporator's 4x4 is tier 0; any other machine is its upgrade stage
          * (MODULE_UPGRADE_STAGE_INT, 0 to 2) plus one, and tier 1 when the stage is missing or out of range
