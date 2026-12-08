@@ -83,7 +83,7 @@ namespace ModuleOptimizer.Mod
             ModHook.OnGameLoadedInit -= OnGameLoaded;
             ModHelper.RemoveGameOptions(Id);
             toast.Close();
-            optimizer.CloseAll();
+            optimizer.Close();
             if (host != null) UnityEngine.Object.Destroy(host);
             bag = null;
             locks = null;
@@ -92,7 +92,7 @@ namespace ModuleOptimizer.Mod
 
         private void OnGameLoaded() => Endpoint("load", () =>
         {
-            optimizer.CloseAll();
+            optimizer.Close();
             bag = null;
             locks = null;
             bag = bags.Load();

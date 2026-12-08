@@ -36,7 +36,6 @@ namespace ModuleOptimizer.Mod.UI
         private const float UpdateEvery = 0.1f;
 
         private readonly string windowId;
-        private readonly LayoutOverlay overlay;
         private readonly MachineRules rules;
         private readonly ModuleDecoder decoder;
         private readonly SettingsRepository settingsRepo;
@@ -54,6 +53,12 @@ namespace ModuleOptimizer.Mod.UI
         private ObjectiveSettings settings = null!;
         private BoardStats currentStats;
         private Vector2 position = new Vector2(0, 20);
+        // Compact: only the board, see-through, to lay over the game's machine window while placing modules by hand
+        private bool compact;
+        private bool builtCompact;
+        private Vector2 compactPosition = new Vector2(-420f, 0f);
+        private float opacity = 0.6f;
+        private const float CompactWidth = 420f, CompactHeight = 430f, MinOpacity = 0.2f;
 
         private bool showOptimized;
         private bool showBag = true;
@@ -81,7 +86,6 @@ namespace ModuleOptimizer.Mod.UI
         {
             this.log = log;
             windowId = modId + ".optimizer";
-            overlay = new LayoutOverlay(modId);
             this.rules = rules;
             this.decoder = decoder;
             this.settingsRepo = settingsRepo;
@@ -102,6 +106,7 @@ namespace ModuleOptimizer.Mod.UI
             this.currentItem = currentItem;
             settings = settingsRepo.Load(machine.Name);
             showOptimized = false;
+            compact = false;
             filter = CardFilter.All;
             InputsChanged(null);
         }
@@ -128,20 +133,48 @@ namespace ModuleOptimizer.Mod.UI
             Rebuild();
         }
 
-        // The board alone in a see-through window, showing what this window shows (optimized or current)
-        private void ToggleOverlay()
+        private void SetCompact(bool on)
         {
-            var shown = Shown;
-            var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
-            overlay.Toggle($"版面 · {machine.Name}", board, pool.Candidates, LockedIndexes());
+            compact = on;
             Rebuild();
         }
 
-        // Loading another save: the overlay's board belongs to the old one
-        public void CloseAll()
+        // The board the full window shows (optimized or current), with an opacity slider and 放大 to go back
+        private void RebuildCompact()
         {
-            Close();
-            overlay.Close();
+            var shown = Shown;
+            var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
+            rebuilding = true;
+            var b = CustomUIManager.Window(windowId, $"版面 · {machine.Name}", CustomUIManager.LAYER_OVERLAY)
+                .UseMachineryStyle()
+                .SetSize(CompactWidth, CompactHeight)
+                .SetPosition(compactPosition)
+                .SetDraggable(true)
+                .SetCloseOnEscape(true)
+                .OnClose(() => endpoint("close", OnPlayerClosed));
+            rebuilding = false;
+            b.BeginPanel(-1f, -1f, TextAnchor.MiddleLeft, 0f, 8f, "controls");
+            b.BeginRow(8);
+            Button(b, "放大", () => endpoint("expand", () => SetCompact(false)), "expand");
+            b.AddLabel("透明度");
+            b.AddSlider(MinOpacity, 1f, opacity, value => endpoint("opacity", () => SetOpacity(value)), false, "opacity");
+            b.End();
+            b.End();
+            LayoutGridView.Build(b, LayoutGridView.OverlayCellSize);
+            window = b.Show();
+            window.Get("controls").SetImageColor(Color.clear);
+            grid = LayoutGridView.Bind(window, window.frame.titleText.font, _ => { }, LayoutGridView.OverlayCellSize);
+            grid.Show(board, pool.Candidates, LockedIndexes());
+            SeeThrough.Apply(window, opacity,
+                window.frame.dragHandle != null ? window.frame.dragHandle.gameObject : null,
+                window.frame.closeButton != null ? window.frame.closeButton.gameObject : null,
+                window.Get("controls").root);
+        }
+
+        private void SetOpacity(float value)
+        {
+            opacity = Mathf.Clamp(value, MinOpacity, 1f);
+            if (IsOpen && builtCompact) SeeThrough.SetOpacity(window!, opacity);
         }
 
         public void Close()
@@ -194,7 +227,13 @@ namespace ModuleOptimizer.Mod.UI
 
         private void Rebuild()
         {
-            if (window != null && window.IsAlive) position = window.Rect.anchoredPosition;
+            if (window != null && window.IsAlive)
+            {
+                if (builtCompact) compactPosition = window.Rect.anchoredPosition;
+                else position = window.Rect.anchoredPosition;
+            }
+            builtCompact = compact;
+            if (compact) { RebuildCompact(); return; }
             var bag = currentBag();
             var shown = Shown;
             var board = showOptimized && shown?.Best != null ? shown.Best : pool.Start;
@@ -221,7 +260,7 @@ namespace ModuleOptimizer.Mod.UI
             Tab(b, "目前版面", !showOptimized, () => { showOptimized = false; Rebuild(); });
             b.AddLabel(showOptimized && shown?.Best == null ? "尚未最佳化，顯示目前版面" : "點盤面上的模組可鎖定／解鎖", "boardNote");
             b.AddFlexibleSpace();
-            Tab(b, "浮動版面", overlay.IsOpen, () => endpoint("overlay", ToggleOverlay));
+            Button(b, "縮小", () => endpoint("compact", () => SetCompact(true)), "compact");
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
@@ -271,7 +310,6 @@ namespace ModuleOptimizer.Mod.UI
             }
             grid = LayoutGridView.Bind(window, window.Get("path").text.font, index => endpoint("board", () => ModuleClicked(index)));
             grid.Show(board, pool.Candidates, LockedIndexes());
-            overlay.Show(board, pool.Candidates, LockedIndexes());
             foreach (var (id, module) in icons) ShapeIcon.Draw(window.Get(id).image, module.Shape, Palette.Of(module.Color));
             window.Get("stop").SetInteractable(search != null);
             window.Get("clear").SetInteractable(bag != null && bag.Entries.Count > 0);
@@ -431,10 +469,14 @@ namespace ModuleOptimizer.Mod.UI
 
         private void ShowLive(SearchProgress progress)
         {
+            if (compact)
+            {
+                if (progress.Best != null && showOptimized) grid!.Show(progress.Best, pool.Candidates, LockedIndexes());
+                return;
+            }
             if (progress.Best != null && showOptimized)
             {
                 grid!.Show(progress.Best, pool.Candidates, LockedIndexes());
-                overlay.Show(progress.Best, pool.Candidates, LockedIndexes());
                 ShowValues(progress.Stats);
                 window!.Get("boardNote").SetText("點盤面上的模組可鎖定／解鎖");
             }
