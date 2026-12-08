@@ -58,7 +58,8 @@ namespace ModuleOptimizer.Mod.UI
         private bool builtCompact;
         private Vector2 compactPosition = new Vector2(-420f, 0f);
         private float opacity = 0.6f;
-        private const float CompactWidth = 420f, CompactHeight = 430f, MinOpacity = 0.2f;
+        // Sized to the board (7 x 52 px cells) with the frame's margins; the previous 420 x 430 left a strip below and to the right
+        private const float CompactWidth = 400f, CompactHeight = 362f, MinOpacity = 0.2f;
         // The mod's own pixel art in Textures/Items, drawn by tools/icons/draw_title_icons.py
         private const string MinimizeIcon = "module_optimizer:title_minimize", MaximizeIcon = "module_optimizer:title_maximize";
 
@@ -164,6 +165,9 @@ namespace ModuleOptimizer.Mod.UI
             LayoutGridView.Build(b, LayoutGridView.OverlayCellSize);
             window = b.Show();
             window.Get("controls").SetImageColor(Color.clear);
+            // The row lines its children up at the top; the slider is shorter than the label, so centre them
+            var row = window.Get("opacity").root.transform.parent.GetComponent<UnityEngine.UI.HorizontalLayoutGroup>();
+            if (row != null) row.childAlignment = TextAnchor.MiddleLeft;
             grid = LayoutGridView.Bind(window, window.frame.titleText.font, _ => { }, LayoutGridView.OverlayCellSize);
             grid.Show(board, pool.Candidates, LockedIndexes());
             var expand = TitleButton.Add(window, MaximizeIcon, () => endpoint("expand", () => SetCompact(false)));
