@@ -105,6 +105,8 @@ Lock a module to keep it in this machine. The planner may move a locked module t
 
 Locked modules get a mint outline. Only modules already in the machine can be locked.
 
+Modules that only this machine can take, like the DNA Manipulator's own modules, start out locked so the planner keeps them. Click one to unlock it, and the planner may take it out like any other module. Modules stuck in the machine can't be unlocked, because the game won't move them.
+
 ## Placing the layout: the small board view
 
 ![The small board laid over the machine's window](images/compact-view.png)

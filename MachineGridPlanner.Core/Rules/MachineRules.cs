@@ -99,7 +99,7 @@ namespace MachineGridPlanner.Core.Rules
             return machines.Any(m => only.Contains(m.Type) && name.Contains(m.Keyword));
         }
 
-        /* A module limited to certain machines (IsSpecialName). One already in a machine stays in it; a shortlisted one may come into
+        /* A module limited to certain machines (IsSpecialName). One already in a machine stays in it until the player unlocks it; a shortlisted one may come into
          * a machine that takes it. Being stuck is not special: the decoder pins stuck modules on its own
          */
         public bool IsSpecial(Module module) => IsSpecialName(module.DisplayName);

@@ -102,6 +102,30 @@ namespace MachineGridPlanner.Core.Tests.Search
             var pool = CandidatePool.Build(Machine(new PlacedSnapshot(furnaceOnly, new[] { 0, 1, 2, 3 })), new Bag(Decoder), Rules, Decoder, Nowhere);
             var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)));
             Assert.True(problem.Fixed[0]);
+            Assert.True(CandidatePool.IsLockedHere(pool.Candidates[0], null));
+        }
+
+        // The lock on a machine's own module is the player's to lift: clicking it frees it, so the search may take it out
+        [Fact]
+        public void APlayerCanUnlockASpecialModuleInThisMachine()
+        {
+            var furnaceOnly = WithUid(Find(m => m.DisplayName.Contains("Junk Processing")).First(), 77);
+            var pool = CandidatePool.Build(Machine(new PlacedSnapshot(furnaceOnly, new[] { 0, 1, 2, 3 })), new Bag(Decoder), Rules, Decoder, Nowhere);
+            var toggled = new HashSet<long> { 77 };
+            Assert.False(CandidatePool.IsLockedHere(pool.Candidates[0], toggled));
+            var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)), toggled);
+            Assert.False(problem.Fixed[0]);
+            Assert.Equal(new[] { 0 }, problem.Free);
+        }
+
+        // A stuck module stays put whatever the player clicks: the game will not move it
+        [Fact]
+        public void AStuckModuleCannotBeUnlocked()
+        {
+            var stuck = WithUid(WithStuckTag(Find(Ordinary).First()), 78);
+            var pool = CandidatePool.Build(Machine(At(stuck, 9)), new Bag(Decoder), Rules, Decoder, Nowhere);
+            var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)), new HashSet<long> { 78 });
+            Assert.True(problem.Pinned[0]);
         }
 
         // Shortlisted modules the player requires are marked in the search problem, found by uid

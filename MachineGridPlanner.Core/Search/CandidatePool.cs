@@ -34,14 +34,22 @@ namespace MachineGridPlanner.Core.Search
         // `locked`: uids the player locked in their machine. Only a module in this machine can be kept in it; other uids are ignored
         // `locked`: uids kept where they are in this machine; `required`: uids that must be on the board
         public SearchProblem ToProblem(ObjectiveSettings settings, IReadOnlyCollection<long>? locked = null, IReadOnlyCollection<long>? required = null) =>
-            new SearchProblem(Candidates.Select(c => IsLockedHere(c, locked) ? c.Module.Locked() : c.Module).ToList(), Start, settings, rules, MachineName,
-                Candidates.Select(c => IsRequired(c, required)).ToList());
+            new SearchProblem(Candidates.Select(c => IsLockedHere(c, locked) ? c.Module.Locked() : c.Module.IsStuck ? c.Module : c.Module.Unlocked()).ToList(),
+                Start, settings, rules, MachineName, Candidates.Select(c => IsRequired(c, required)).ToList());
 
         public static bool IsRequired(Candidate candidate, IReadOnlyCollection<long>? required) =>
             required != null && candidate.Uid.HasValue && required.Contains(candidate.Uid.Value);
 
+        /* Whether a module in this machine stays in it. `locked` holds the modules the player clicked: an ordinary module is locked by a
+         * click, a module only this machine takes (locked by the decoder) is locked until clicked. Stuck modules stay whatever this says
+         */
         public static bool IsLockedHere(Candidate candidate, IReadOnlyCollection<long>? locked) =>
-            locked != null && candidate.StartCells != null && candidate.Uid.HasValue && locked.Contains(candidate.Uid.Value);
+            candidate.StartCells != null
+            && (candidate.Uid.HasValue && locked != null && locked.Contains(candidate.Uid.Value)) != LockedByDefault(candidate);
+
+        // A module only this machine takes, already in it: kept there unless the player unlocks it
+        private static bool LockedByDefault(Candidate candidate) =>
+            candidate.StartCells != null && candidate.Module.IsLocked && !candidate.Module.IsStuck;
 
         // Throws ArgumentException when the bay's cells do not make sense (off the bay, overlapping, on a locked cell).
         // `useModulesInOtherMachines` false leaves out every Bag module that sits in another machine's bay
