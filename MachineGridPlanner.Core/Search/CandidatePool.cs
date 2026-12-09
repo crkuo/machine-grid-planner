@@ -32,8 +32,13 @@ namespace MachineGridPlanner.Core.Search
         public Board Start { get; }
 
         // `locked`: uids the player locked in their machine. Only a module in this machine can be kept in it; other uids are ignored
-        public SearchProblem ToProblem(ObjectiveSettings settings, IReadOnlyCollection<long>? locked = null) =>
-            new SearchProblem(Candidates.Select(c => IsLockedHere(c, locked) ? c.Module.Locked() : c.Module).ToList(), Start, settings, rules, MachineName);
+        // `locked`: uids kept where they are in this machine; `required`: uids that must be on the board
+        public SearchProblem ToProblem(ObjectiveSettings settings, IReadOnlyCollection<long>? locked = null, IReadOnlyCollection<long>? required = null) =>
+            new SearchProblem(Candidates.Select(c => IsLockedHere(c, locked) ? c.Module.Locked() : c.Module).ToList(), Start, settings, rules, MachineName,
+                Candidates.Select(c => IsRequired(c, required)).ToList());
+
+        public static bool IsRequired(Candidate candidate, IReadOnlyCollection<long>? required) =>
+            required != null && candidate.Uid.HasValue && required.Contains(candidate.Uid.Value);
 
         public static bool IsLockedHere(Candidate candidate, IReadOnlyCollection<long>? locked) =>
             locked != null && candidate.StartCells != null && candidate.Uid.HasValue && locked.Contains(candidate.Uid.Value);

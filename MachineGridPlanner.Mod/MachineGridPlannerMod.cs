@@ -35,7 +35,10 @@ namespace MachineGridPlanner.Mod
         private Bag? bag;
         // The modules locked in their machines; null like the Bag until a run is loaded
         private HashSet<long>? locks;
-        private LockRepository lockRepo = null!;
+        private UidSetRepository lockRepo = null!;
+        // Shortlisted modules the player requires on the board; null like the shortlist until a run is loaded
+        private HashSet<long>? required;
+        private UidSetRepository requiredRepo = null!;
 
         public void Init(ModManifest manifest)
         {
@@ -45,9 +48,11 @@ namespace MachineGridPlanner.Mod
             reader = new GameInventoryReader(rules);
             bags = new BagRepository(Id, decoder);
             toast = new Toast(Id);
-            lockRepo = new LockRepository(Id);
+            lockRepo = new UidSetRepository(Id, UidSetRepository.Locks);
+            requiredRepo = new UidSetRepository(Id, UidSetRepository.Required);
             optimizer = new OptimizerWindow(Id, rules, decoder, new SettingsRepository(Id, rules), bags, new ModBackgroundRunner(Id),
-                () => bag, () => locks, () => lockRepo.Save(locks!), Endpoint, message => log.Log(message));
+                () => bag, () => locks, () => lockRepo.Save(locks!), () => required, () => requiredRepo.Save(required!),
+                Endpoint, message => log.Log(message));
             spareKey = (KeyCode)PlayerPrefs.GetInt(SpareKeyPref, (int)KeyCode.M);
             log.Log("Loaded");
         }
@@ -91,6 +96,7 @@ namespace MachineGridPlanner.Mod
             if (host != null) UnityEngine.Object.Destroy(host);
             bag = null;
             locks = null;
+            required = null;
             log.Log("Disabled");
         }
 
@@ -103,6 +109,7 @@ namespace MachineGridPlanner.Mod
             optimizer.Close();
             bag = null;
             locks = null;
+            required = null;
         });
 
         private void OnGameLoaded() => Endpoint("load", LoadBag);
@@ -116,7 +123,8 @@ namespace MachineGridPlanner.Mod
             if (adopted > 0) log.Log($"Moved {adopted} saved entries from the old ID {LegacyData.OldId}");
             bag = bags.Load();
             locks = lockRepo.Load();
-            log.Log($"Bag loaded: {bag.Entries.Count} modules, {locks.Count} locked");
+            required = requiredRepo.Load();
+            log.Log($"Bag loaded: {bag.Entries.Count} modules, {locks.Count} locked, {required.Count} required");
         }
 
         private void OnKey()

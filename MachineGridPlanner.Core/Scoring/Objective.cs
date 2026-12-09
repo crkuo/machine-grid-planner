@@ -31,6 +31,8 @@ namespace MachineGridPlanner.Core.Scoring
         private const double PieceCost = 5;
         // What a Node is worth when a target-only machine counts what it holds
         private const double NodeValue = 3;
+        // What each required module missing from the board costs, in the top tier: more than any target shortfall can
+        private const double RequiredMissingWeight = 1e9;
 
         private readonly bool[] ignored = new bool[3];
         private readonly double?[] target = new double?[3];
@@ -42,10 +44,13 @@ namespace MachineGridPlanner.Core.Scoring
         private readonly double[] holdBonus;
         private readonly bool[] learner;
         private readonly int[] seen;
+        private readonly int[] requiredModules;
         private int stamp;
 
-        public Objective(ObjectiveSettings settings, IReadOnlyList<Module> modules, MachineRules rules)
+        // `required`: per module, whether the player requires it on the board
+        public Objective(ObjectiveSettings settings, IReadOnlyList<Module> modules, MachineRules rules, IReadOnlyList<bool>? required = null)
         {
+            requiredModules = required == null ? new int[0] : Enumerable.Range(0, modules.Count).Where(i => required[i]).ToArray();
             for (var s = 0; s < 3; s++)
             {
                 ignored[s] = settings.Modes[s] == StatMode.Off;
@@ -106,8 +111,21 @@ namespace MachineGridPlanner.Core.Scoring
                 if (target[s].HasValue && v < target[s]!.Value) tiers[ti] -= (target[s]!.Value - v) * TargetShortfallWeight;
                 if (maximize[s]) tiers[ti + ranks] += v * MaximizeWeight[s] * MaximizeScale;
             }
+            // Kept in the top tier rather than a tier of its own: the stall clock reads the tiers' layout
+            tiers[0] -= MissingRequired(board) * RequiredMissingWeight;
             tiers[2 * ranks] = -Tiebreak(board, stats);
             return new TierScore(tiers);
+        }
+
+        public bool IsRequired(int module) => Array.IndexOf(requiredModules, module) >= 0;
+
+        private int MissingRequired(Board board)
+        {
+            if (requiredModules.Length == 0) return 0;
+            var mark = ++stamp;
+            for (var c = 0; c < Board.CellCount; c++)
+                if (board[c] >= 0) seen[board[c]] = mark;
+            return requiredModules.Count(m => seen[m] != mark);
         }
 
         public static double Value(Stats totals, int s) => s == 0 ? totals.Performance : s == 1 ? totals.Quality : totals.Efficiency;

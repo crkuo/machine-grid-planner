@@ -33,6 +33,24 @@ namespace MachineGridPlanner.Core.Tests.Search
                 Settings(StatMode.Off, StatMode.Auto, StatMode.Auto), TestModules.Rules, "Furnace 1");
         }
 
+        // A module the player requires goes on the board even when it adds nothing the machine is scored on
+        [Fact]
+        public void RequiredModulesEndUpOnTheBoard()
+        {
+            var basic = Mixed();
+            var performance = basic.Modules.Count - 1;
+            var withoutIt = new SearchSession(basic, seed: 5, SearchTuning.Default);
+            withoutIt.Step(3000);
+            Assert.DoesNotContain(Enumerable.Range(0, Board.CellCount), c => withoutIt.Best[c] == performance);
+
+            var required = Enumerable.Range(0, basic.Modules.Count).Select(i => i == performance).ToArray();
+            var problem = new SearchProblem(basic.Modules, basic.Start, basic.Settings, basic.Rules, basic.MachineName, required);
+            var session = new SearchSession(problem, seed: 5, SearchTuning.Default);
+            session.Step(3000);
+            Assert.Contains(Enumerable.Range(0, Board.CellCount), c => session.Best[c] == performance);
+            Assert.Contains(Enumerable.Range(0, Board.CellCount), c => session.BestForReport()[c] == performance);
+        }
+
         [Fact]
         public void SameSeedSameResult()
         {

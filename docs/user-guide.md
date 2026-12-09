@@ -54,6 +54,7 @@ The shortlist is your list of modules the planner may use, on top of the ones al
 
 - **Numbers.** Each module gets a number (#1, #2…) that stays the same while it's on the shortlist, so you can find it on the board. A new module takes the smallest free number.
 - **Modules in other machines.** A switch below the stats table shows how many shortlisted modules sit in other machines: **Modules in other machines (n): used**. Click it to change it to **not used**, and the planner leaves every other machine alone, using only modules from storage, your backpack and this machine. Click again to use them. The choice applies to every save.
+- **Required modules.** Press **Require** on a shortlisted module to make the planner put it on the board, whatever it adds. If the board is full, the planner decides which other module to take out to make room. The row then says "Required"; press **Unrequire** to undo. If a required module still doesn't fit, a message names it after the search. Requirements are kept in the save, like locks.
 - **One shortlist per save.** Each save slot has its own shortlist.
 - **Saving.** The shortlist is saved when the game saves at night. If you quit without sleeping, changes since your last save are lost, the same as the rest of that day's progress.
 
@@ -75,10 +76,10 @@ The shortlist is your list of modules the planner may use, on top of the ones al
    Under the table, the **Modules in other machines** switch decides whether the planner may take shortlisted modules out of other machines (see [Your shortlist](#your-shortlist)).
 6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now.
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**). Special modules are the ones only certain machines take, such as the Furnace's Junk Processing and Blast modules, the Alarm Transmitter, and the Hydroponic, DNA Manipulator, 3D Printer and Evaporator modules. One already in a machine stays in it; a shortlisted one is used when you open a machine that takes it.
-8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist. In the **In this machine** tab, the button is **Lock** or **Unlock**.
+8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist; **Require** makes the planner use it (see [Your shortlist](#your-shortlist)). In the **In this machine** tab, the button is **Lock** or **Unlock**.
 9. **Modules the planner can't use.** The row says why in orange, for example "Stuck in another machine". See [Messages you may see](#messages-you-may-see).
 10. **Progress.** The status line counts the layouts checked. The bar fills while no better layout turns up; the search stops by itself when it's full.
-11. **Optimize, Restart and Stop.** **Optimize** starts the search, and becomes **Restart** once one has run. The board updates as better layouts are found. **Stop** ends it early. Changing the shortlist, a lock or the other-machines switch stops the search; press the button again afterwards.
+11. **Optimize, Restart and Stop.** **Optimize** starts the search, and becomes **Restart** once one has run. The board updates as better layouts are found. **Stop** ends it early. Changing the shortlist, a lock, a requirement or the other-machines switch stops the search; press the button again afterwards.
 12. **Clear shortlist…** empties the shortlist. Press it twice to confirm.
 
 ## Locking modules
@@ -113,6 +114,7 @@ The planner only shows the layout; you move the modules in yourself. The small b
 | Can't go in this machine | This type of machine doesn't accept the module |
 | No longer a module | The item changed since you added it; remove it from the shortlist |
 | In … · other machines not used | The switch above the list is set to **not used**; click it to use modules from other machines |
+| No room for required modules: … | The board couldn't fit every module you marked **Require**; unrequire one, or lock fewer modules in place |
 | Reopen the window | The list is out of date; close the planner and open it again |
 | The shortlist changed, start the optimizer again | The search stopped because the shortlist changed; press the button again |
 | No workable layout found | The search found no layout for these settings; check your Target values |

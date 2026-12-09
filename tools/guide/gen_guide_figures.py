@@ -279,7 +279,9 @@ def planner_window(out):
         fig.text(rx + 60, iy + 15, 40, 30, num, 15)
         fig.text(rx + 110, iy + 5, 220, 26, name, 15)
         fig.text(rx + 110, iy + 31, 220, 22, where, 12, WARN if warn else DIM)
-        fig.text(rx + 320, iy + 15, 140, 30, stats, 14)
+        fig.text(rx + 290, iy + 15, 120, 30, stats, 14)
+        if not warn:
+            fig.button(rx + 384, iy + 14, 84, 32, "Require", 13)
         fig.button(rx + 474, iy + 14, 84, 32, "Remove", 13)
     fig.rect(rx + 572, ly + 6, 8, 120, "#C9C4C0", rounded=4)
 

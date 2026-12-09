@@ -13,8 +13,13 @@ namespace MachineGridPlanner.Core.Search
      */
     public sealed class SearchProblem
     {
-        public SearchProblem(IReadOnlyList<Module> modules, Board start, ObjectiveSettings settings, MachineRules rules, string machineName)
+        // `required`: per module, whether the player requires it on the board (none when null)
+        public SearchProblem(IReadOnlyList<Module> modules, Board start, ObjectiveSettings settings, MachineRules rules, string machineName,
+            IReadOnlyList<bool>? required = null)
         {
+            if (required != null && required.Count != modules.Count)
+                throw new ArgumentException($"{required.Count} required flags for {modules.Count} modules", nameof(required));
+            Required = required?.ToArray() ?? new bool[modules.Count];
             Modules = modules ?? throw new ArgumentNullException(nameof(modules));
             Start = start.Clone();
             Settings = settings;
@@ -34,6 +39,8 @@ namespace MachineGridPlanner.Core.Search
         }
 
         public IReadOnlyList<Module> Modules { get; }
+        // Modules the player requires on the board: the score puts them above every target and stat
+        public IReadOnlyList<bool> Required { get; }
         public Board Start { get; }
         public ObjectiveSettings Settings { get; }
         public MachineRules Rules { get; }

@@ -46,6 +46,10 @@ button_clear_confirm,Press again to clear
 button_lock,Lock
 button_unlock,Unlock
 button_remove,Remove
+button_require,Require
+button_unrequire,Unrequire
+note_required,Required · {0}
+required_no_room,No room for required modules: {0}
 col_stat,Stat
 col_current,Now
 col_optimized,Best

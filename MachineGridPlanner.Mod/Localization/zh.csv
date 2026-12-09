@@ -46,6 +46,10 @@ button_clear_confirm,再按一次確認清空
 button_lock,鎖定
 button_unlock,解鎖
 button_remove,移出
+button_require,必選
+button_unrequire,取消必選
+note_required,必選 · {0}
+required_no_room,必選模組放不下：{0}
 col_stat,屬性
 col_current,目前
 col_optimized,最佳化後

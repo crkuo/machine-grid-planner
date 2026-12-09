@@ -46,6 +46,8 @@ namespace MachineGridPlanner.Mod.UI
         private readonly Func<Bag?> currentBag;
         private readonly Func<HashSet<long>?> currentLocks;
         private readonly Action saveLocks;
+        private readonly Func<HashSet<long>?> currentRequired;
+        private readonly Action saveRequired;
         // Whether shortlisted modules sitting in other machines are candidates: one choice for every save, like the spare key
         private readonly string useOtherMachinesPref;
         // Wraps every button callback in the mod's endpoint, so a failure is logged and shown instead of lost in Unity's UI code
@@ -91,7 +93,7 @@ namespace MachineGridPlanner.Mod.UI
 
         public OptimizerWindow(string modId, MachineRules rules, ModuleDecoder decoder, SettingsRepository settingsRepo, BagRepository bagRepo,
             IBackgroundRunner runner, Func<Bag?> currentBag, Func<HashSet<long>?> currentLocks, Action saveLocks,
-            Action<string, Action> endpoint, Action<string> log)
+            Func<HashSet<long>?> currentRequired, Action saveRequired, Action<string, Action> endpoint, Action<string> log)
         {
             this.log = log;
             windowId = modId + ".optimizer";
@@ -103,6 +105,8 @@ namespace MachineGridPlanner.Mod.UI
             this.currentBag = currentBag;
             this.currentLocks = currentLocks;
             this.saveLocks = saveLocks;
+            this.currentRequired = currentRequired;
+            this.saveRequired = saveRequired;
             useOtherMachinesPref = modId + ".use_other_machines";
             this.endpoint = endpoint;
         }
@@ -142,7 +146,7 @@ namespace MachineGridPlanner.Mod.UI
             log($"Search finished: {latest.Evaluated} boards, best {(latest.Best != null ? latest.BestScore?.ToString() : "none")}");
             if (latest.Error != null) throw new InvalidOperationException("The search failed: " + latest.Error.Message, latest.Error);
             result = latest.Best != null ? latest : null;
-            notice = result == null ? Loc.T("no_layout_found") : null;
+            notice = result == null ? Loc.T("no_layout_found") : MissingRequiredNotice(result.Best!);
             Rebuild();
         }
 
@@ -217,7 +221,7 @@ namespace MachineGridPlanner.Mod.UI
             result = null;
             notice = null;
             var workers = Math.Max(1, Math.Min(8, Environment.ProcessorCount - 2));
-            search = ParallelSearch.Start(pool.ToProblem(settings, currentLocks()), workers, runner, Environment.TickCount, NowMs());
+            search = ParallelSearch.Start(pool.ToProblem(settings, currentLocks(), currentRequired()), workers, runner, Environment.TickCount, NowMs());
             log($"Search started on {machine.Name}: {pool.Candidates.Count} candidates, {workers} workers");
             showOptimized = true;
             Rebuild();
@@ -594,8 +598,9 @@ namespace MachineGridPlanner.Mod.UI
         private sealed class ModuleRow
         {
             public ModuleRow(Module module, string name, string label, string location, bool removable, int? bagNumber, bool placed, string? excluded,
-                Candidate? inMachine, bool locked)
+                Candidate? inMachine, bool locked, bool? required = null)
             {
+                Required = required;
                 InMachine = inMachine;
                 Locked = locked;
                 Module = module;
@@ -621,6 +626,8 @@ namespace MachineGridPlanner.Mod.UI
             // The candidate when the module is in this machine (only those can be locked)
             public Candidate? InMachine { get; }
             public bool Locked { get; }
+            // For a shortlisted module that can come into this machine: whether the player requires it; null when it cannot
+            public bool? Required { get; }
         }
 
         private IEnumerable<ModuleRow> Rows(Bag? bag, Board? best)
@@ -641,8 +648,9 @@ namespace MachineGridPlanner.Mod.UI
                     var module = index >= 0 ? pool.Candidates[index].Module : decoder.Decode(entry.Snapshot, stuck: false)!;
                     var location = index >= 0 ? pool.Candidates[index].LocationPath : entry.LocationPath;
                     var inMachine = index >= 0 && pool.Candidates[index].StartCells != null ? pool.Candidates[index] : null;
+                    bool? isRequired = index >= 0 && inMachine == null ? CandidatePool.IsRequired(pool.Candidates[index], currentRequired()) : (bool?)null;
                     return new ModuleRow(module, GameName(entry.Uid, module), "#" + entry.Number, location, true, entry.Number, placed.Contains(index), why,
-                        inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks));
+                        inMachine, inMachine != null && CandidatePool.IsLockedHere(inMachine, locks), isRequired);
                 });
             }
             else
@@ -743,6 +751,7 @@ namespace MachineGridPlanner.Mod.UI
             b.Last.SetTextColor(row.Placed ? Palette.Mint : Palette.Text);
             // Name and, under it, where the module is: one line each, cut with "…" rather than wrapped into the next row
             var note = row.Locked ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>{Loc.T("locked_here")}</color>"
+                : row.Required == true ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Mint)}>{Loc.T("note_required", WhereElse(row.Location))}</color>"
                 : row.Excluded != null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Warn)}>{row.Excluded}</color>"
                 : row.InMachine == null ? $"<color=#{ColorUtility.ToHtmlStringRGB(Palette.Dim)}>{WhereElse(row.Location)}</color>"
                 : "";
@@ -758,6 +767,11 @@ namespace MachineGridPlanner.Mod.UI
             {
                 var uid = row.InMachine.Uid.Value;
                 Button(b, row.Locked ? Loc.T("button_unlock") : Loc.T("button_lock"), () => ToggleLock(uid), null, RowButton);
+            }
+            if (row.Required.HasValue && row.BagNumber.HasValue)
+            {
+                var uid = currentBag()!.Entries.First(e => e.Number == row.BagNumber.Value).Uid;
+                Button(b, row.Required.Value ? Loc.T("button_unrequire") : Loc.T("button_require"), () => ToggleRequired(uid), null, RowButton);
             }
             if (row.Removable && row.BagNumber.HasValue)
             {
@@ -812,8 +826,10 @@ namespace MachineGridPlanner.Mod.UI
         private void RemoveFromBag(int number)
         {
             var bag = currentBag() ?? throw new InvalidOperationException("The Bag is not loaded");
+            var uid = bag.Entries.First(e => e.Number == number).Uid;
             bag.Remove(number);
             bagRepo.Save(bag);
+            ForgetRequired(new[] { uid });
             InputsChanged(null);
         }
 
@@ -828,9 +844,40 @@ namespace MachineGridPlanner.Mod.UI
                 return;
             }
             clearArmedUntil = -1f;
+            var uids = bag.Entries.Select(e => e.Uid).ToList();
             foreach (var number in bag.Entries.Select(e => e.Number).ToList()) bag.Remove(number);
             bagRepo.Save(bag);
+            ForgetRequired(uids);
             InputsChanged(Loc.T("bag_cleared"));
+        }
+
+        // Require a shortlisted module on the board, or not any more
+        private void ToggleRequired(long uid)
+        {
+            var required = currentRequired() ?? throw new InvalidOperationException("The required modules are not loaded");
+            var nowRequired = !required.Remove(uid);
+            if (nowRequired) required.Add(uid);
+            saveRequired();
+            log($"{(nowRequired ? "Required" : "No longer required")}: uid {uid}; {required.Count} required");
+            InputsChanged(null);
+        }
+
+        // A module off the shortlist is no longer required
+        private void ForgetRequired(IEnumerable<long> uids)
+        {
+            var required = currentRequired() ?? throw new InvalidOperationException("The required modules are not loaded");
+            var changed = false;
+            foreach (var uid in uids) changed |= required.Remove(uid);
+            if (changed) saveRequired();
+        }
+
+        // Required modules the finished search could not fit (the board had no room for them), or null when all are on it
+        private string? MissingRequiredNotice(Board best)
+        {
+            var onBoard = new HashSet<int>(Enumerable.Range(0, Board.CellCount).Select(c => (int)best[c]).Where(i => i >= 0));
+            var missing = pool.Candidates.Select((c, i) => (c, i))
+                .Where(p => CandidatePool.IsRequired(p.c, currentRequired()) && !onBoard.Contains(p.i)).Select(p => p.c.Label).ToList();
+            return missing.Count == 0 ? null : Loc.T("required_no_room", string.Join(", ", missing));
         }
 
         private void Tab(CustomUIBuilder b, string text, bool selected, Action onClick)

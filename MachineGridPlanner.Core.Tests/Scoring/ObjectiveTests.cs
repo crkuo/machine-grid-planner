@@ -31,6 +31,23 @@ namespace MachineGridPlanner.Core.Tests.Scoring
             return new Core.Scoring.Objective(settings, modules, TestModules.Rules).Score(board, stats);
         }
 
+        // A module the player requires outweighs every target and stat: a board without it loses to any board with it
+        [Fact]
+        public void ARequiredModuleOnTheBoardBeatsEverythingElse()
+        {
+            var modules = new[] { Quality, Performance };
+            var settings = Settings(StatMode.Off, StatMode.Target, StatMode.Off, targetQ: 16);
+            var objective = new Core.Scoring.Objective(settings, modules, TestModules.Rules, required: new[] { false, true });
+            TierScore ScoreOf(double q, params int[] onBoard)
+            {
+                var board = Board.WithLocked(new int[0]);
+                for (var k = 0; k < onBoard.Length; k++) board[k] = (short)onBoard[k];
+                return objective.Score(board, new BoardStats(new Stats(0, q, 0), 0, 0, onBoard.Length, 0, 0, 0));
+            }
+            Assert.True(ScoreOf(0, 1).CompareTo(ScoreOf(16, 0)) > 0);
+            Assert.True(ScoreOf(16, 0, 1).CompareTo(ScoreOf(0, 1)) > 0);
+        }
+
         [Fact]
         public void MeetingATargetBeatsMaximizingMore()
         {

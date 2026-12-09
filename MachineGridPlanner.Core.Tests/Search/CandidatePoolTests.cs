@@ -104,6 +104,18 @@ namespace MachineGridPlanner.Core.Tests.Search
             Assert.True(problem.Fixed[0]);
         }
 
+        // Shortlisted modules the player requires are marked in the search problem, found by uid
+        [Fact]
+        public void RequiredModulesAreMarkedInTheProblem()
+        {
+            var items = Find(Ordinary).Take(2).ToArray();
+            var bag = new Bag(Decoder);
+            foreach (var i in items) bag.Toggle(i, "Shelf");
+            var pool = CandidatePool.Build(Machine(), bag, Rules, Decoder, Nowhere);
+            var problem = pool.ToProblem(ObjectiveSettings.FromDefaults(Rules.Defaults(Furnace)), required: new HashSet<long> { items[1].UniqueId!.Value });
+            Assert.Equal(new[] { false, true }, problem.Required);
+        }
+
         // A module stuck in this machine stays a candidate, pinned to where it is
         [Fact]
         public void KeepsModulesStuckInThisMachine()

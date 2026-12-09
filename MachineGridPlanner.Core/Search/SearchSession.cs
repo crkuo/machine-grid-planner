@@ -25,6 +25,8 @@ namespace MachineGridPlanner.Core.Search
         private const int FreshStartEvery = 4;
         // Lifts an Overclock or a growing learner over the fill's "adds nothing" bar without outranking anything that earns something
         private const double OverclockPlacementNudge = 0.001;
+        // A required module goes wherever it fits, even where it lowers what the machine is scored on
+        private const double RequiredPlacementNudge = 1e6;
         // How much harder the fill leans on a stat per priority rank above the least important
         private const double PriorityWeightStep = 4;
         // How much of a target's pull on the draw survives once the board meets it
@@ -50,6 +52,8 @@ namespace MachineGridPlanner.Core.Search
         private readonly bool[] isFixed;
         private readonly bool[] isPinned;
         private readonly bool[] learner;
+        // Modules the player requires on the board: every fill puts the missing ones down first
+        private readonly int[] required;
         private readonly int[] free;
         private readonly int[] pool;
         private readonly int[] poolOf;
@@ -97,7 +101,7 @@ namespace MachineGridPlanner.Core.Search
             this.tuning = tuning;
             rng = new Random(seed);
             table = new ModuleTable(problem.Modules);
-            objective = new Objective(problem.Settings, problem.Modules, problem.Rules);
+            objective = new Objective(problem.Settings, problem.Modules, problem.Rules, problem.Required);
             calculator = new BoardStatsCalculator(problem.Modules);
             evaluator = new PlacementEvaluator(table, objective);
 
@@ -105,6 +109,7 @@ namespace MachineGridPlanner.Core.Search
             isFixed = problem.Fixed.ToArray();
             isPinned = problem.Pinned.ToArray();
             learner = Enumerable.Range(0, n).Select(objective.IsLearner).ToArray();
+            required = Enumerable.Range(0, n).Where(i => problem.Required[i]).ToArray();
             free = problem.Free.ToArray();
             pool = SearchPool.Build(free, table, objective);
             poolOf = Enumerable.Repeat(-1, n).ToArray();
@@ -299,6 +304,8 @@ namespace MachineGridPlanner.Core.Search
                 }
             }
 
+            PlaceMissingRequired(board, ref boardIsEmpty);
+
             // Which targets the accepted board already meets picks the draw table
             var metMask = 0;
             for (var i = 0; i < targeted.Length; i++)
@@ -342,6 +349,19 @@ namespace MachineGridPlanner.Core.Search
             }
         }
 
+        // Before the draw, so a required module is not left until the board has no room for it
+        private void PlaceMissingRequired(Board board, ref bool boardIsEmpty)
+        {
+            foreach (var it in required)
+            {
+                if (Enumerable.Range(0, Board.CellCount).Any(c => board[c] == it)) continue;
+                if (!PlaceBestFit(it, board, boardIsEmpty, null)) continue;
+                boardIsEmpty = false;
+                if (poolOf[it] >= 0) consumedMark[poolOf[it]] = consumedGen;
+                cur[0] += committed[0]; cur[1] += committed[1]; cur[2] += committed[2];
+            }
+        }
+
         private void MarkInfeasible(ModuleShape shape)
         {
             if (infeasible[(int)shape]) return;
@@ -364,7 +384,7 @@ namespace MachineGridPlanner.Core.Search
             Orientation? bestO = null;
             var bestValue = incumbent.HasValue ? double.NegativeInfinity : 0.0001;
             double d0 = 0, d1 = 0, d2 = 0;
-            var nudge = table.Overclock[it] || learner[it] ? OverclockPlacementNudge : 0;
+            var nudge = objective.IsRequired(it) ? RequiredPlacementNudge : table.Overclock[it] || learner[it] ? OverclockPlacementNudge : 0;
             var zeroOk = nudge > 0;
             if (incumbent.HasValue)
             {
@@ -522,7 +542,7 @@ namespace MachineGridPlanner.Core.Search
             for (var c = 0; c < Board.CellCount; c++)
             {
                 int a = board[c];
-                if (a >= 0 && !isFixed[a] && !table.White[a] && itemStamp[a] != og) { itemStamp[a] = og; own.Add(a); }
+                if (a >= 0 && !isFixed[a] && !table.White[a] && !objective.IsRequired(a) && itemStamp[a] != og) { itemStamp[a] = og; own.Add(a); }
             }
             own = own.OrderByDescending(objective.ValueOf).ToList();
             var changed = false;
