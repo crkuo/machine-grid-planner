@@ -70,7 +70,7 @@ namespace MachineGridPlanner.Mod.UI
                 }
                 var parent = element.middle.rectTransform;
                 var shape = element.modifiedShape;
-                var key = $"{shape.width}x{shape.height}/{shape.orientation}/{shape.flipped}/{UISettings.current.gridSize}";
+                var key = $"{shape.globalWidth}x{shape.globalHeight}/{shape.orientation}/{shape.flipped}/{UISettings.current.gridSize}";
                 if (!badges.TryGetValue(uid, out var badge) || badge == null || badge.transform.parent != parent || drawnFor[uid] != key)
                 {
                     Remove(uid);
@@ -89,12 +89,16 @@ namespace MachineGridPlanner.Mod.UI
             drawnFor.Remove(uid);
         }
 
-        private static (int X, int Y) FirstCell(GridShape shape)
+        /* The cells the module covers as it lies in the window, turned and flipped, counted from the top-left of its footprint.
+         * width, height and GetLocal describe the shape before turning; Get reads the turned shape in grid coordinates
+         */
+        private static List<(int X, int Y)> CoveredCells(GridShape shape)
         {
-            for (var y = 0; y < shape.height; y++)
-                for (var x = 0; x < shape.width; x++)
-                    if (shape.GetLocal(x, y) != 0) return (x, y);
-            return (0, 0);
+            var cells = new List<(int X, int Y)>();
+            for (var y = 0; y < shape.globalHeight; y++)
+                for (var x = 0; x < shape.globalWidth; x++)
+                    if (shape.Get(shape.minX + x, shape.minY + y) != 0) cells.Add((x, y));
+            return cells;
         }
 
         /* A light see-through tint on every cell the module covers, so its whole shape stands out and the module stays visible, and a
@@ -102,15 +106,14 @@ namespace MachineGridPlanner.Mod.UI
          */
         private GameObject MakeBadge(RectTransform parent, string label, GridShape shape, int grid)
         {
-            var badge = NewChild(parent, "machine_grid_planner_badge", 0, 0, shape.width * grid, shape.height * grid);
+            var badge = NewChild(parent, "machine_grid_planner_badge", 0, 0, shape.globalWidth * grid, shape.globalHeight * grid);
             var tint = new Color(Palette.Mint.r, Palette.Mint.g, Palette.Mint.b, 0.35f);
-            for (var y = 0; y < shape.height; y++)
-                for (var x = 0; x < shape.width; x++)
-                    if (shape.GetLocal(x, y) != 0)
-                        AddImage(NewChild(badge.transform, "cell", x * grid, y * grid, grid, grid), tint);
+            var cells = CoveredCells(shape);
+            foreach (var (x, y) in cells)
+                AddImage(NewChild(badge.transform, "cell", x * grid, y * grid, grid, grid), tint);
 
             // The tag hugs its text: Unity's layout sizes it around the label (measuring by hand reads 0 before the text is laid out)
-            var (fx, fy) = FirstCell(shape);
+            var (fx, fy) = cells.Count > 0 ? cells[0] : (0, 0);
             var fontSize = Mathf.Max(6f, grid * 0.42f);
             var tag = NewChild(badge.transform, "tag", fx * grid, fy * grid, 0, 0);
             AddImage(tag, new Color(Palette.Mint.r, Palette.Mint.g, Palette.Mint.b, 0.95f));
