@@ -109,20 +109,24 @@ namespace MachineGridPlanner.Mod.UI
                     if (shape.GetLocal(x, y) != 0)
                         AddImage(NewChild(badge.transform, "cell", x * grid, y * grid, grid, grid), tint);
 
-            // The tag hugs its text: a fixed font about a third of a cell, a hair of room above and below, a little at the sides
+            // The tag hugs its text: Unity's layout sizes it around the label (measuring by hand reads 0 before the text is laid out)
             var (fx, fy) = FirstCell(shape);
-            var fontSize = Mathf.Max(5f, grid * 0.36f);
+            var fontSize = Mathf.Max(6f, grid * 0.42f);
             var tag = NewChild(badge.transform, "tag", fx * grid, fy * grid, 0, 0);
             AddImage(tag, new Color(Palette.Mint.r, Palette.Mint.g, Palette.Mint.b, 0.95f));
             var outline = tag.AddComponent<Outline>();
             outline.effectColor = Ink;
             outline.effectDistance = new Vector2(1, -1);
+            var row = tag.AddComponent<HorizontalLayoutGroup>();
+            var side = Mathf.RoundToInt(fontSize * 0.2f);
+            row.padding = new RectOffset(side, side, 0, 0);
+            row.childAlignment = TextAnchor.MiddleCenter;
+            row.childControlWidth = row.childControlHeight = true;
+            row.childForceExpandWidth = row.childForceExpandHeight = false;
+            var fitter = tag.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var textObject = NewChild(tag.transform, "label", 0, 0, 0, 0);
-            var textRect = (RectTransform)textObject.transform;
-            textRect.anchorMin = Vector2.zero;
-            textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = Vector2.zero;
-            textRect.offsetMax = Vector2.zero;
             var text = textObject.AddComponent<TextMeshProUGUI>();
             if (font != null) text.font = font;
             text.text = label;
@@ -131,9 +135,11 @@ namespace MachineGridPlanner.Mod.UI
             text.fontSize = fontSize;
             text.alignment = TextAlignmentOptions.Center;
             text.enableWordWrapping = false;
+            text.margin = Vector4.zero;
             text.raycastTarget = false;
-            var natural = text.GetPreferredValues(label);
-            ((RectTransform)tag.transform).sizeDelta = new Vector2(natural.x + fontSize * 0.4f, fontSize * 1.15f);
+            // The line's own height is the font's ascent plus descent; a little less keeps the tag tight above and below
+            var element = textObject.AddComponent<LayoutElement>();
+            element.preferredHeight = fontSize * 1.05f;
             return badge;
         }
 
