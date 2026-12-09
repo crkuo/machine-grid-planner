@@ -310,7 +310,6 @@ namespace MachineGridPlanner.Mod.UI
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
-            // One label for both lines: two labels would each take a full row's height
             if (HasUnits) b.AddLabel("", "units");
             b.AddLabel("", "targets");
             b.End();
@@ -586,7 +585,7 @@ namespace MachineGridPlanner.Mod.UI
                 window!.Get("now" + row.Stat).SetText(row.CurrentText);
                 window.Get("after" + row.Stat).SetText(row.BestText).SetTextColor(row.Best > row.Current ? Palette.Mint : Palette.Text);
             }
-            if (HasUnits) ShowUnits(ResultPresenter.Units(MachineType, currentStats, shownStats, machine.Seed));
+            if (HasUnits) ShowUnits(ResultPresenter.Units(MachineType, currentStats, shownStats));
             var targets = ResultPresenter.Targets(shownStats, settings);
             // Hidden rather than left empty, so it takes no room when no stat is on Target
             window!.Get("targets").SetVisible(targets.Count > 0).SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
@@ -596,26 +595,21 @@ namespace MachineGridPlanner.Mod.UI
         private string? MachineType => rules.TypeOf(machine.Name);
         private bool HasUnits => MachineUnits.Read(MachineType, default).Count > 0;
 
-        // The stats in the machine's own units, now and with the layout shown; for a Hydroponic System, what a cycle of its seed takes and gives
-        private void ShowUnits(MachineReadout readout)
+        // The stats in the machine's own units, now and with the layout shown
+        private void ShowUnits(IReadOnlyList<UnitRow> rows) =>
+            window!.Get("units").SetText(string.Join(" · ", rows.Select(row => Loc.T("unit_" + row.Key, Change(row)))));
+
+        // "8" when the layout shown changes nothing, "8 → 10" when it does
+        private static string Change(UnitRow row)
         {
-            var text = string.Join(" · ", readout.Rows.Select(row => Loc.T("unit_" + row.Key, Change(row))));
-            if (readout.Seed != null) text += "\n" + Loc.T("hydroponic_seed", readout.Seed.Name, Change(readout.Days!), Change(readout.Harvest!));
-            var units = window!.Get("units").SetText(text);
-            // Set after the window's font pass, and a seed's name can be in the language the save was played in
-            FontFallback.Apply(units.root);
+            string now = Number(row.Now, row), after = Number(row.After, row);
+            return now == after ? now : now + " → " + after;
         }
 
-        // "8" when the layout shown changes nothing, "8 → 10" when it does; a cycle that never ends reads as such
-        private static string Change(UnitRow row) => Change(Number(row.Now, row), Number(row.After, row));
-        private static string Change(UnitChange change) => Change(Number(change.Now, null), Number(change.After, null));
-        private static string Change(string now, string after) => now == after ? now : now + " → " + after;
-
-        private static string Number(double? value, UnitRow? row)
+        private static string Number(double value, UnitRow row)
         {
-            if (!value.HasValue) return Loc.T("never");
-            var text = value.Value.ToString("F" + (row?.Decimals ?? 0), CultureInfo.InvariantCulture);
-            return row != null && row.Signed && value.Value > 0 ? "+" + text : text;
+            var text = value.ToString("F" + row.Decimals, CultureInfo.InvariantCulture);
+            return row.Signed && value > 0 ? "+" + text : text;
         }
 
         private void ShowLive(SearchProgress progress)

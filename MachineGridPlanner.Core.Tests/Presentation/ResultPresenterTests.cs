@@ -6,7 +6,6 @@ using MachineGridPlanner.Core.Presentation;
 using MachineGridPlanner.Core.Scoring;
 using MachineGridPlanner.Core.Search;
 using MachineGridPlanner.Core.Shapes;
-using MachineGridPlanner.Core.Snapshots;
 using MachineGridPlanner.Core.Tests.Support;
 using Xunit;
 
@@ -28,46 +27,23 @@ namespace MachineGridPlanner.Core.Tests.Presentation
 
         private const string Hydroponic = "Hydroponic System";
 
-        // A Hydroponic System's stats in its own units: no modules against +50% / +51% / +25%, growing a 40-progress seed of 3
+        // A Hydroponic System's stats in its own units: no modules against +50% / +51% / +25%
         [Fact]
         public void ShowsAHydroponicSystemInItsOwnUnits()
         {
-            var seed = new SeedSnapshot("Nutrifruit Seed", requiredProgress: 40, baseHarvest: 3);
-            var readout = ResultPresenter.Units(Hydroponic, StatsOf(0, 0, 0), StatsOf(50, 51, 25), seed);
-            Assert.Equal(new[] { "growth", "harvest", "energy" }, readout.Rows.Select(r => r.Key));
-            Assert.Equal(new double?[] { 8, 100, 8 }, readout.Rows.Select(r => r.Now));
-            Assert.Equal(new double?[] { 10, 125, 6 }, readout.Rows.Select(r => r.After));
-            Assert.Same(seed, readout.Seed);
-            Assert.Equal((5, 4), (readout.Days!.Now, readout.Days.After));
-            Assert.Equal((3, 4), (readout.Harvest!.Now, readout.Harvest.After));
-        }
-
-        [Fact]
-        public void HasNoCycleWithoutASeed()
-        {
-            var readout = ResultPresenter.Units(Hydroponic, StatsOf(0, 0, 0), StatsOf(50, 51, 25), seed: null);
-            Assert.Equal(3, readout.Rows.Count);
-            Assert.Null(readout.Days);
-            Assert.Null(readout.Harvest);
-        }
-
-        // A machine set back so far it makes no progress never finishes its seed
-        [Fact]
-        public void ACycleWithoutGrowthNeverEnds()
-        {
-            var readout = ResultPresenter.Units(Hydroponic, StatsOf(-400, 0, 0), StatsOf(0, 0, 0), new SeedSnapshot("Seed", 40, 1));
-            Assert.Equal((null, 5), (readout.Days!.Now, readout.Days.After));
+            var rows = ResultPresenter.Units(Hydroponic, StatsOf(0, 0, 0), StatsOf(50, 51, 25));
+            Assert.Equal(new[] { "growth", "harvest", "energy" }, rows.Select(r => r.Key));
+            Assert.Equal(new double[] { 8, 100, 8 }, rows.Select(r => r.Now));
+            Assert.Equal(new double[] { 10, 125, 6 }, rows.Select(r => r.After));
         }
 
         [Fact]
         public void ReadsOtherMachinesTooWithTheirFormats()
         {
-            var readout = ResultPresenter.Units("Water Purifier", StatsOf(0, 0, 0), StatsOf(100, 0, 25), seed: null);
-            var purify = readout.Rows[0];
-            Assert.Equal(("purify", 53.7, 107.5, 1), (purify.Key, purify.Now!.Value, purify.After!.Value, purify.Decimals));
-            Assert.Equal((4.0, 3.0), (readout.Rows[1].Now!.Value, readout.Rows[1].After!.Value));
-            Assert.Null(readout.Seed);
-            Assert.Empty(ResultPresenter.Units(null, StatsOf(0, 0, 0), StatsOf(0, 0, 0), null).Rows);
+            var rows = ResultPresenter.Units("Water Purifier", StatsOf(0, 0, 0), StatsOf(100, 0, 25));
+            Assert.Equal(("purify", 53.7, 107.5, 1), (rows[0].Key, rows[0].Now, rows[0].After, rows[0].Decimals));
+            Assert.Equal((4.0, 3.0), (rows[1].Now, rows[1].After));
+            Assert.Empty(ResultPresenter.Units(null, StatsOf(0, 0, 0), StatsOf(0, 0, 0)));
         }
 
         [Fact]

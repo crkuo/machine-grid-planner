@@ -88,8 +88,6 @@ The shortlist is your list of modules the planner may use, on top of the ones al
    | Deal Maker | Bargain chance: 10% + Quality / 10 |
    | Evaporator | Liquid evaporated a day, and the share that goes to the distillate (0–100%) |
    | Alarm System | Chance to stop a theft |
-
-   On a Hydroponic System with a seed, a second line shows how many days one cycle of it takes and how many it harvests, for example *Nutrifruit Seed: 5 → 4 d a cycle · harvest 3 → 4*. The seed is read when you open the window.
 6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now. To the right of the filters (item 7), the **From other machines** switch decides whether the planner may take shortlisted modules out of other machines (see [Your shortlist](#your-shortlist)).
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**). Special modules are the ones only certain machines take, such as the Furnace's Junk Processing and Blast modules, the Alarm Transmitter, and the Hydroponic, DNA Manipulator, 3D Printer and Evaporator modules. One already in a machine stays in it; a shortlisted one is used when you open a machine that takes it.
 8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist; **Require** makes the planner use it (see [Your shortlist](#your-shortlist)). In the **In this machine** tab, the button is **Lock** or **Unlock**.

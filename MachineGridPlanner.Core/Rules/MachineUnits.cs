@@ -88,7 +88,7 @@ namespace MachineGridPlanner.Core.Rules
     // One value in a machine's own units. Signed values are bonuses ("+3"); Decimals is how many places the value is shown with
     public sealed class UnitReading
     {
-        public UnitReading(string key, double? value, int decimals = 0, bool signed = false)
+        public UnitReading(string key, double value, int decimals = 0, bool signed = false)
         {
             Key = key ?? throw new ArgumentNullException(nameof(key));
             Value = value;
@@ -97,7 +97,7 @@ namespace MachineGridPlanner.Core.Rules
         }
 
         public string Key { get; }
-        public double? Value { get; }
+        public double Value { get; }
         public int Decimals { get; }
         public bool Signed { get; }
     }

@@ -72,8 +72,6 @@ unit_bargain,Bargain chance {0}%
 unit_distill,Distillate {0}%
 unit_appeal,Appeal {0}%
 unit_energy,Energy {0} /day
-hydroponic_seed,{0}: {1} d a cycle · harvest {2}
-never,never
 target_needs_number,The target must be a number ({0})
 status_searching,Searching: {0} layouts checked · {1} searches in the background
 status_done,Done: {0} layouts checked

@@ -8,7 +8,7 @@ namespace MachineGridPlanner.Core.Tests.Rules
     // Values worked out by hand from the game's code; see MachineUnits for where each formula comes from
     public class MachineUnitsTests
     {
-        private static double? Value(string machineType, string key, double p, double q, double e) =>
+        private static double Value(string machineType, string key, double p, double q, double e) =>
             MachineUnits.Read(machineType, new Stats(p, q, e)).Single(r => r.Key == key).Value;
 
         [Theory]
@@ -72,7 +72,7 @@ namespace MachineGridPlanner.Core.Tests.Rules
         [InlineData(0, 53.7)]
         [InlineData(100, 107.5)]
         [InlineData(-100, 0)]
-        public void PurifierCleans(double performance, double ml) => Assert.Equal(ml, Value("Water Purifier", MachineUnits.Purify, performance, 0, 0)!.Value, 6);
+        public void PurifierCleans(double performance, double ml) => Assert.Equal(ml, Value("Water Purifier", MachineUnits.Purify, performance, 0, 0), 6);
 
         [Theory]
         [InlineData(8, 10, 107)]

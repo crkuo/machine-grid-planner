@@ -42,33 +42,7 @@ namespace MachineGridPlanner.Mod.Game
             var placed = new List<PlacedSnapshot>();
             foreach (var child in bay.childItems)
                 placed.Add(new PlacedSnapshot(ReadItem(child), CellsOf(child.modifiedShape)));
-            return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed, BlockedCells(bay), Seed(machine));
-        }
-
-        // The seed in a Hydroponic System's seed slot (MachineHydroponic.GetInputSlot, with its cast checked); null for any other machine
-        private static SeedSnapshot? Seed(GameItem machine)
-        {
-            if (!machine.IsTag(MachineHydroponic.HYDROPONIC_MACHINE_TAG)) return null;
-            var seed = (MachineHelper.GetBodyStorage(machine, 3) as GameSlotInventory)?.childItem;
-            if (seed == null) return null;
-            return new SeedSnapshot(SeedName(seed), HydroponicHelper.GetRequiredProgress(seed), HydroponicHelper.GetBaseHarvestQuantity(seed));
-        }
-
-        /* A seed that started growing has the game's status written into its name (MachineHydroponic: mech_hydroponic_growing_prefix
-         * around the old name, "正在生長：…"). The template is filled with a marker to learn what goes before and after the name
-         */
-        private static string SeedName(GameItem seed)
-        {
-            const string Marker = "\u0001";
-            var name = DisplayName(seed);
-            var template = LocHelper.GetLocalizedMechanic("mech_hydroponic_growing_prefix", Marker);
-            var at = template.IndexOf(Marker, System.StringComparison.Ordinal);
-            if (at < 0) return name;
-            string before = template.Substring(0, at), after = template.Substring(at + Marker.Length);
-            return name.Length > before.Length + after.Length && name.StartsWith(before, System.StringComparison.Ordinal) &&
-                name.EndsWith(after, System.StringComparison.Ordinal)
-                ? name.Substring(before.Length, name.Length - before.Length - after.Length)
-                : name;
+            return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed, BlockedCells(bay));
         }
 
         public bool HasModuleBay(GameItem item) => ModuleBay(item) != null;

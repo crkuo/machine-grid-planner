@@ -28,25 +28,5 @@ namespace MachineGridPlanner.Core.Tests.Rules
         [InlineData(-3, 99)]
         public void HarvestPercent(double quality, int percent) => Assert.Equal(percent, HydroponicUnits.HarvestPercent(quality));
 
-        // base + base x (Q/2)/100, a half rounded up
-        [Theory]
-        [InlineData(4, 0, 4)]
-        [InlineData(3, 32, 3)]
-        [InlineData(3, 34, 4)]
-        [InlineData(2, 50, 3)]
-        [InlineData(1, 200, 2)]
-        public void HarvestCount(int baseHarvest, double quality, int count) => Assert.Equal(count, HydroponicUnits.HarvestCount(baseHarvest, quality));
-
-        [Theory]
-        [InlineData(40, 8, 5)]
-        [InlineData(40, 9, 5)]
-        [InlineData(40, 10, 4)]
-        [InlineData(1, 8, 1)]
-        public void DaysToGrow(int work, int growth, int days) => Assert.Equal(days, HydroponicUnits.DaysToGrow(work, growth));
-
-        [Theory]
-        [InlineData(0)]
-        [InlineData(-1)]
-        public void NeverGrowsWithoutGrowth(int growth) => Assert.Null(HydroponicUnits.DaysToGrow(40, growth));
     }
 }
