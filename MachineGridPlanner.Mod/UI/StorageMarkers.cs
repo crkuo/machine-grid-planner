@@ -19,6 +19,8 @@ namespace MachineGridPlanner.Mod.UI
 
         private readonly Func<Dictionary<long, GameItem>> ownedById;
         private readonly Dictionary<long, GameObject> badges = new Dictionary<long, GameObject>();
+        // The shape and cell size each badge was drawn for: turning the module or resizing the UI redraws it
+        private readonly Dictionary<long, string> drawnFor = new Dictionary<long, string>();
         // Where each marked module was when the marks were set: being put into a different module bay is what makes it placed
         private readonly Dictionary<long, GameInventory?> startedIn = new Dictionary<long, GameInventory?>();
         private IReadOnlyDictionary<long, string> labels = new Dictionary<long, string>();
@@ -42,6 +44,7 @@ namespace MachineGridPlanner.Mod.UI
         {
             foreach (var badge in badges.Values) if (badge != null) UnityEngine.Object.Destroy(badge);
             badges.Clear();
+            drawnFor.Clear();
             startedIn.Clear();
             labels = new Dictionary<long, string>();
         }
@@ -66,12 +69,15 @@ namespace MachineGridPlanner.Mod.UI
                     continue;
                 }
                 var parent = element.middle.rectTransform;
-                if (!badges.TryGetValue(uid, out var badge) || badge == null || badge.transform.parent != parent)
+                var shape = element.modifiedShape;
+                var key = $"{shape.width}x{shape.height}/{shape.orientation}/{shape.flipped}/{UISettings.current.gridSize}";
+                if (!badges.TryGetValue(uid, out var badge) || badge == null || badge.transform.parent != parent || drawnFor[uid] != key)
                 {
                     Remove(uid);
-                    badges[uid] = badge = MakeBadge(parent, label);
+                    badges[uid] = badge = MakeBadge(parent, label, shape, UISettings.current.gridSize);
+                    drawnFor[uid] = key;
                 }
-                Place(badge, element);
+                badge.transform.SetAsLastSibling();
             }
         }
 
@@ -80,18 +86,7 @@ namespace MachineGridPlanner.Mod.UI
             if (!badges.TryGetValue(uid, out var badge)) return;
             if (badge != null) UnityEngine.Object.Destroy(badge);
             badges.Remove(uid);
-        }
-
-        // One cell, on the first cell the module covers in reading order (the game has already turned the shape)
-        private static void Place(GameObject badge, GameItemElement element)
-        {
-            var grid = UISettings.current.gridSize;
-            var shape = element.modifiedShape;
-            var (x, y) = FirstCell(shape);
-            var rect = (RectTransform)badge.transform;
-            rect.anchoredPosition = new Vector2(x * grid, -y * grid);
-            rect.sizeDelta = new Vector2(grid, grid);
-            badge.transform.SetAsLastSibling();
+            drawnFor.Remove(uid);
         }
 
         private static (int X, int Y) FirstCell(GridShape shape)
@@ -102,27 +97,31 @@ namespace MachineGridPlanner.Mod.UI
             return (0, 0);
         }
 
-        private GameObject MakeBadge(RectTransform parent, string label)
+        /* A light see-through tint on every cell the module covers, so its whole shape stands out and the module stays visible, and a
+         * small number tag in the corner of its first cell. Laid out from the item's top-left corner, where the game puts `middle`
+         */
+        private GameObject MakeBadge(RectTransform parent, string label, GridShape shape, int grid)
         {
-            var badge = new GameObject("machine_grid_planner_badge", typeof(RectTransform));
-            badge.transform.SetParent(parent, false);
-            var rect = (RectTransform)badge.transform;
-            rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
-            rect.pivot = new Vector2(0, 1);
-            var background = badge.AddComponent<Image>();
-            background.color = new Color(Palette.Mint.r, Palette.Mint.g, Palette.Mint.b, 0.92f);
-            background.raycastTarget = false;
-            var outline = badge.AddComponent<Outline>();
+            var badge = NewChild(parent, "machine_grid_planner_badge", 0, 0, shape.width * grid, shape.height * grid);
+            var tint = new Color(Palette.Mint.r, Palette.Mint.g, Palette.Mint.b, 0.35f);
+            for (var y = 0; y < shape.height; y++)
+                for (var x = 0; x < shape.width; x++)
+                    if (shape.GetLocal(x, y) != 0)
+                        AddImage(NewChild(badge.transform, "cell", x * grid, y * grid, grid, grid), tint);
+
+            var (fx, fy) = FirstCell(shape);
+            var size = Mathf.Max(8, Mathf.RoundToInt(grid * 0.55f));
+            var tag = NewChild(badge.transform, "tag", fx * grid, fy * grid, size, size * 0.8f);
+            AddImage(tag, new Color(Palette.Mint.r, Palette.Mint.g, Palette.Mint.b, 0.95f));
+            var outline = tag.AddComponent<Outline>();
             outline.effectColor = Ink;
             outline.effectDistance = new Vector2(1, -1);
-
-            var textObject = new GameObject("label", typeof(RectTransform));
-            textObject.transform.SetParent(badge.transform, false);
+            var textObject = NewChild(tag.transform, "label", 0, 0, 0, 0);
             var textRect = (RectTransform)textObject.transform;
             textRect.anchorMin = Vector2.zero;
             textRect.anchorMax = Vector2.one;
-            textRect.offsetMin = new Vector2(1, 1);
-            textRect.offsetMax = new Vector2(-1, -1);
+            textRect.offsetMin = Vector2.zero;
+            textRect.offsetMax = Vector2.zero;
             var text = textObject.AddComponent<TextMeshProUGUI>();
             if (font != null) text.font = font;
             text.text = label;
@@ -131,10 +130,31 @@ namespace MachineGridPlanner.Mod.UI
             text.alignment = TextAlignmentOptions.Center;
             text.enableWordWrapping = false;
             text.enableAutoSizing = true;
-            text.fontSizeMin = 6;
-            text.fontSizeMax = 18;
+            text.fontSizeMin = 4;
+            text.fontSizeMax = 14;
+            text.margin = new Vector4(1, 0, 1, 0);
             text.raycastTarget = false;
             return badge;
+        }
+
+        // A rect anchored at its parent's top-left corner, `x` right and `y` down from it
+        private static GameObject NewChild(Transform parent, string name, float x, float y, float width, float height)
+        {
+            var child = new GameObject(name, typeof(RectTransform));
+            child.transform.SetParent(parent, false);
+            var rect = (RectTransform)child.transform;
+            rect.anchorMin = rect.anchorMax = new Vector2(0, 1);
+            rect.pivot = new Vector2(0, 1);
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(width, height);
+            return child;
+        }
+
+        private static void AddImage(GameObject target, Color color)
+        {
+            var image = target.AddComponent<Image>();
+            image.color = color;
+            image.raycastTarget = false;
         }
     }
 }

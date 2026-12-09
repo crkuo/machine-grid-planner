@@ -102,7 +102,7 @@ The planner only shows the layout; you move the modules in yourself. The small b
 3. Move the modules in as usual. Clicks pass through the board to the game underneath.
 4. Use **Opacity** to make the board more or less see-through. The same button brings the full window back.
 
-**Finding the modules.** Once a search has finished, every module the layout takes from storage, your backpack or another machine carries its board number (such as #3) in a mint badge on its first cell, in the game's own storage and backpack windows. The badge disappears when you put that module into a machine. Badges are cleared when you close the planner or change its inputs.
+**Finding the modules.** Once a search has finished, every module the layout takes from storage, your backpack or another machine is tinted mint, with its board number (such as #3) in a small tag on its first cell, in the game's own storage and backpack windows. The badge disappears when you put that module into a machine. Badges are cleared when you close the planner or change its inputs.
 
 ## Messages you may see
 
