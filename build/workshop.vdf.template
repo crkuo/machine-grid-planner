@@ -13,10 +13,12 @@
 [*]Hover a module and click the mouse wheel (or press M) to put it on your shortlist or take it off. Box-select several items and click the wheel to add them all.
 [*]Hover a machine, or the title bar of its window, and click the wheel to open the planner.
 [*]Choose how each stat counts (Auto, Target or Off), then press Optimize.
+[*]Press Require on a shortlisted module to make the planner fit it in.
+[*]After a search, the modules to fetch carry their board number (#3…) in your storage, and each stat is also shown in the machine's own units (growth a day, water, energy…).
 [*]Shrink the window to a see-through board, lay it over the machine, and place the modules by hand.
 [/list]
 
-[b]Display only.[/b] The mod never moves your items. The shortlist is saved with your save slot when you sleep. One switch lets the planner leave modules in other machines alone.
+[b]Display only.[/b] The mod never moves your items. The shortlist is saved with your save slot when you sleep. A switch next to the filters lets the planner leave modules in other machines alone.
 
 English and Chinese, following the game's language. Needs no special permissions.
 
