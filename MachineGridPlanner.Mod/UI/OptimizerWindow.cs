@@ -320,19 +320,19 @@ namespace MachineGridPlanner.Mod.UI
             b.BeginRow(4);
             Tab(b, Loc.T("tab_bag", bag?.Entries.Count ?? 0), showBag, () => { showBag = true; Rebuild(); });
             Tab(b, Loc.T("tab_machine", pool.Candidates.Count(c => c.StartCells != null)), !showBag, () => { showBag = false; Rebuild(); });
-            // Beside the tabs, as it decides which shortlist rows there are: off, the ones in other machines are left out of the list
-            if (bag != null && bag.Entries.Count > 0)
-            {
-                b.AddFlexibleSpace();
-                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", CountInOtherMachines(bag)), UseOtherMachines,
-                    () => SetUseOtherMachines(!UseOtherMachines));
-            }
             b.End();
             b.AddLabel(bag == null
                 ? Loc.T("bag_not_loaded")
                 : Loc.T("bag_hint"), "bagHint");
             b.BeginRow(4);
             foreach (var (f, name) in Filters) Tab(b, name, filter == f, () => { filter = f; Rebuild(); });
+            // With the filters, as it too decides which shortlist rows there are: off, the ones in other machines are left out of the list
+            if (bag != null && bag.Entries.Count > 0)
+            {
+                b.AddFlexibleSpace();
+                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", CountInOtherMachines(bag)), UseOtherMachines,
+                    () => SetUseOtherMachines(!UseOtherMachines));
+            }
             b.End();
             icons.Clear();
             b.BeginScroll(430);
@@ -342,7 +342,8 @@ namespace MachineGridPlanner.Mod.UI
 
             b.End();
 
-            // Bottom: status and controls
+            // Bottom: status and controls, kept at the bottom of the window however tall the columns above are
+            b.AddFlexibleSpace();
             b.BeginRow(10);
             b.AddLabel("", "status");
             b.AddProgressBar(0f, "stall");
