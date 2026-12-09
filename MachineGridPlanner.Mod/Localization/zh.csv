@@ -87,7 +87,6 @@ why_stuck,卡在其他機器裡，拿不出來
 why_not_module,已經不是模組
 why_not_fit,不能放進這台機器
 why_reopen,請重新開啟視窗
-why_other_machines_off,在{0}，不使用其他機器的模組
 locked_here,鎖定在這台機器
 in_other,在另一台 {0}
 in_place,在 {0}

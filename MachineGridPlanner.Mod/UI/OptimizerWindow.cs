@@ -310,15 +310,7 @@ namespace MachineGridPlanner.Mod.UI
             b.End();
             LayoutGridView.Build(b);
             BuildComparison(b);
-            if (bag != null && bag.Entries.Count > 0)
-            {
-                b.BeginRow(4);
-                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", CountInOtherMachines(bag)), UseOtherMachines,
-                    () => SetUseOtherMachines(!UseOtherMachines));
-                b.End();
-            }
-            // Under the switch, so the switch sits as close to the table as its rows sit to each other. One label for both lines: two
-            // labels would each take a full row's height
+            // One label for both lines: two labels would each take a full row's height
             if (HasUnits) b.AddLabel("", "units");
             b.AddLabel("", "targets");
             b.End();
@@ -328,6 +320,13 @@ namespace MachineGridPlanner.Mod.UI
             b.BeginRow(4);
             Tab(b, Loc.T("tab_bag", bag?.Entries.Count ?? 0), showBag, () => { showBag = true; Rebuild(); });
             Tab(b, Loc.T("tab_machine", pool.Candidates.Count(c => c.StartCells != null)), !showBag, () => { showBag = false; Rebuild(); });
+            // Beside the tabs, as it decides which shortlist rows there are: off, the ones in other machines are left out of the list
+            if (bag != null && bag.Entries.Count > 0)
+            {
+                b.AddFlexibleSpace();
+                Tab(b, Loc.T(UseOtherMachines ? "other_machines_on" : "other_machines_off", CountInOtherMachines(bag)), UseOtherMachines,
+                    () => SetUseOtherMachines(!UseOtherMachines));
+            }
             b.End();
             b.AddLabel(bag == null
                 ? Loc.T("bag_not_loaded")
@@ -692,7 +691,10 @@ namespace MachineGridPlanner.Mod.UI
             IEnumerable<ModuleRow> rows;
             if (showBag)
             {
-                rows = (bag?.Entries ?? (IReadOnlyList<BagEntry>)Array.Empty<BagEntry>()).Select(entry =>
+                var here = HereUids();
+                rows = (bag?.Entries ?? (IReadOnlyList<BagEntry>)Array.Empty<BagEntry>())
+                    .Where(entry => UseOtherMachines || here.Contains(entry.Uid) || !CandidatePool.IsInAnotherMachine(currentItem(entry.Uid)))
+                    .Select(entry =>
                 {
                     var index = IndexOf(c => c.BagNumber == entry.Number);
                     var why = index >= 0 ? null : WhyNotACandidate(entry);
@@ -752,7 +754,7 @@ namespace MachineGridPlanner.Mod.UI
         // Shortlisted modules that sit in another machine and could come here (stuck ones never can)
         private int CountInOtherMachines(Bag bag)
         {
-            var here = new HashSet<long>(pool.Candidates.Where(c => c.StartCells != null && c.Uid.HasValue).Select(c => c.Uid!.Value));
+            var here = HereUids();
             return bag.Entries.Count(e =>
             {
                 var current = currentItem(e.Uid);
@@ -760,12 +762,15 @@ namespace MachineGridPlanner.Mod.UI
             });
         }
 
+        // The modules in this machine's bay
+        private HashSet<long> HereUids() =>
+            new HashSet<long>(pool.Candidates.Where(c => c.StartCells != null && c.Uid.HasValue).Select(c => c.Uid!.Value));
+
         // The same tests CandidatePool.Build makes, in words
         private string WhyNotACandidate(BagEntry entry)
         {
             var current = currentItem(entry.Uid);
             if (current != null && current.StuckInMachine) return Loc.T("why_stuck");
-            if (!UseOtherMachines && CandidatePool.IsInAnotherMachine(current)) return Loc.T("why_other_machines_off", LastPart(current!.LocationPath));
             var module = decoder.Decode(current?.Item ?? entry.Snapshot, stuck: false);
             if (module == null) return Loc.T("why_not_module");
             if (!rules.Fits(module, machine.Name)) return Loc.T("why_not_fit");

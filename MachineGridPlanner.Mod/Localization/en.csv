@@ -87,7 +87,6 @@ why_stuck,Stuck in another machine
 why_not_module,No longer a module
 why_not_fit,Can't go in this machine
 why_reopen,Reopen the window
-why_other_machines_off,In {0} · other machines not used
 locked_here,Locked in this machine
 in_other,In another {0}
 in_place,In {0}
