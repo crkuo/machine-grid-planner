@@ -319,6 +319,11 @@ namespace MachineGridPlanner.Mod.UI
             }
             // Under the switch, so the switch sits as close to the table as its rows sit to each other
             b.AddLabel("", "targets");
+            if (IsHydroponic)
+            {
+                b.AddLabel("", "units");
+                if (machine.Seed != null) b.AddLabel("", "seedUnits");
+            }
             b.End();
 
             // Right: the Bag and the machine's own modules
@@ -584,9 +589,27 @@ namespace MachineGridPlanner.Mod.UI
                 window!.Get("now" + row.Stat).SetText(row.CurrentText);
                 window.Get("after" + row.Stat).SetText(row.BestText).SetTextColor(row.Best > row.Current ? Palette.Mint : Palette.Text);
             }
+            if (IsHydroponic) ShowHydroponic(ResultPresenter.Hydroponic(currentStats, shownStats, machine.Seed));
             var targets = ResultPresenter.Targets(shownStats, settings);
             window!.Get("targets").SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
                 Loc.T("target_line", t.Met ? Loc.T("target_met") : Loc.T("target_unmet"), StatNames[t.Stat], t.Target.ToString(CultureInfo.InvariantCulture)))));
+        }
+
+        private bool IsHydroponic => rules.TypeOf(machine.Name) == HydroponicUnits.MachineType;
+
+        // The stats in the Hydroponic System's own units, now and with the layout shown, and what a cycle of its seed takes and gives
+        private void ShowHydroponic(HydroponicReadout readout)
+        {
+            window!.Get("units").SetText(Loc.T("hydroponic_units", Change(readout.Growth), Change(readout.HarvestPercent), Change(readout.Energy)));
+            if (readout.Seed != null)
+                window.Get("seedUnits").SetText(Loc.T("hydroponic_seed", readout.Seed.Name, Change(readout.Days!), Change(readout.Harvest!)));
+        }
+
+        // "8" when the layout shown changes nothing, "8 → 10" when it does; a cycle that never ends reads as such
+        private static string Change(UnitChange change)
+        {
+            string Text(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? Loc.T("never");
+            return change.Now == change.After ? Text(change.Now) : Text(change.Now) + " → " + Text(change.After);
         }
 
         private void ShowLive(SearchProgress progress)

@@ -7,9 +7,10 @@ namespace MachineGridPlanner.Core.Snapshots
     public sealed class MachineSnapshot
     {
         public MachineSnapshot(string name, string locationPath, int? upgradeStage, IReadOnlyList<PlacedSnapshot> modules,
-            IReadOnlyList<int>? blockedCells = null)
+            IReadOnlyList<int>? blockedCells = null, SeedSnapshot? seed = null)
         {
             BlockedCells = blockedCells;
+            Seed = seed;
             Name = name ?? throw new ArgumentNullException(nameof(name));
             LocationPath = locationPath ?? throw new ArgumentNullException(nameof(locationPath));
             UpgradeStage = upgradeStage;
@@ -25,6 +26,8 @@ namespace MachineGridPlanner.Core.Snapshots
          * implies: the stage tag can be missing (a furnace in the player's save has none) while the bay is what the player sees
          */
         public IReadOnlyList<int>? BlockedCells { get; }
+        // The seed in a Hydroponic System, when it has one
+        public SeedSnapshot? Seed { get; }
     }
 
     // An item in the bay and the cells it covers (row-major, 7 a row)

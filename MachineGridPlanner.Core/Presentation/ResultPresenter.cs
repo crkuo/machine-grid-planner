@@ -1,10 +1,14 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using MachineGridPlanner.Core.Boards;
+using MachineGridPlanner.Core.Modules;
+using MachineGridPlanner.Core.Rules;
 using MachineGridPlanner.Core.Scoring;
 using MachineGridPlanner.Core.Search;
 using MachineGridPlanner.Core.Shapes;
+using MachineGridPlanner.Core.Snapshots;
 
 namespace MachineGridPlanner.Core.Presentation
 {
@@ -38,6 +42,20 @@ namespace MachineGridPlanner.Core.Presentation
                 var target = settings.Targets[s]!.Value;
                 return new TargetResult(s, target, value, value >= target);
             }).ToList();
+
+        // A Hydroponic System's stats in its own units, now and with the best layout; with a seed, what a cycle of it takes and gives
+        public static HydroponicReadout Hydroponic(BoardStats current, BoardStats best, SeedSnapshot? seed)
+        {
+            UnitChange Change(Func<Stats, int?> unit) => new UnitChange(unit(current.Totals), unit(best.Totals));
+            var growth = Change(t => HydroponicUnits.GrowthPerDay(t.Performance));
+            return new HydroponicReadout(growth,
+                Change(t => HydroponicUnits.HarvestPercent(t.Quality)),
+                Change(t => HydroponicUnits.EnergyPerDay(t.Efficiency)),
+                seed,
+                seed == null ? null : new UnitChange(HydroponicUnits.DaysToGrow(seed.RequiredProgress, growth.Now!.Value),
+                    HydroponicUnits.DaysToGrow(seed.RequiredProgress, growth.After!.Value)),
+                seed == null ? null : Change(t => HydroponicUnits.HarvestCount(seed.BaseHarvest, t.Quality)));
+        }
 
         // Each module on the board, in reading order of its top-left cell
         public static IReadOnlyList<PlacementRow> Placements(Board board, IReadOnlyList<Candidate> candidates)
@@ -120,5 +138,42 @@ namespace MachineGridPlanner.Core.Presentation
         public string Position => $"({X},{Y})";
         // Index into ModuleShapes.Orientations(shape), the website's numbering
         public int Orientation { get; }
+    }
+
+    // One value in a machine's own units, with the current layout and with the best one; null where there is none (a cycle that never ends)
+    public sealed class UnitChange
+    {
+        public UnitChange(int? now, int? after)
+        {
+            Now = now;
+            After = after;
+        }
+
+        public int? Now { get; }
+        public int? After { get; }
+    }
+
+    public sealed class HydroponicReadout
+    {
+        public HydroponicReadout(UnitChange growth, UnitChange harvestPercent, UnitChange energy, SeedSnapshot? seed, UnitChange? days, UnitChange? harvest)
+        {
+            Growth = growth;
+            HarvestPercent = harvestPercent;
+            Energy = energy;
+            Seed = seed;
+            Days = days;
+            Harvest = harvest;
+        }
+
+        // Progress a day
+        public UnitChange Growth { get; }
+        // The harvest as a percent of the seed's own
+        public UnitChange HarvestPercent { get; }
+        // Energy a day
+        public UnitChange Energy { get; }
+        public SeedSnapshot? Seed { get; }
+        // Days a cycle of the seed takes, and what it gives; null without a seed
+        public UnitChange? Days { get; }
+        public UnitChange? Harvest { get; }
     }
 }

@@ -59,6 +59,9 @@ col_priority,優先
 target_met,已達成
 target_unmet,未達成
 target_line,{0}：{1} ≥ {2}%
+hydroponic_units,生長 {0} /天 · 收成 {1}% · 耗能 {2} /天
+hydroponic_seed,{0}：一輪 {1} 天 · 收成 {2} 個
+never,不會長成
 target_needs_number,目標要填數字（{0}）
 status_searching,搜尋中：已評估 {0} 個版面 · 背景 {1} 組搜尋
 status_done,已完成：評估 {0} 個版面

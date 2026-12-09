@@ -6,6 +6,7 @@ using MachineGridPlanner.Core.Presentation;
 using MachineGridPlanner.Core.Scoring;
 using MachineGridPlanner.Core.Search;
 using MachineGridPlanner.Core.Shapes;
+using MachineGridPlanner.Core.Snapshots;
 using MachineGridPlanner.Core.Tests.Support;
 using Xunit;
 
@@ -24,6 +25,37 @@ namespace MachineGridPlanner.Core.Tests.Presentation
         [InlineData(-0.5, "0%")]
         [InlineData(250, "+250%")]
         public void FormatsStatsLikeTheWebsite(double value, string text) => Assert.Equal(text, ResultPresenter.FormatStat(value));
+
+        // A Hydroponic System's stats in its own units: no modules against +50% / +51% / +25%, growing a 40-progress seed of 3
+        [Fact]
+        public void ShowsAHydroponicSystemInItsOwnUnits()
+        {
+            var seed = new SeedSnapshot("Nutrifruit Seed", requiredProgress: 40, baseHarvest: 3);
+            var readout = ResultPresenter.Hydroponic(StatsOf(0, 0, 0), StatsOf(50, 51, 25), seed);
+            Assert.Equal((8, 10), (readout.Growth.Now, readout.Growth.After));
+            Assert.Equal((100, 125), (readout.HarvestPercent.Now, readout.HarvestPercent.After));
+            Assert.Equal((8, 6), (readout.Energy.Now, readout.Energy.After));
+            Assert.Same(seed, readout.Seed);
+            Assert.Equal((5, 4), (readout.Days!.Now, readout.Days.After));
+            Assert.Equal((3, 4), (readout.Harvest!.Now, readout.Harvest.After));
+        }
+
+        [Fact]
+        public void HasNoCycleWithoutASeed()
+        {
+            var readout = ResultPresenter.Hydroponic(StatsOf(0, 0, 0), StatsOf(50, 51, 25), seed: null);
+            Assert.Equal((8, 10), (readout.Growth.Now, readout.Growth.After));
+            Assert.Null(readout.Days);
+            Assert.Null(readout.Harvest);
+        }
+
+        // A machine set back so far it makes no progress never finishes its seed
+        [Fact]
+        public void ACycleWithoutGrowthNeverEnds()
+        {
+            var readout = ResultPresenter.Hydroponic(StatsOf(-400, 0, 0), StatsOf(0, 0, 0), new SeedSnapshot("Seed", 40, 1));
+            Assert.Equal((null, 5), (readout.Days!.Now, readout.Days.After));
+        }
 
         [Fact]
         public void ComparesTheThreeStatsInPriorityOrder()

@@ -42,7 +42,16 @@ namespace MachineGridPlanner.Mod.Game
             var placed = new List<PlacedSnapshot>();
             foreach (var child in bay.childItems)
                 placed.Add(new PlacedSnapshot(ReadItem(child), CellsOf(child.modifiedShape)));
-            return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed, BlockedCells(bay));
+            return new MachineSnapshot(MachineName(machine), PathIncluding(machine), UpgradeStage(machine), placed, BlockedCells(bay), Seed(machine));
+        }
+
+        // The seed in a Hydroponic System's seed slot (MachineHydroponic.GetInputSlot, with its cast checked); null for any other machine
+        private static SeedSnapshot? Seed(GameItem machine)
+        {
+            if (!machine.IsTag(MachineHydroponic.HYDROPONIC_MACHINE_TAG)) return null;
+            var seed = (MachineHelper.GetBodyStorage(machine, 3) as GameSlotInventory)?.childItem;
+            if (seed == null) return null;
+            return new SeedSnapshot(DisplayName(seed), HydroponicHelper.GetRequiredProgress(seed), HydroponicHelper.GetBaseHarvestQuantity(seed));
         }
 
         public bool HasModuleBay(GameItem item) => ModuleBay(item) != null;

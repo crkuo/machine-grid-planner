@@ -59,6 +59,9 @@ col_priority,Rank
 target_met,Met
 target_unmet,Not met
 target_line,{0}: {1} >= {2}%
+hydroponic_units,Growth {0} /day · Harvest {1}% · Energy {2} /day
+hydroponic_seed,{0}: {1} days a cycle · harvest {2}
+never,never
 target_needs_number,The target must be a number ({0})
 status_searching,Searching: {0} layouts checked · {1} searches in the background
 status_done,Done: {0} layouts checked
