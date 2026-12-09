@@ -36,8 +36,8 @@ note_click_lock,Click a module to lock it
 tab_bag,Shortlist ({0})
 tab_machine,In this machine ({0})
 bag_hint,Wheel-click a module to shortlist it · saved when you sleep
-other_machines_on,Modules in other machines ({0}): used
-other_machines_off,Modules in other machines ({0}): not used
+other_machines_on,Other machines ({0}): used
+other_machines_off,Other machines ({0}): unused
 button_start,Optimize
 button_restart,Restart
 button_stop,Stop
@@ -72,7 +72,7 @@ unit_bargain,Bargain chance {0}%
 unit_distill,Distillate {0}%
 unit_appeal,Appeal {0}%
 unit_energy,Energy {0} /day
-hydroponic_seed,{0}: {1} days a cycle · harvest {2}
+hydroponic_seed,{0}: {1} d a cycle · harvest {2}
 never,never
 target_needs_number,The target must be a number ({0})
 status_searching,Searching: {0} layouts checked · {1} searches in the background

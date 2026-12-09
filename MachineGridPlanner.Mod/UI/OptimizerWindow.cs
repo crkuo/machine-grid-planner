@@ -601,7 +601,9 @@ namespace MachineGridPlanner.Mod.UI
         {
             var text = string.Join(" · ", readout.Rows.Select(row => Loc.T("unit_" + row.Key, Change(row))));
             if (readout.Seed != null) text += "\n" + Loc.T("hydroponic_seed", readout.Seed.Name, Change(readout.Days!), Change(readout.Harvest!));
-            window!.Get("units").SetText(text);
+            var units = window!.Get("units").SetText(text);
+            // Set after the window's font pass, and a seed's name can be in the language the save was played in
+            FontFallback.Apply(units.root);
         }
 
         // "8" when the layout shown changes nothing, "8 → 10" when it does; a cycle that never ends reads as such

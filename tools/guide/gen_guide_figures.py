@@ -230,7 +230,7 @@ def controls(out):
 
 def planner_window(out):
     fig = Figure()
-    X, Y, W, H = 50, 30, 1100, 720
+    X, Y, W, H = 50, 30, 1280, 720
     fig.window(X, Y, W, H, "Machine Grid Planner · Furnace")
     fig.text(X + 14, Y + 42, 700, 24, "Hyper-tech Storage > Furnace · upgrade level 2 · 9 candidate modules", 14, DIM)
     fig.tab(X + 14, Y + 74, 100, 30, "Optimized", True)
@@ -263,8 +263,9 @@ def planner_window(out):
     for label, dx, w in [("All", 0, 44), ("Performance", 50, 110), ("Quality", 166, 76), ("Efficiency", 248, 92),
                          ("Special", 346, 76), ("Placed", 428, 70)]:
         fig.tab(rx + dx, Y + 144, w, 28, label, label == "All", 13)
+    fig.tab(rx + 526, Y + 144, 210, 28, "Other machines (1): used", True, 13)
     ly = Y + 182
-    fig.rect(rx, ly, 586, 372, PANEL, EDGE)
+    fig.rect(rx, ly, 736, 372, PANEL, EDGE)
     items = [("#1", "Performance Module", "In Storage", "+16 / 0 / 0", "red", [(0, 0), (1, 0), (2, 0), (1, 1)], False),
              ("#2", "Refining Module", "In Storage", "-10 / +31 / -18", "yellow", [(0, 0), (1, 0), (1, 1), (1, 2)],
               False),
@@ -274,21 +275,22 @@ def planner_window(out):
               [(0, 0), (1, 0), (2, 0), (1, 1)], True)]
     for k, (num, name, where, stats, color, shape, warn) in enumerate(items):
         iy = ly + 6 + k * 65
-        fig.rect(rx + 6, iy, 562, 60, ROW, EDGE)
+        fig.rect(rx + 6, iy, 712, 60, ROW, EDGE)
         fig.icon(rx + 18, iy + 17, shape, color, 9)
         fig.text(rx + 60, iy + 15, 40, 30, num, 15)
         fig.text(rx + 110, iy + 5, 220, 26, name, 15)
         fig.text(rx + 110, iy + 31, 220, 22, where, 12, WARN if warn else DIM)
         fig.text(rx + 290, iy + 15, 120, 30, stats, 14)
         if not warn:
-            fig.button(rx + 384, iy + 14, 84, 32, "Require", 13)
-        fig.button(rx + 474, iy + 14, 84, 32, "Remove", 13)
-    fig.rect(rx + 572, ly + 6, 8, 120, "#C9C4C0", rounded=4)
+            fig.button(rx + 534, iy + 14, 84, 32, "Require", 13)
+        fig.button(rx + 624, iy + 14, 84, 32, "Remove", 13)
+    fig.rect(rx + 722, ly + 6, 8, 120, "#C9C4C0", rounded=4)
 
-    fig.tab(X + 14, ty + 140, 330, 28, "Modules in other machines (1): used", True, 13)
+    # The stats in the machine's own units: a Furnace has only its energy (8 - 8 x E / 100)
+    fig.text(X + 14, ty + 140, 460, 28, "Energy 11 → 8 /day", 14)
     sy = Y + 630
     fig.text(X + 14, sy, 480, 26, "Searching: 48,210 layouts checked · 3 searches in the background", 13)
-    fig.rect(X + 500, sy + 4, 586, 16, LOCKED, EDGE)
+    fig.rect(X + 500, sy + 4, 736, 16, LOCKED, EDGE)
     fig.rect(X + 502, sy + 6, 360, 12, MINT)
     fig.text(X + 500, sy + 22, 300, 20, "Stops by itself when this bar fills", 11, DIM)
     fig.button(X + 14, Y + 670, 110, 34, "Restart", 14)
@@ -302,7 +304,7 @@ def planner_window(out):
     fig.badge(X - 40, by + 2 * cell + 16, 4)
     fig.badge(X - 40, ty + 60, 5)
     fig.badge(rx + 300, Y + 76, 6)
-    fig.badge(rx + 504, Y + 144, 7)
+    fig.badge(rx + 744, Y + 144, 7)
     fig.badge(X + W + 12, ly + 24, 8)
     fig.badge(X + W + 12, ly + 6 + 4 * 65 + 14, 9)
     fig.badge(X + W + 12, sy, 10)
