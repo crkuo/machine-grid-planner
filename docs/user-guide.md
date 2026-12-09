@@ -75,7 +75,23 @@ The shortlist is your list of modules the planner may use, on top of the ones al
 
    Under the table, the **Modules in other machines** switch decides whether the planner may take shortlisted modules out of other machines (see [Your shortlist](#your-shortlist)).
 
-   **Hydroponic System.** Below that, the stats are also shown in the machine's own units, now and with the layout shown, for example *Growth 8 → 10 /day · Harvest 100 → 125% · Energy 8 → 6 /day*. Growth goes up 1 a day for every full 25% Performance, the harvest by 1% for every 2% Quality, and energy use goes down 1 a day for every full 12.5% Efficiency (never below 1). With a seed in the machine, a second line shows how many days one cycle of it takes and how many it harvests, for example *Nutrifruit Seed: 5 → 4 days a cycle · harvest 3 → 4*. The seed is read when you open the window.
+   **In the machine's own units.** Below that, the stats are also shown in units the game uses, now and with the layout shown, for example *Growth 8 → 10 /day · Harvest 100 → 125% · Energy 8 → 6 /day*:
+
+   | Machine | Shown |
+   |---|---|
+   | Every machine | Energy a day. It drops by its share of Efficiency and never goes below 1. On the AgeWell and the Deal Maker, Performance lowers it too |
+   | Water Purifier | Contaminants cleaned a night from a full 6 L jug of near-clean water (dirty water goes up to 20 times faster) |
+   | Moisture Farm | Water a day for one farm (farms running the same night share the air) |
+   | Mirage Projector | Appeal: 100% + Quality / 2 + Performance / 4 |
+   | Cryptographic Desequencer, DNA Manipulator, 3D Printer | Progress a day |
+   | Hydroponic System | Growth a day and the harvest in percent |
+   | DNA Manipulator | Success chance added (Quality / 2) |
+   | 3D Printer | Print quality added (Quality / 4) |
+   | Deal Maker | Bargain chance: 10% + Quality / 10 |
+   | Evaporator | Liquid evaporated a day, and the share that goes to the distillate (0–100%) |
+   | Alarm System | Chance to stop a theft |
+
+   On a Hydroponic System with a seed, a second line shows how many days one cycle of it takes and how many it harvests, for example *Nutrifruit Seed: 5 → 4 days a cycle · harvest 3 → 4*. The seed is read when you open the window.
 6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now.
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**). Special modules are the ones only certain machines take, such as the Furnace's Junk Processing and Blast modules, the Alarm Transmitter, and the Hydroponic, DNA Manipulator, 3D Printer and Evaporator modules. One already in a machine stays in it; a shortlisted one is used when you open a machine that takes it.
 8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist; **Require** makes the planner use it (see [Your shortlist](#your-shortlist)). In the **In this machine** tab, the button is **Lock** or **Unlock**.

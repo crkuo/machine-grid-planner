@@ -319,7 +319,7 @@ namespace MachineGridPlanner.Mod.UI
             }
             // Under the switch, so the switch sits as close to the table as its rows sit to each other. One label for both lines: two
             // labels would each take a full row's height
-            if (IsHydroponic) b.AddLabel("", "units");
+            if (HasUnits) b.AddLabel("", "units");
             b.AddLabel("", "targets");
             b.End();
 
@@ -586,28 +586,34 @@ namespace MachineGridPlanner.Mod.UI
                 window!.Get("now" + row.Stat).SetText(row.CurrentText);
                 window.Get("after" + row.Stat).SetText(row.BestText).SetTextColor(row.Best > row.Current ? Palette.Mint : Palette.Text);
             }
-            if (IsHydroponic) ShowHydroponic(ResultPresenter.Hydroponic(currentStats, shownStats, machine.Seed));
+            if (HasUnits) ShowUnits(ResultPresenter.Units(MachineType, currentStats, shownStats, machine.Seed));
             var targets = ResultPresenter.Targets(shownStats, settings);
             // Hidden rather than left empty, so it takes no room when no stat is on Target
             window!.Get("targets").SetVisible(targets.Count > 0).SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
                 Loc.T("target_line", t.Met ? Loc.T("target_met") : Loc.T("target_unmet"), StatNames[t.Stat], t.Target.ToString(CultureInfo.InvariantCulture)))));
         }
 
-        private bool IsHydroponic => rules.TypeOf(machine.Name) == HydroponicUnits.MachineType;
+        private string? MachineType => rules.TypeOf(machine.Name);
+        private bool HasUnits => MachineUnits.Read(MachineType, default).Count > 0;
 
-        // The stats in the Hydroponic System's own units, now and with the layout shown, and what a cycle of its seed takes and gives
-        private void ShowHydroponic(HydroponicReadout readout)
+        // The stats in the machine's own units, now and with the layout shown; for a Hydroponic System, what a cycle of its seed takes and gives
+        private void ShowUnits(MachineReadout readout)
         {
-            var text = Loc.T("hydroponic_units", Change(readout.Growth), Change(readout.HarvestPercent), Change(readout.Energy));
+            var text = string.Join(" · ", readout.Rows.Select(row => Loc.T("unit_" + row.Key, Change(row))));
             if (readout.Seed != null) text += "\n" + Loc.T("hydroponic_seed", readout.Seed.Name, Change(readout.Days!), Change(readout.Harvest!));
             window!.Get("units").SetText(text);
         }
 
         // "8" when the layout shown changes nothing, "8 → 10" when it does; a cycle that never ends reads as such
-        private static string Change(UnitChange change)
+        private static string Change(UnitRow row) => Change(Number(row.Now, row), Number(row.After, row));
+        private static string Change(UnitChange change) => Change(Number(change.Now, null), Number(change.After, null));
+        private static string Change(string now, string after) => now == after ? now : now + " → " + after;
+
+        private static string Number(double? value, UnitRow? row)
         {
-            string Text(int? value) => value?.ToString(CultureInfo.InvariantCulture) ?? Loc.T("never");
-            return change.Now == change.After ? Text(change.Now) : Text(change.Now) + " → " + Text(change.After);
+            if (!value.HasValue) return Loc.T("never");
+            var text = value.Value.ToString("F" + (row?.Decimals ?? 0), CultureInfo.InvariantCulture);
+            return row != null && row.Signed && value.Value > 0 ? "+" + text : text;
         }
 
         private void ShowLive(SearchProgress progress)

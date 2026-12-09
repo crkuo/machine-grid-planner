@@ -19,19 +19,6 @@ namespace MachineGridPlanner.Core.Tests.Rules
         [InlineData(-26, 6)]
         public void GrowthPerDay(double performance, int growth) => Assert.Equal(growth, HydroponicUnits.GrowthPerDay(performance));
 
-        // 8 - 8E/100: one less a day per full 12.5%, never below 1
-        [Theory]
-        [InlineData(0, 8)]
-        [InlineData(12, 8)]
-        [InlineData(12.9, 8)]
-        [InlineData(13, 7)]
-        [InlineData(25, 6)]
-        [InlineData(87.5, 2)]
-        [InlineData(100, 1)]
-        [InlineData(150, 1)]
-        [InlineData(-13, 9)]
-        public void EnergyPerDay(double efficiency, int energy) => Assert.Equal(energy, HydroponicUnits.EnergyPerDay(efficiency));
-
         // The harvest grows by Q/2 percent, the half dropped toward zero
         [Theory]
         [InlineData(0, 100)]

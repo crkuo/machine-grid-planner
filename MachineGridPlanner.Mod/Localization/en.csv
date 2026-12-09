@@ -59,7 +59,19 @@ col_priority,Rank
 target_met,Met
 target_unmet,Not met
 target_line,{0}: {1} >= {2}%
-hydroponic_units,Growth {0} /day · Harvest {1}% · Energy {2} /day
+unit_work,Progress {0} /day
+unit_growth,Growth {0} /day
+unit_water,Water {0} ml/day
+unit_purify,Cleans {0} ml/night
+unit_evaporate,Evaporates {0} ml/day
+unit_theft,Stops theft {0}%
+unit_harvest,Harvest {0}%
+unit_success,Success chance {0}%
+unit_print,Print quality {0}
+unit_bargain,Bargain chance {0}%
+unit_distill,Distillate {0}%
+unit_appeal,Appeal {0}%
+unit_energy,Energy {0} /day
 hydroponic_seed,{0}: {1} days a cycle · harvest {2}
 never,never
 target_needs_number,The target must be a number ({0})

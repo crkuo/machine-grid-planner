@@ -43,18 +43,17 @@ namespace MachineGridPlanner.Core.Presentation
                 return new TargetResult(s, target, value, value >= target);
             }).ToList();
 
-        // A Hydroponic System's stats in its own units, now and with the best layout; with a seed, what a cycle of it takes and gives
-        public static HydroponicReadout Hydroponic(BoardStats current, BoardStats best, SeedSnapshot? seed)
+        // The machine's stats in its own units, now and with the best layout; for a Hydroponic System with a seed, what a cycle takes and gives
+        public static MachineReadout Units(string? machineType, BoardStats current, BoardStats best, SeedSnapshot? seed)
         {
-            UnitChange Change(Func<Stats, int?> unit) => new UnitChange(unit(current.Totals), unit(best.Totals));
-            var growth = Change(t => HydroponicUnits.GrowthPerDay(t.Performance));
-            return new HydroponicReadout(growth,
-                Change(t => HydroponicUnits.HarvestPercent(t.Quality)),
-                Change(t => HydroponicUnits.EnergyPerDay(t.Efficiency)),
-                seed,
-                seed == null ? null : new UnitChange(HydroponicUnits.DaysToGrow(seed.RequiredProgress, growth.Now!.Value),
-                    HydroponicUnits.DaysToGrow(seed.RequiredProgress, growth.After!.Value)),
-                seed == null ? null : Change(t => HydroponicUnits.HarvestCount(seed.BaseHarvest, t.Quality)));
+            var now = MachineUnits.Read(machineType, current.Totals);
+            var after = MachineUnits.Read(machineType, best.Totals);
+            var rows = now.Zip(after, (n, a) => new UnitRow(n.Key, n.Value, a.Value, n.Decimals, n.Signed)).ToList();
+            if (seed == null || machineType != HydroponicUnits.MachineType) return new MachineReadout(rows, null, null, null);
+            int growthNow = HydroponicUnits.GrowthPerDay(current.Totals.Performance), growthAfter = HydroponicUnits.GrowthPerDay(best.Totals.Performance);
+            return new MachineReadout(rows, seed,
+                new UnitChange(HydroponicUnits.DaysToGrow(seed.RequiredProgress, growthNow), HydroponicUnits.DaysToGrow(seed.RequiredProgress, growthAfter)),
+                new UnitChange(HydroponicUnits.HarvestCount(seed.BaseHarvest, current.Totals.Quality), HydroponicUnits.HarvestCount(seed.BaseHarvest, best.Totals.Quality)));
         }
 
         // Each module on the board, in reading order of its top-left cell
@@ -153,26 +152,40 @@ namespace MachineGridPlanner.Core.Presentation
         public int? After { get; }
     }
 
-    public sealed class HydroponicReadout
+    // A reading of the machine in its own units, now and with the best layout
+    public sealed class UnitRow
     {
-        public HydroponicReadout(UnitChange growth, UnitChange harvestPercent, UnitChange energy, SeedSnapshot? seed, UnitChange? days, UnitChange? harvest)
+        public UnitRow(string key, double? now, double? after, int decimals, bool signed)
         {
-            Growth = growth;
-            HarvestPercent = harvestPercent;
-            Energy = energy;
+            Key = key;
+            Now = now;
+            After = after;
+            Decimals = decimals;
+            Signed = signed;
+        }
+
+        // MachineUnits' key: what the reading is
+        public string Key { get; }
+        public double? Now { get; }
+        public double? After { get; }
+        public int Decimals { get; }
+        public bool Signed { get; }
+    }
+
+    public sealed class MachineReadout
+    {
+        public MachineReadout(IReadOnlyList<UnitRow> rows, SeedSnapshot? seed, UnitChange? days, UnitChange? harvest)
+        {
+            Rows = rows;
             Seed = seed;
             Days = days;
             Harvest = harvest;
         }
 
-        // Progress a day
-        public UnitChange Growth { get; }
-        // The harvest as a percent of the seed's own
-        public UnitChange HarvestPercent { get; }
-        // Energy a day
-        public UnitChange Energy { get; }
+        // In the machine's order: its Performance, Quality and Efficiency readings; none for a machine without units
+        public IReadOnlyList<UnitRow> Rows { get; }
+        // A Hydroponic System's seed, the days a cycle of it takes and what it gives; null otherwise
         public SeedSnapshot? Seed { get; }
-        // Days a cycle of the seed takes, and what it gives; null without a seed
         public UnitChange? Days { get; }
         public UnitChange? Harvest { get; }
     }
