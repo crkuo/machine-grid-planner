@@ -317,13 +317,10 @@ namespace MachineGridPlanner.Mod.UI
                     () => SetUseOtherMachines(!UseOtherMachines));
                 b.End();
             }
-            // Under the switch, so the switch sits as close to the table as its rows sit to each other
+            // Under the switch, so the switch sits as close to the table as its rows sit to each other. One label for both lines: two
+            // labels would each take a full row's height
+            if (IsHydroponic) b.AddLabel("", "units");
             b.AddLabel("", "targets");
-            if (IsHydroponic)
-            {
-                b.AddLabel("", "units");
-                if (machine.Seed != null) b.AddLabel("", "seedUnits");
-            }
             b.End();
 
             // Right: the Bag and the machine's own modules
@@ -591,7 +588,8 @@ namespace MachineGridPlanner.Mod.UI
             }
             if (IsHydroponic) ShowHydroponic(ResultPresenter.Hydroponic(currentStats, shownStats, machine.Seed));
             var targets = ResultPresenter.Targets(shownStats, settings);
-            window!.Get("targets").SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
+            // Hidden rather than left empty, so it takes no room when no stat is on Target
+            window!.Get("targets").SetVisible(targets.Count > 0).SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
                 Loc.T("target_line", t.Met ? Loc.T("target_met") : Loc.T("target_unmet"), StatNames[t.Stat], t.Target.ToString(CultureInfo.InvariantCulture)))));
         }
 
@@ -600,9 +598,9 @@ namespace MachineGridPlanner.Mod.UI
         // The stats in the Hydroponic System's own units, now and with the layout shown, and what a cycle of its seed takes and gives
         private void ShowHydroponic(HydroponicReadout readout)
         {
-            window!.Get("units").SetText(Loc.T("hydroponic_units", Change(readout.Growth), Change(readout.HarvestPercent), Change(readout.Energy)));
-            if (readout.Seed != null)
-                window.Get("seedUnits").SetText(Loc.T("hydroponic_seed", readout.Seed.Name, Change(readout.Days!), Change(readout.Harvest!)));
+            var text = Loc.T("hydroponic_units", Change(readout.Growth), Change(readout.HarvestPercent), Change(readout.Energy));
+            if (readout.Seed != null) text += "\n" + Loc.T("hydroponic_seed", readout.Seed.Name, Change(readout.Days!), Change(readout.Harvest!));
+            window!.Get("units").SetText(text);
         }
 
         // "8" when the layout shown changes nothing, "8 → 10" when it does; a cycle that never ends reads as such
