@@ -263,7 +263,7 @@ def planner_window(out):
     for label, dx, w in [("All", 0, 44), ("Performance", 50, 110), ("Quality", 166, 76), ("Efficiency", 248, 92),
                          ("Special", 346, 76), ("Placed", 428, 70)]:
         fig.tab(rx + dx, Y + 144, w, 28, label, label == "All", 13)
-    fig.tab(rx + 526, Y + 144, 210, 28, "Other machines (1): used", True, 13)
+    fig.tab(rx + 526, Y + 144, 210, 28, "From other machines (1): on", True, 13)
     ly = Y + 182
     fig.rect(rx, ly, 736, 372, PANEL, EDGE)
     items = [("#1", "Performance Module", "In Storage", "+16 / 0 / 0", "red", [(0, 0), (1, 0), (2, 0), (1, 1)], False),

@@ -36,8 +36,8 @@ note_click_lock,Click a module to lock it
 tab_bag,Shortlist ({0})
 tab_machine,In this machine ({0})
 bag_hint,Wheel-click a module to shortlist it · saved when you sleep
-other_machines_on,Other machines ({0}): used
-other_machines_off,Other machines ({0}): unused
+other_machines_on,From other machines ({0}): on
+other_machines_off,From other machines ({0}): off
 button_start,Optimize
 button_restart,Restart
 button_stop,Stop
