@@ -52,7 +52,7 @@ namespace MachineGridPlanner.Mod
             requiredRepo = new UidSetRepository(Id, UidSetRepository.Required);
             optimizer = new OptimizerWindow(Id, rules, decoder, new SettingsRepository(Id, rules), bags, new ModBackgroundRunner(Id),
                 () => bag, () => locks, () => lockRepo.Save(locks!), () => required, () => requiredRepo.Save(required!),
-                Endpoint, message => log.Log(message));
+                new StorageMarkers(() => reader.OwnedById()), Endpoint, message => log.Log(message));
             spareKey = (KeyCode)PlayerPrefs.GetInt(SpareKeyPref, (int)KeyCode.M);
             log.Log("Loaded");
         }

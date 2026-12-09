@@ -47,6 +47,8 @@ namespace MachineGridPlanner.Mod.UI
         private readonly Func<HashSet<long>?> currentLocks;
         private readonly Action saveLocks;
         private readonly Func<HashSet<long>?> currentRequired;
+        // The finished layout's numbers on the modules it takes from storage, the backpack or other machines
+        private readonly StorageMarkers markers;
         private readonly Action saveRequired;
         // Whether shortlisted modules sitting in other machines are candidates: one choice for every save, like the spare key
         private readonly string useOtherMachinesPref;
@@ -93,7 +95,7 @@ namespace MachineGridPlanner.Mod.UI
 
         public OptimizerWindow(string modId, MachineRules rules, ModuleDecoder decoder, SettingsRepository settingsRepo, BagRepository bagRepo,
             IBackgroundRunner runner, Func<Bag?> currentBag, Func<HashSet<long>?> currentLocks, Action saveLocks,
-            Func<HashSet<long>?> currentRequired, Action saveRequired, Action<string, Action> endpoint, Action<string> log)
+            Func<HashSet<long>?> currentRequired, Action saveRequired, StorageMarkers markers, Action<string, Action> endpoint, Action<string> log)
         {
             this.log = log;
             windowId = modId + ".optimizer";
@@ -106,6 +108,7 @@ namespace MachineGridPlanner.Mod.UI
             this.currentLocks = currentLocks;
             this.saveLocks = saveLocks;
             this.currentRequired = currentRequired;
+            this.markers = markers;
             this.saveRequired = saveRequired;
             useOtherMachinesPref = modId + ".use_other_machines";
             this.endpoint = endpoint;
@@ -138,6 +141,7 @@ namespace MachineGridPlanner.Mod.UI
         public void Tick()
         {
             if (IsOpen && Loc.Code != shownLanguage) Rebuild();
+            markers.Tick();
             if (search == null || !IsOpen || Time.unscaledTime < nextUpdate) return;
             nextUpdate = Time.unscaledTime + UpdateEvery;
             latest = search.Poll(NowMs());
@@ -147,6 +151,7 @@ namespace MachineGridPlanner.Mod.UI
             if (latest.Error != null) throw new InvalidOperationException("The search failed: " + latest.Error.Message, latest.Error);
             result = latest.Best != null ? latest : null;
             notice = result == null ? Loc.T("no_layout_found") : MissingRequiredNotice(result.Best!);
+            MarkModulesToFetch();
             Rebuild();
         }
 
@@ -203,6 +208,7 @@ namespace MachineGridPlanner.Mod.UI
         public void Close()
         {
             StopSearch();
+            markers.Clear();
             CustomUIManager.Instance?.CloseWindow(windowId);
             window = null;
         }
@@ -211,6 +217,7 @@ namespace MachineGridPlanner.Mod.UI
         {
             if (rebuilding) return;
             StopSearch();
+            markers.Clear();
             search = null;
             window = null;
         }
@@ -227,6 +234,22 @@ namespace MachineGridPlanner.Mod.UI
             Rebuild();
         }
 
+        // Numbers the finished layout's modules that are not in this machine yet, where the player keeps them
+        private void MarkModulesToFetch()
+        {
+            if (result?.Best == null) { markers.Clear(); return; }
+            var labels = new Dictionary<long, string>();
+            for (var c = 0; c < Board.CellCount; c++)
+            {
+                int i = result.Best[c];
+                if (i < 0) continue;
+                var candidate = pool.Candidates[i];
+                if (candidate.Uid.HasValue && candidate.StartCells == null) labels[candidate.Uid.Value] = candidate.Label;
+            }
+            markers.Show(labels, window?.frame.titleText.font);
+            log($"Marked {labels.Count} modules to fetch");
+        }
+
         private void StopSearch()
         {
             search?.Stop();
@@ -238,6 +261,7 @@ namespace MachineGridPlanner.Mod.UI
         {
             if (search != null) { search.Stop(); search = null; }
             result = null;
+            markers.Clear();
             latest = null;
             notice = why;
             var bag = currentBag() ?? new Bag(decoder);
