@@ -17,11 +17,26 @@ namespace MachineGridPlanner.Core.Search
         private readonly ModuleTable table;
         private readonly Objective objective;
         private readonly int[] neighbors = new int[32];
+        // Whether any module could use the top row or the left column for its Top Mount or Side Mount bonus
+        private readonly bool anyTop;
+        private readonly bool anySide;
+
+        /* Tiebreaks for the edges, small beside the stats: a target caps what a placement earns, and ordinary modules earn the same
+         * anywhere, so without them the first free cell (the top-left) wins and the top row fills before a mount module comes up
+         */
+        private const double MountBonusUsed = 0.04;
+        private const double EdgeCellTaken = 0.01;
 
         public PlacementEvaluator(ModuleTable table, Objective objective)
         {
             this.table = table;
             this.objective = objective;
+            for (var i = 0; i < table.Count; i++)
+            {
+                if (table.White[i]) continue;
+                anyTop |= table.Top[i];
+                anySide |= table.Side[i];
+            }
         }
 
         public double DeltaP { get; private set; }
@@ -47,12 +62,16 @@ namespace MachineGridPlanner.Core.Search
             var connected = false;
             var negativeContacts = 0;
             var nc = 0;
+            var topCells = 0;
+            var leftCells = 0;
             for (var i = 0; i < o.Count; i++)
             {
                 var px = x + o.Xs[i];
                 var py = y + o.Ys[i];
                 if (board[py * Board.Width + px] != Board.Empty) return double.NegativeInfinity;
                 if (px == 0 || px == 6 || py == 0 || py == 4) connected = true;
+                if (py == 0) topCells++;
+                if (px == 0) leftCells++;
                 for (var d = 0; d < 4; d++)
                 {
                     var nx = px + NeighborDx[d];
@@ -111,9 +130,20 @@ namespace MachineGridPlanner.Core.Search
             DeltaP = dp; DeltaQ = dq; DeltaE = de;
 
             var statScore = ScoreStat(0, dp, c0, w0) + ScoreStat(1, dq, c1, w1) + ScoreStat(2, de, c2, w2);
-            var tiebreakers = adjacentNodes * 0.05 - negativeContacts * 1000;
+            var tiebreakers = adjacentNodes * 0.05 - negativeContacts * 1000 + EdgeTiebreak(it, topCells, leftCells);
             if (statScore < 0 || (statScore == 0 && !zeroScoreOk)) return -10000 + tiebreakers;
             return statScore + tiebreakers;
+        }
+
+        // A mount module on its edge gains a little; any other module on an edge some mount module could use loses a little per cell
+        private double EdgeTiebreak(int it, int topCells, int leftCells)
+        {
+            double t = 0;
+            if (table.Top[it]) { if (topCells > 0) t += MountBonusUsed; }
+            else if (anyTop) t -= EdgeCellTaken * topCells;
+            if (table.Side[it]) { if (leftCells > 0) t += MountBonusUsed; }
+            else if (anySide) t -= EdgeCellTaken * leftCells;
+            return t;
         }
 
         // What a change of `d` in stat s is worth from `current`: up to a target it counts fully, past one only if maximized
