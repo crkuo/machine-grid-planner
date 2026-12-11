@@ -117,6 +117,25 @@ namespace MachineGridPlanner.Core.Tests.Scoring
             Assert.Equal(settings.Priority, back.Priority);
         }
 
+        // A target typed in the machine's units keeps what the player typed, next to the percent the search uses
+        [Fact]
+        public void UnitTargetsSurviveJson()
+        {
+            var settings = new ObjectiveSettings(new[] { StatMode.Target, StatMode.Auto, StatMode.Target }, new double?[] { 200, null, 50 },
+                new[] { 1, 1, 1 }, new double?[] { 20, null, null });
+            var back = ObjectiveSettings.FromJson(settings.ToJson());
+            Assert.Equal(new double?[] { 20, null, null }, back.UnitTargets);
+            Assert.Equal(settings.Targets, back.Targets);
+        }
+
+        // Settings saved before unit targets had none
+        [Fact]
+        public void OldSettingsHaveNoUnitTargets()
+        {
+            var back = ObjectiveSettings.FromJson("{\"modes\":[\"Target\",\"Auto\",\"Off\"],\"targets\":[49,null,null],\"priority\":[1,1,1]}");
+            Assert.Equal(new double?[] { null, null, null }, back.UnitTargets);
+        }
+
         [Fact]
         public void DefaultsBecomeSettings()
         {

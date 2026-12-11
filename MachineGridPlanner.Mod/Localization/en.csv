@@ -56,22 +56,38 @@ col_optimized,Best
 col_mode,Scoring
 col_target,Target
 col_priority,Rank
-target_met,Met
-target_unmet,Not met
-target_line,{0}: {1} >= {2}%
-unit_work,Progress {0} /day
-unit_growth,Growth {0} /day
-unit_water,Water {0} ml/day
-unit_purify,Cleans {0} ml/night
-unit_evaporate,Evaporates {0} ml/day
-unit_theft,Stops theft {0}%
-unit_harvest,Harvest {0}%
-unit_success,Success chance {0}%
-unit_print,Print quality {0}
-unit_bargain,Bargain chance {0}%
-unit_distill,Distillate {0}%
-unit_appeal,Appeal {0}%
-unit_energy,Energy {0} /day
+limits_line,Best possible: {0}
+limit_item,{0} {1}
+limit_unreachable,{0} {1} (target {2} out of reach)
+target_out_of_reach,No stat value reaches {0}
+unitname_work,Progress
+unitname_growth,Growth
+unitname_water,Water
+unitname_purify,Cleans
+unitname_evaporate,Evap.
+unitname_theft,Theft
+unitname_harvest,Harvest
+unitname_success,Success
+unitname_print,Print
+unitname_bargain,Bargain
+unitname_distill,Distill
+unitname_appeal,Appeal
+unitname_energy,Energy
+unitvalue_work,{0} /day
+unitvalue_growth,{0} /day
+unitvalue_water,{0} ml/day
+unitvalue_purify,{0} ml/night
+unitvalue_evaporate,{0} ml/day
+unitvalue_theft,{0}%
+unitvalue_harvest,{0}%
+unitvalue_success,{0}%
+unitvalue_print,{0}
+unitvalue_bargain,{0}%
+unitvalue_distill,{0}%
+unitvalue_appeal,{0}%
+unitvalue_energy,{0} /day
+units_on,Show: game units
+units_off,Show: percent
 target_needs_number,The target must be a number ({0})
 status_searching,Searching: {0} layouts checked · {1} searches in the background
 status_done,Done: {0} layouts checked

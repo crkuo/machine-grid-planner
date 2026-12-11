@@ -116,6 +116,30 @@ namespace MachineGridPlanner.Core.Tests.Rules
         [Fact]
         public void KnowsNothingOfAnUnknownMachine() => Assert.Empty(MachineUnits.Read(null, new Stats(0, 0, 0)));
 
+        // The stats (0 Performance, 1 Quality, 2 Efficiency) each reading is worked out from
+        [Theory]
+        [InlineData("Water Purifier", MachineUnits.Purify, new[] { 0 })]
+        [InlineData("Moisture Farm", MachineUnits.Water, new[] { 0 })]
+        [InlineData("AgeWell", MachineUnits.Energy, new[] { 0, 2 })]
+        [InlineData("Mirage Projector", MachineUnits.Appeal, new[] { 0, 1 })]
+        [InlineData("Mirage Projector", MachineUnits.Energy, new[] { 2 })]
+        [InlineData("Cryptographic Desequencer", MachineUnits.Work, new[] { 0 })]
+        [InlineData("Hydroponic System", MachineUnits.Growth, new[] { 0 })]
+        [InlineData("Hydroponic System", MachineUnits.Harvest, new[] { 1 })]
+        [InlineData("DNA Manipulator", MachineUnits.Success, new[] { 1 })]
+        [InlineData("3D Printer", MachineUnits.Print, new[] { 1 })]
+        [InlineData("Deal Maker", MachineUnits.Bargain, new[] { 1 })]
+        [InlineData("Deal Maker", MachineUnits.Energy, new[] { 0, 2 })]
+        [InlineData("Evaporator", MachineUnits.Evaporate, new[] { 0 })]
+        [InlineData("Evaporator", MachineUnits.Distill, new[] { 1 })]
+        [InlineData("Alarm System", MachineUnits.Theft, new[] { 0 })]
+        [InlineData("Furnace", MachineUnits.Energy, new[] { 2 })]
+        public void KnowsWhichStatsEachReadingUses(string machineType, string key, int[] stats)
+        {
+            var reading = MachineUnits.Read(machineType, new Stats(0, 0, 0)).Single(r => r.Key == key);
+            Assert.Equal(stats, Enumerable.Range(0, 3).Where(reading.Uses));
+        }
+
         [Fact]
         public void MarksBonusesAsSignedAndThePurifierWithATenth()
         {

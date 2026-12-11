@@ -32,9 +32,14 @@ namespace MachineGridPlanner.Mod.UI
             (CardFilter.Efficiency, Loc.T("stat_efficiency")), (CardFilter.Special, Loc.T("filter_special")), (CardFilter.Placed, Loc.T("filter_placed")),
         };
         private const int Width = 1240;
-        // The board and the comparison table need this much; the module list takes the rest of the width
-        private const float LeftWidth = 500f;
+        /* The board and the comparison table need this much, the table read in units with the game's Simplified Chinese names
+         * ("生长速度", "53.7 毫升/晚") the most; the module list takes the rest of the width
+         */
+        private const float LeftWidth = 530f;
         private const int Height = 760;
+        // The module list never gets shorter than this; it grows to the height of the left column
+        private const float ListMinHeight = 430f;
+        private const int ListBottomPadding = 30;
         private const float UpdateEvery = 0.1f;
 
         private readonly string windowId;
@@ -51,7 +56,7 @@ namespace MachineGridPlanner.Mod.UI
         private readonly StorageMarkers markers;
         private readonly Action saveRequired;
         // Whether shortlisted modules sitting in other machines are candidates: one choice for every save, like the spare key
-        private readonly string useOtherMachinesPref;
+        private readonly string useOtherMachinesPref, inUnitsPref;
         // Wraps every button callback in the mod's endpoint, so a failure is logged and shown instead of lost in Unity's UI code
         private readonly Action<string, Action> endpoint;
 
@@ -111,6 +116,7 @@ namespace MachineGridPlanner.Mod.UI
             this.markers = markers;
             this.saveRequired = saveRequired;
             useOtherMachinesPref = modId + ".use_other_machines";
+            inUnitsPref = modId + ".in_units";
             this.endpoint = endpoint;
         }
 
@@ -309,13 +315,24 @@ namespace MachineGridPlanner.Mod.UI
             b.AddLabel(showOptimized && shown?.Best == null ? Loc.T("note_not_optimized") : Loc.T("note_click_lock"), "boardNote");
             b.End();
             LayoutGridView.Build(b);
+            if (HasUnits)
+            {
+                b.BeginRow(4);
+                Tab(b, Loc.T(InUnits ? "units_on" : "units_off"), InUnits, () => SetInUnits(!InUnits));
+                b.End();
+            }
             BuildComparison(b);
-            if (HasUnits) b.AddLabel("", "units");
-            b.AddLabel("", "targets");
+            b.AddLabel("", "shared");
+            b.AddLabel("", "limits");
             b.End();
 
             // Right: the Bag and the machine's own modules
             b.BeginPanel(-1f, -1f, TextAnchor.UpperLeft, 0f, 6f, "rightColumn");
+            /* As tall as the left column, so the module list grows with it; the padding below keeps the list's end level with the stats
+             * table's last row rather than the line under it, clear of the status line
+             */
+            foreach (var layout in b.Last.root.GetComponents<UnityEngine.UI.LayoutElement>()) layout.flexibleHeight = 1f;
+            b.Last.root.GetComponent<UnityEngine.UI.VerticalLayoutGroup>().padding.bottom = ListBottomPadding;
             b.BeginRow(4);
             Tab(b, Loc.T("tab_bag", bag?.Entries.Count ?? 0), showBag, () => { showBag = true; Rebuild(); });
             Tab(b, Loc.T("tab_machine", pool.Candidates.Count(c => c.StartCells != null)), !showBag, () => { showBag = false; Rebuild(); });
@@ -334,7 +351,7 @@ namespace MachineGridPlanner.Mod.UI
             }
             b.End();
             icons.Clear();
-            b.BeginScroll(430);
+            b.BeginScrollFlexible(ListMinHeight);
             foreach (var row in Rows(bag, shown?.Best)) BuildRow(b, row);
             b.End();
             b.End();
@@ -385,7 +402,10 @@ namespace MachineGridPlanner.Mod.UI
         // Column widths of the comparison table, shared by its header and its rows so they line up
         // Wide enough for "Remove" and "Unlock" in English
         private const float RowButton = 72f;
-        private const float StatCol = 44f, NowCol = 66f, AfterCol = 70f, ModeCol = 56f, TargetCol = 60f, PriorityCol = 54f, RowHeight = 30f;
+        /* The stat column fits a four-character reading name ("打印品质"); Now and Best a reading with its unit ("53.7 毫升/晚") and
+         * Best's header on one line; the target and rank fields only hold a few digits
+         */
+        private const float StatCol = 62f, NowCol = 92f, AfterCol = 92f, ModeCol = 52f, TargetCol = 50f, PriorityCol = 46f, RowHeight = 30f;
         private const float ModeGap = 2f;
 
         private void BuildComparison(CustomUIBuilder b)
@@ -403,7 +423,9 @@ namespace MachineGridPlanner.Mod.UI
                 var stat = s;
                 var onTarget = settings.Modes[stat] == StatMode.Target;
                 b.BeginRow(4, TextAnchor.MiddleLeft);
-                Cell(b, StatShortNames[stat], StatCol);
+                // With the unit switch on, a stat with a reading of its own is named by it: Progress rather than Perf.
+                var unit = InUnits ? UnitTargets.For(MachineType, stat) : null;
+                Cell(b, unit != null ? Loc.T("unitname_" + unit.Key) : StatShortNames[stat], StatCol);
                 Cell(b, "", NowCol, "now" + stat);
                 Cell(b, "", AfterCol, "after" + stat);
                 b.BeginRow(ModeGap, TextAnchor.MiddleLeft);
@@ -415,8 +437,7 @@ namespace MachineGridPlanner.Mod.UI
                 }
                 b.End();
                 // Only a stat on Target has a target: otherwise the field is an empty dark block
-                b.AddInput("", onTarget ? settings.Targets[stat]?.ToString(CultureInfo.InvariantCulture) ?? "" : "",
-                    text => endpoint("target", () => SetTarget(stat, text)), "target" + stat);
+                b.AddInput("", onTarget ? TargetInputText(stat) : "", text => endpoint("target", () => SetTarget(stat, text)), "target" + stat);
                 FixSize(b.Last, TargetCol, RowHeight);
                 // An Off stat does not count, so it has no priority: the same empty, locked block as a target field off Target
                 if (settings.Modes[stat] == StatMode.Off)
@@ -577,39 +598,81 @@ namespace MachineGridPlanner.Mod.UI
             }
         }
 
+        /* A stat on Target shows in mint when the layout meets it and in orange when it does not; any other stat in mint when the
+         * layout raises it. A row read in units shows the reading with its unit
+         */
         private void ShowValues(BoardStats shownStats)
         {
-            var rows = ResultPresenter.Comparison(currentStats, shownStats, settings);
-            foreach (var row in rows)
+            foreach (var row in ResultPresenter.Comparison(currentStats, shownStats, settings, MachineType, InUnits))
             {
-                window!.Get("now" + row.Stat).SetText(row.CurrentText);
-                window.Get("after" + row.Stat).SetText(row.BestText).SetTextColor(row.Best > row.Current ? Palette.Mint : Palette.Text);
+                var color = row.Met == true ? Palette.Mint : row.Met == false ? Palette.Warn : row.Best > row.Current ? Palette.Mint : Palette.Text;
+                window!.Get("now" + row.Stat).SetText(row.Unit != null ? UnitValue(row.Unit.Key, row.CurrentUnit, row.Unit) : row.CurrentText);
+                window.Get("after" + row.Stat).SetText(row.Unit != null ? UnitValue(row.Unit.Key, row.BestUnit, row.Unit) : row.BestText).SetTextColor(color);
             }
-            if (HasUnits) ShowUnits(ResultPresenter.Units(MachineType, currentStats, shownStats));
-            var targets = ResultPresenter.Targets(shownStats, settings);
-            // Hidden rather than left empty, so it takes no room when no stat is on Target
-            window!.Get("targets").SetVisible(targets.Count > 0).SetText(targets.Count == 0 ? "" : string.Join("　", targets.Select(t =>
-                Loc.T("target_line", t.Met ? Loc.T("target_met") : Loc.T("target_unmet"), StatNames[t.Stat], t.Target.ToString(CultureInfo.InvariantCulture)))));
+            // Readings no row shows because they come from two stats (Mirage appeal, AgeWell and Deal Maker energy); hidden when none
+            var shared = InUnits ? ResultPresenter.SharedUnits(MachineType, currentStats, shownStats) : Array.Empty<UnitRow>();
+            window!.Get("shared").SetVisible(shared.Count > 0).SetText(string.Join(" · ", shared.Select(row =>
+                Loc.T("unitname_" + row.Key) + " " + Loc.T("unitvalue_" + row.Key, Change(row)))));
+            ShowLimits();
+        }
+
+        /* The most each scored stat could reach with these modules (StatBounds), so a target out of reach shows before any search.
+         * The game rounds every bonus down, so the limit is shown rounded down too
+         */
+        private void ShowLimits()
+        {
+            var limits = StatBounds.UpperLimits(pool.ToProblem(settings, currentLocks(), currentRequired()));
+            var items = Enumerable.Range(0, 3).Where(stat => settings.Modes[stat] != StatMode.Off).Select(stat =>
+            {
+                var limit = Math.Floor(limits[stat] + 1e-9);
+                var target = settings.Modes[stat] == StatMode.Target ? settings.Targets[stat] : null;
+                // With the unit switch on, in the reading the stat's row shows
+                var unit = InUnits ? UnitTargets.For(MachineType, stat) : null;
+                string name = unit != null ? Loc.T("unitname_" + unit.Key) : StatNames[stat], text, targetText;
+                if (unit != null)
+                {
+                    text = UnitValue(unit.Key, UnitTargets.ReadingAt(MachineType!, stat, limit), unit);
+                    targetText = target.HasValue ? UnitValue(unit.Key, settings.UnitTargets[stat] ?? UnitTargets.ReadingAt(MachineType!, stat, target.Value), unit) : "";
+                }
+                else
+                {
+                    text = (limit > 0 ? "+" : "") + limit.ToString(CultureInfo.InvariantCulture) + "%";
+                    targetText = target.HasValue ? target.Value.ToString(CultureInfo.InvariantCulture) + "%" : "";
+                }
+                return target.HasValue && target.Value > limit ? Loc.T("limit_unreachable", name, text, targetText) : Loc.T("limit_item", name, text);
+            }).ToList();
+            window!.Get("limits").SetVisible(items.Count > 0).SetText(items.Count == 0 ? "" : Loc.T("limits_line", string.Join(" · ", items)));
+        }
+
+        /* What the target field shows. With the unit switch on and a reading of its own: the units the player typed, or what the percent
+         * comes to. Otherwise the percent
+         */
+        private string TargetInputText(int stat)
+        {
+            var unit = InUnits ? UnitTargets.For(MachineType, stat) : null;
+            var target = settings.Targets[stat];
+            if (unit != null && target.HasValue)
+                return Number(settings.UnitTargets[stat] ?? UnitTargets.ReadingAt(MachineType!, stat, target.Value), unit.Decimals, signed: false);
+            return target?.ToString(CultureInfo.InvariantCulture) ?? "";
         }
 
         private string? MachineType => rules.TypeOf(machine.Name);
         private bool HasUnits => MachineUnits.Read(MachineType, default).Count > 0;
 
-        // The stats in the machine's own units, now and with the layout shown
-        private void ShowUnits(IReadOnlyList<UnitRow> rows) =>
-            window!.Get("units").SetText(string.Join(" · ", rows.Select(row => Loc.T("unit_" + row.Key, Change(row)))));
+        // "624 ml/day"
+        private static string UnitValue(string key, double value, UnitTarget unit) => Loc.T("unitvalue_" + key, Number(value, unit.Decimals, unit.Signed));
 
         // "8" when the layout shown changes nothing, "8 → 10" when it does
         private static string Change(UnitRow row)
         {
-            string now = Number(row.Now, row), after = Number(row.After, row);
+            string now = Number(row.Now, row.Decimals, row.Signed), after = Number(row.After, row.Decimals, row.Signed);
             return now == after ? now : now + " → " + after;
         }
 
-        private static string Number(double value, UnitRow row)
+        private static string Number(double value, int decimals, bool signed)
         {
-            var text = value.ToString("F" + row.Decimals, CultureInfo.InvariantCulture);
-            return row.Signed && value > 0 ? "+" + text : text;
+            var text = value.ToString("F" + decimals, CultureInfo.InvariantCulture);
+            return signed && value > 0 ? "+" + text : text;
         }
 
         private void ShowLive(SearchProgress progress)
@@ -741,6 +804,15 @@ namespace MachineGridPlanner.Mod.UI
 
         private bool UseOtherMachines => PlayerPrefs.GetInt(useOtherMachinesPref, 1) == 1;
 
+        // The unit switch: the stats table in the machine's own units rather than percent. One setting for every machine; it changes no target
+        private bool InUnits => HasUnits && PlayerPrefs.GetInt(inUnitsPref, 0) == 1;
+
+        private void SetInUnits(bool on)
+        {
+            PlayerPrefs.SetInt(inUnitsPref, on ? 1 : 0);
+            Rebuild();
+        }
+
         private void SetUseOtherMachines(bool use)
         {
             PlayerPrefs.SetInt(useOtherMachinesPref, use ? 1 : 0);
@@ -843,9 +915,12 @@ namespace MachineGridPlanner.Mod.UI
             // A stat put on Target starts from what the machine has now
             if (mode == StatMode.Target && !targets[stat].HasValue)
                 targets[stat] = Math.Truncate(Objective.Value(currentStats.Totals, stat));
-            SaveSettings(new ObjectiveSettings(modes, targets, settings.Priority));
+            SaveSettings(new ObjectiveSettings(modes, targets, settings.Priority, settings.UnitTargets));
         }
 
+        /* With the unit switch on, a stat with a reading of its own takes its target in that reading: kept as typed, and the search gets
+         * the least percent that reaches it. Otherwise the target is a percent, and any target typed in units is dropped
+         */
         private void SetTarget(int stat, string text)
         {
             var trimmed = text.Trim().TrimEnd('%').Trim();
@@ -857,16 +932,34 @@ namespace MachineGridPlanner.Mod.UI
             }
             var modes = (StatMode[])settings.Modes.Clone();
             var targets = (double?[])settings.Targets.Clone();
+            var unitTargets = (double?[])settings.UnitTargets.Clone();
             modes[stat] = StatMode.Target;
-            targets[stat] = value;
-            SaveSettings(new ObjectiveSettings(modes, targets, settings.Priority));
+            var unit = InUnits ? UnitTargets.For(MachineType, stat) : null;
+            if (unit != null)
+            {
+                var percent = UnitTargets.ToPercent(MachineType!, stat, value);
+                if (!percent.HasValue)
+                {
+                    notice = Loc.T("target_out_of_reach", Loc.T("unitname_" + unit.Key) + " " + UnitValue(unit.Key, value, unit));
+                    Rebuild();
+                    return;
+                }
+                targets[stat] = percent.Value;
+                unitTargets[stat] = value;
+            }
+            else
+            {
+                targets[stat] = value;
+                unitTargets[stat] = null;
+            }
+            SaveSettings(new ObjectiveSettings(modes, targets, settings.Priority, unitTargets));
         }
 
         private void SetPriority(int stat, int rank)
         {
             var priority = (int[])settings.Priority.Clone();
             priority[stat] = rank;
-            SaveSettings(new ObjectiveSettings(settings.Modes, settings.Targets, priority));
+            SaveSettings(new ObjectiveSettings(settings.Modes, settings.Targets, priority, settings.UnitTargets));
         }
 
         private void SaveSettings(ObjectiveSettings changed)

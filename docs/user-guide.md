@@ -68,12 +68,18 @@ The shortlist is your list of modules the planner may use, on top of the ones al
 4. **Board.** The machine's grid. Modules already in the machine are labelled M1, M2…; modules from your shortlist, #1, #2…, matching the list. Black cells can't be used. A mint outline marks a locked module.
 5. **Stats table.** For each stat, **Now** is the machine as it is and **Best** is the layout found. Choose how each stat counts:
    - **Auto:** make it as high as possible.
-   - **Target:** reach at least the percentage you type in the **Target** box.
+   - **Target:** reach at least what you type in the **Target** box. **Best** turns mint when the layout meets the target and orange when it doesn't.
    - **Off:** ignore this stat. Its **Target** and **Rank** boxes turn dark.
+
+   **Percent or game units.** The **Show: percent** switch above the table changes it to **Show: game units**: each row then shows the stat in the unit the game uses (see the table below), and you type the target in that unit. For example, on the DNA Manipulator, Performance becomes **Progress**, and *20* in its **Target** box means at least 20 progress a day; on the Evaporator, Quality becomes **Distill**, and *100* means a 100% distillate share. **Energy** is the one where less is better: its target is the most the machine may use, for example *6* for 6 a day or less. The planner works out the smallest percentage that reaches a target typed in units. Switching back changes no target. Readings that come from two stats at once (Mirage appeal, and the AgeWell's and Deal Maker's energy) are shown on their own line under the table, and those stats keep their targets in percent.
 
    **Rank** decides which stats matter most when they compete: 1 comes first. Settings are kept for each type of machine and shared by all your saves. Machine types you haven't changed start with sensible defaults.
 
-   **In the machine's own units.** Below that, the stats are also shown in units the game uses, now and with the layout shown, for example *Growth 8 → 10 /day · Harvest 100 → 125% · Energy 8 → 6 /day*:
+   When every stat you use is on **Target**, the planner reaches the targets with your weakest modules and keeps the strong ones for other machines. A module with Top Mount or Side Mount goes in the top row or left column, where its bonus counts.
+
+   **Best possible.** Under the stats table, the planner shows the best each stat could reach with these modules, for example *Best possible: Performance +380%*, or in game units, *Best possible: Evap. 1590 ml/day · Energy 5 /day*. For energy, best means the least. It counts every bonus a module could get and every open cell, but not whether the shapes fit, so the real best can be lower. A target above it is marked *out of reach* before you search.
+
+   **The game units.** What **Show: game units** shows for each machine:
 
    | Machine | Shown |
    |---|---|
@@ -88,6 +94,7 @@ The shortlist is your list of modules the planner may use, on top of the ones al
    | Deal Maker | Bargain chance: 10% + Quality / 10 |
    | Evaporator | Liquid evaporated a day, and the share that goes to the distillate (0–100%) |
    | Alarm System | Chance to stop a theft |
+
 6. **List tabs.** **Shortlist** lists your shortlist; **In this machine** lists what the machine holds now. To the right of the filters (item 7), the **From other machines** switch decides whether the planner may take shortlisted modules out of other machines (see [Your shortlist](#your-shortlist)).
 7. **Filters.** Narrow the list to modules that raise a stat, to special modules, or to the modules the best layout uses (**Placed**). Special modules are the ones only certain machines take, such as the Furnace's Junk Processing and Blast modules, the Alarm Transmitter, and the Hydroponic, DNA Manipulator, 3D Printer and Evaporator modules. One already in a machine stays in it; a shortlisted one is used when you open a machine that takes it.
 8. **Module rows.** Each row shows the module's shape, number, name, where it is now, and what it adds to Performance / Quality / Efficiency. **Remove** takes it off the shortlist; **Require** makes the planner use it (see [Your shortlist](#your-shortlist)). In the **In this machine** tab, the button is **Lock** or **Unlock**.
@@ -139,5 +146,5 @@ The planner only shows the layout; you move the modules in yourself. The small b
 ## Good to know
 
 - The mod only shows layouts. It never moves, adds or removes items.
-- The interface follows the game's language: English or Chinese. Module names appear in the language they were created in, because the game stores them that way in your save.
+- The interface follows the game's language: English or the game's Simplified Chinese. Traditional Chinese shows with a Traditional Chinese pack that adds its own language (code `zh-TW`, through the Language Framework mod); a pack that rewrites the game's Simplified Chinese in place gets the Simplified text. Module names appear in the language they were created in, because the game stores them that way in your save.
 - Tested on game version 0.46D.

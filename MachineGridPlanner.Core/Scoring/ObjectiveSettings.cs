@@ -13,9 +13,11 @@ namespace MachineGridPlanner.Core.Scoring
      */
     public sealed class ObjectiveSettings
     {
-        public ObjectiveSettings(StatMode[] modes, double?[] targets, int[] priority)
+        public ObjectiveSettings(StatMode[] modes, double?[] targets, int[] priority, double?[]? unitTargets = null)
         {
-            if (modes.Length != 3 || targets.Length != 3 || priority.Length != 3) throw new ArgumentException("Settings have one entry per stat, three in all");
+            unitTargets ??= new double?[3];
+            if (modes.Length != 3 || targets.Length != 3 || priority.Length != 3 || unitTargets.Length != 3)
+                throw new ArgumentException("Settings have one entry per stat, three in all");
             for (var s = 0; s < 3; s++)
             {
                 if (modes[s] == StatMode.Target && !targets[s].HasValue) throw new ArgumentException($"Stat {s} is on Target without a target");
@@ -24,12 +26,17 @@ namespace MachineGridPlanner.Core.Scoring
             Modes = (StatMode[])modes.Clone();
             Targets = (double?[])targets.Clone();
             Priority = (int[])priority.Clone();
+            UnitTargets = (double?[])unitTargets.Clone();
         }
 
         public StatMode[] Modes { get; }
         // Only read for a stat on Target
         public double?[] Targets { get; }
         public int[] Priority { get; }
+        /* A target the player typed in the machine's own units (Rules.UnitTargets), kept as typed; Targets holds the percent it comes
+         * to, which is what the search uses. None for a target typed in percent
+         */
+        public double?[] UnitTargets { get; }
 
         // A machine type's defaults: ignored stats Off, a target where there is one, the rest Auto; every stat at rank 1
         public static ObjectiveSettings FromDefaults(MachineDefaults defaults)
@@ -47,6 +54,7 @@ namespace MachineGridPlanner.Core.Scoring
             ["modes"] = new JArray(Modes.Select(m => m.ToString())),
             ["targets"] = new JArray(Targets.Select(t => t.HasValue ? new JValue(t.Value) : JValue.CreateNull())),
             ["priority"] = new JArray(Priority),
+            ["unitTargets"] = new JArray(UnitTargets.Select(t => t.HasValue ? new JValue(t.Value) : JValue.CreateNull())),
         }.ToString(Newtonsoft.Json.Formatting.None);
 
         public static ObjectiveSettings FromJson(string json)
@@ -55,7 +63,9 @@ namespace MachineGridPlanner.Core.Scoring
             return new ObjectiveSettings(
                 o["modes"]!.Select(m => (StatMode)Enum.Parse(typeof(StatMode), (string)m!)).ToArray(),
                 o["targets"]!.Select(t => t.Type == JTokenType.Null ? (double?)null : (double)t).ToArray(),
-                o["priority"]!.Select(p => (int)p).ToArray());
+                o["priority"]!.Select(p => (int)p).ToArray(),
+                // Settings saved before unit targets have none
+                o["unitTargets"]?.Select(t => t.Type == JTokenType.Null ? (double?)null : (double)t).ToArray());
         }
     }
 }

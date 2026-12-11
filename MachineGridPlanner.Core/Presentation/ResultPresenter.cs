@@ -23,29 +23,36 @@ namespace MachineGridPlanner.Core.Presentation
             return (whole > 0 ? "+" : "") + whole.ToString(CultureInfo.InvariantCulture) + "%";
         }
 
-        // One row per stat, most important first
-        public static IReadOnlyList<ComparisonRow> Comparison(BoardStats current, BoardStats best, ObjectiveSettings settings) =>
+        /* One row per stat, most important first. With inUnits, a stat whose reading comes from it alone (UnitTargets) is also read in
+         * the machine's units: now, best, and its target as the player typed it or as its percent comes to
+         */
+        public static IReadOnlyList<ComparisonRow> Comparison(BoardStats current, BoardStats best, ObjectiveSettings settings,
+            string? machineType = null, bool inUnits = false) =>
             Enumerable.Range(0, 3).OrderBy(s => settings.Priority[s]).ThenBy(s => s).Select(s =>
             {
                 var now = Objective.Value(current.Totals, s);
                 var after = Objective.Value(best.Totals, s);
                 var mode = settings.Modes[s];
-                return new ComparisonRow(s, now, after, FormatStat(now), FormatStat(after), mode, mode == StatMode.Target ? settings.Targets[s] : null);
-            }).ToList();
-
-        // Every stat on Target, with whether the board meets it
-        public static IReadOnlyList<TargetResult> Targets(BoardStats stats, ObjectiveSettings settings) =>
-            Enumerable.Range(0, 3).Where(s => settings.Modes[s] == StatMode.Target && settings.Targets[s].HasValue).Select(s =>
-            {
-                var value = Objective.Value(stats.Totals, s);
-                var target = settings.Targets[s]!.Value;
-                return new TargetResult(s, target, value, value >= target);
+                var target = mode == StatMode.Target ? settings.Targets[s] : null;
+                var row = new ComparisonRow(s, now, after, FormatStat(now), FormatStat(after), mode, target);
+                var unit = inUnits ? UnitTargets.For(machineType, s) : null;
+                if (unit != null)
+                    row.ReadIn(unit, UnitTargets.ReadingAt(machineType!, s, now), UnitTargets.ReadingAt(machineType!, s, after),
+                        target.HasValue ? settings.UnitTargets[s] ?? UnitTargets.ReadingAt(machineType!, s, target.Value) : (double?)null);
+                return row;
             }).ToList();
 
         // The machine's stats in its own units, now and with the best layout; none for a machine without units
         public static IReadOnlyList<UnitRow> Units(string? machineType, BoardStats current, BoardStats best) =>
             MachineUnits.Read(machineType, current.Totals).Zip(MachineUnits.Read(machineType, best.Totals),
                 (now, after) => new UnitRow(now.Key, now.Value, after.Value, now.Decimals, now.Signed)).ToList();
+
+        // The readings no stat row shows in units, because they come from two stats: Mirage appeal, the AgeWell's and Deal Maker's energy
+        public static IReadOnlyList<UnitRow> SharedUnits(string? machineType, BoardStats current, BoardStats best)
+        {
+            var own = Enumerable.Range(0, 3).Select(s => UnitTargets.For(machineType, s)?.Key).ToList();
+            return Units(machineType, current, best).Where(row => !own.Contains(row.Key)).ToList();
+        }
 
         // Each module on the board, in reading order of its top-left cell
         public static IReadOnlyList<PlacementRow> Placements(Board board, IReadOnlyList<Candidate> candidates)
@@ -91,22 +98,23 @@ namespace MachineGridPlanner.Core.Presentation
         public StatMode Mode { get; }
         // Only on Target
         public double? Target { get; }
-    }
+        // Only on Target: whether the board meets it
+        public bool? Met => Target.HasValue ? Best >= Target.Value : (bool?)null;
 
-    public sealed class TargetResult
-    {
-        public TargetResult(int stat, double target, double value, bool met)
+        // Set when the row is read in the machine's units
+        public UnitTarget? Unit { get; private set; }
+        public double CurrentUnit { get; private set; }
+        public double BestUnit { get; private set; }
+        // Only on Target
+        public double? TargetUnit { get; private set; }
+
+        internal void ReadIn(UnitTarget unit, double current, double best, double? target)
         {
-            Stat = stat;
-            Target = target;
-            Value = value;
-            Met = met;
+            Unit = unit;
+            CurrentUnit = current;
+            BestUnit = best;
+            TargetUnit = target;
         }
-
-        public int Stat { get; }
-        public double Target { get; }
-        public double Value { get; }
-        public bool Met { get; }
     }
 
     public sealed class PlacementRow

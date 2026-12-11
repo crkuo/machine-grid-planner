@@ -62,12 +62,55 @@ namespace MachineGridPlanner.Core.Tests.Presentation
             Assert.Equal(StatMode.Off, rows[2].Mode);
         }
 
+        // A stat on Target says whether the board shown meets it; other stats have no verdict
         [Fact]
-        public void ListsTargetsAndWhetherTheyAreMet()
+        public void SaysWhetherEachTargetIsMet()
         {
             var settings = new ObjectiveSettings(new[] { StatMode.Target, StatMode.Target, StatMode.Auto }, new double?[] { 50, 20, 99 }, new[] { 1, 1, 1 });
-            var targets = ResultPresenter.Targets(StatsOf(40, 20, 0), settings);
-            Assert.Equal(new[] { (0, 50.0, false), (1, 20.0, true) }, targets.Select(t => (t.Stat, t.Target, t.Met)));
+            var rows = ResultPresenter.Comparison(StatsOf(0, 0, 0), StatsOf(40, 20, 0), settings);
+            Assert.Equal(new bool?[] { false, true, null }, rows.Select(r => r.Met));
+        }
+
+        // With the unit switch on, a stat whose reading comes from it alone is shown in that reading: now, best and the target
+        [Fact]
+        public void ShowsEachStatInItsReadingWhenAsked()
+        {
+            var settings = new ObjectiveSettings(new[] { StatMode.Target, StatMode.Auto, StatMode.Off }, new double?[] { 200, null, null }, new[] { 1, 2, 3 });
+            var rows = ResultPresenter.Comparison(StatsOf(100, 20, -342), StatsOf(200, 30, 0), settings, "DNA Manipulator", inUnits: true);
+            Assert.Equal(new[] { "work", "success", "energy" }, rows.Select(r => r.Unit!.Key));
+            Assert.Equal(new double[] { 15, 10, 53 }, rows.Select(r => r.CurrentUnit));
+            Assert.Equal(new double[] { 20, 15, 12 }, rows.Select(r => r.BestUnit));
+            Assert.Equal(new double?[] { 20, null, null }, rows.Select(r => r.TargetUnit));
+            Assert.True(rows[2].Unit!.LowerIsBetter);
+        }
+
+        // A target typed in units shows as typed, not as what its percent comes to
+        [Fact]
+        public void ATargetTypedInUnitsShowsAsTyped()
+        {
+            var settings = new ObjectiveSettings(new[] { StatMode.Target, StatMode.Auto, StatMode.Auto }, new double?[] { 200, null, null }, new[] { 1, 1, 1 },
+                new double?[] { 19.5, null, null });
+            var row = ResultPresenter.Comparison(StatsOf(0, 0, 0), StatsOf(0, 0, 0), settings, "DNA Manipulator", inUnits: true).First(r => r.Stat == 0);
+            Assert.Equal(19.5, row.TargetUnit);
+        }
+
+        // Off, or a stat with no reading of its own (Mirage appeal comes from two stats), stays in percent
+        [Fact]
+        public void StaysInPercentWithoutAReadingOfItsOwn()
+        {
+            var settings = new ObjectiveSettings(new[] { StatMode.Auto, StatMode.Auto, StatMode.Auto }, new double?[] { null, null, null }, new[] { 1, 1, 1 });
+            var mirage = ResultPresenter.Comparison(StatsOf(0, 0, 0), StatsOf(0, 0, 0), settings, "Mirage Projector", inUnits: true);
+            Assert.Equal(new[] { false, false, true }, mirage.Select(r => r.Unit != null));
+            Assert.All(ResultPresenter.Comparison(StatsOf(0, 0, 0), StatsOf(0, 0, 0), settings, "DNA Manipulator"), r => Assert.Null(r.Unit));
+        }
+
+        // The readings no single stat row can show: those worked out from two stats
+        [Fact]
+        public void ListsTheReadingsOfTwoStatsApart()
+        {
+            Assert.Equal(new[] { "appeal" }, ResultPresenter.SharedUnits("Mirage Projector", StatsOf(0, 0, 0), StatsOf(40, 60, 0)).Select(r => r.Key));
+            Assert.Equal(new[] { "energy" }, ResultPresenter.SharedUnits("AgeWell", StatsOf(0, 0, 0), StatsOf(0, 0, 0)).Select(r => r.Key));
+            Assert.Empty(ResultPresenter.SharedUnits("DNA Manipulator", StatsOf(0, 0, 0), StatsOf(0, 0, 0)));
         }
 
         // In reading order of each module's top-left cell, with its label, name, (x,y) and orientation
