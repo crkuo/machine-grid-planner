@@ -192,7 +192,7 @@ namespace MachineGridPlanner.Mod
         private CurrentItem Current(GameItem item)
         {
             var snapshot = reader.ReadItem(item);
-            return new CurrentItem(snapshot, reader.LocationPath(item), reader.IsStuckInMachine(item, snapshot), GameInventoryReader.DisplayName(item),
+            return new CurrentItem(snapshot, reader.LocationPath(item), reader.IsStuckInMachine(item, snapshot), GameInventoryReader.ModuleName(item),
                 GameInventoryReader.IsInMachine(item));
         }
 

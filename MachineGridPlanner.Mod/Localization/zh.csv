@@ -1,90 +1,106 @@
-# Machine Grid Planner：中文（遊戲語系代碼 zh）。一行一筆：key,文字。{0}、{1}… 由模組填入
-machine_not_supported,{0} 不在支援的機器清單
-bag_not_loaded,候選清單還沒載入（請先載入存檔）
-batch_added,已加入 {0} 個模組
-batch_already,，{0} 個已在候選清單
-batch_skipped,，略過 {0} 個非模組
-bag_added,已加入候選清單 #{0}
-bag_removed,已移出候選清單（#{0}）
-bag_not_module,只能加入模組
-bag_no_id,這個模組還沒有編號，無法加入
-error,Machine Grid Planner 發生錯誤（{0}）：{1}
-keybind_name,Machine Grid Planner：加入候選清單／開啟
-keybind_desc,滑鼠停在模組上（加入或移出候選清單）或機器上（開啟最佳化視窗）。按滾輪也一樣。
-stat_performance,效能
-stat_quality,品質
+# Machine Grid Planner：简体中文（游戏官方中文，语系代码 zh）。游戏用语照游戏自己的简体中文：性能、质量、效率、模组、布局、耗能……一行一条：key,文字。{0}、{1}… 由模组填入
+machine_not_supported,{0} 不在支持的机器列表中
+bag_not_loaded,候选清单还没加载（请先读取存档）
+batch_added,已加入 {0} 个模组
+batch_already,，{0} 个已在候选清单中
+batch_skipped,，跳过 {0} 个非模组物品
+bag_added,已加入候选清单 #{0}
+bag_removed,已移出候选清单（#{0}）
+bag_not_module,只能加入模组
+bag_no_id,这个模组还没有编号，无法加入
+error,Machine Grid Planner 出错（{0}）：{1}
+keybind_name,Machine Grid Planner：加入候选清单／打开
+keybind_desc,鼠标停在模组上（加入或移出候选清单）或机器上（打开优化窗口）。按鼠标滚轮也一样。
+stat_performance,性能
+stat_quality,质量
 stat_efficiency,效率
-stat_short_performance,效能
-stat_short_quality,品質
+stat_short_performance,性能
+stat_short_quality,质量
 stat_short_efficiency,效率
 filter_all,全部
 filter_special,特殊
 filter_placed,已放入
-mode_auto,自動
-mode_target,目標
-mode_off,關閉
+mode_auto,自动
+mode_target,目标
+mode_off,关闭
 window_title,Machine Grid Planner · {0}
-compact_title,版面 · {0}
+compact_title,布局 · {0}
 opacity,透明度
-path_line,{0} · {1} · {2} 個候選模組
-stage,擴充 {0} 次
-stage_unknown,沒有擴充資料
-tab_optimized,最佳化後
-tab_current,目前版面
-note_not_optimized,尚未最佳化，顯示目前版面
-note_click_lock,點盤面上的模組可鎖定／解鎖
-tab_bag,候選清單（{0}）
-tab_machine,機器內模組（{0}）
-bag_hint,滾輪點模組加入候選清單 · 睡覺存檔時保存
-other_machines_on,其他機器裡的模組（{0}）：使用
-other_machines_off,其他機器裡的模組（{0}）：不使用
-button_start,▶ 開始最佳化
-button_restart,▶ 重新開始
+path_line,{0} · {1} · {2} 个候选模组
+stage,升级 {0} 次
+stage_unknown,没有升级数据
+tab_optimized,优化后
+tab_current,当前布局
+note_not_optimized,尚未优化，显示当前布局
+note_click_lock,点击布局上的模组可锁定／解锁
+tab_bag,候选清单（{0}）
+tab_machine,机器内模组（{0}）
+bag_hint,鼠标滚轮点击模组加入候选清单 · 睡觉存档时保存
+other_machines_on,其他机器里的模组（{0}）：使用
+other_machines_off,其他机器里的模组（{0}）：不使用
+button_start,▶ 开始优化
+button_restart,▶ 重新开始
 button_stop,■ 停止
-button_clear,清空候選清單…
-button_clear_confirm,再按一次確認清空
-button_lock,鎖定
-button_unlock,解鎖
-button_remove,移出
-button_require,必選
-button_unrequire,取消必選
-note_required,必選 · {0}
-required_no_room,必選模組放不下：{0}
-col_stat,屬性
-col_current,目前
-col_optimized,最佳化後
-col_mode,計分方式
-col_target,目標 %
-col_priority,優先
-target_met,已達成
-target_unmet,未達成
-target_line,{0}：{1} ≥ {2}%
-unit_work,進度 {0} /天
-unit_growth,生長 {0} /天
-unit_water,集水 {0} ml/天
-unit_purify,淨化 {0} ml/晚
-unit_evaporate,蒸發 {0} ml/天
-unit_theft,阻止竊盜 {0}%
-unit_harvest,收成 {0}%
-unit_success,成功率 {0}%
-unit_print,列印品質 {0}
-unit_bargain,議價成功率 {0}%
-unit_distill,蒸餾 {0}%
-unit_appeal,吸引力 {0}%
-unit_energy,耗能 {0} /天
-target_needs_number,目標要填數字（{0}）
-status_searching,搜尋中：已評估 {0} 個版面 · 背景 {1} 組搜尋
-status_done,已完成：評估 {0} 個版面
-status_idle,按「開始最佳化」找出這台機器的最佳版面
-stall_hint,停滯到滿格時自動結束
-bag_changed_restart,候選清單已變更，請重新開始最佳化
-no_layout_found,沒有找到可行的版面
-bag_cleared,候選清單已清空
-not_in_machine_lock,{0} 還不在這台機器裡，只能鎖定機器裡的模組
-why_stuck,卡在其他機器裡，拿不出來
-why_not_module,已經不是模組
-why_not_fit,不能放進這台機器
-why_reopen,請重新開啟視窗
-locked_here,鎖定在這台機器
+button_clear,清空候选清单…
+button_clear_confirm,再按一次确认清空
+button_lock,锁定
+button_unlock,解锁
+button_remove,移除
+button_require,必选
+button_unrequire,取消必选
+note_required,必选 · {0}
+required_no_room,必选模组放不下：{0}
+col_stat,属性
+col_current,当前
+col_optimized,优化后
+col_mode,计分方式
+col_target,目标
+col_priority,优先
+limits_line,最佳可达：{0}
+limit_item,{0} {1}
+limit_unreachable,{0} {1}（达不到目标 {2}）
+target_out_of_reach,任何属性值都达不到“{0}”
+unitname_work,工作量
+unitname_growth,生长速度
+unitname_water,产水量
+unitname_purify,去除量
+unitname_evaporate,蒸发量
+unitname_theft,防盗率
+unitname_harvest,收成
+unitname_success,成功率
+unitname_print,打印品质
+unitname_bargain,接受概率
+unitname_distill,回收率
+unitname_appeal,吸引力
+unitname_energy,耗能
+unitvalue_work,{0} /天
+unitvalue_growth,{0} /天
+unitvalue_water,{0} 毫升/天
+unitvalue_purify,{0} 毫升/晚
+unitvalue_evaporate,{0} 毫升/天
+unitvalue_theft,{0}%
+unitvalue_harvest,{0}%
+unitvalue_success,{0}%
+unitvalue_print,{0}
+unitvalue_bargain,{0}%
+unitvalue_distill,{0}%
+unitvalue_appeal,{0}%
+unitvalue_energy,{0} /天
+units_on,显示：游戏单位
+units_off,显示：百分比
+target_needs_number,目标必须是数字（{0}）
+status_searching,搜索中：已评估 {0} 个布局 · 后台 {1} 组搜索
+status_done,已完成：评估了 {0} 个布局
+status_idle,点击“开始优化”找出这台机器的最佳布局
+stall_hint,进度条停滞到满格时自动结束
+bag_changed_restart,候选清单已更改，请重新开始优化
+no_layout_found,没有找到可行的布局
+bag_cleared,候选清单已清空
+not_in_machine_lock,{0} 还不在这台机器里，只能锁定机器里的模组
+why_stuck,卡在其他机器里，取不出来
+why_not_module,已经不是模组
+why_not_fit,无法放入这台机器
+why_reopen,请重新打开窗口
+locked_here,锁定在这台机器
 in_other,在另一台 {0}
 in_place,在 {0}

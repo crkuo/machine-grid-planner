@@ -3,6 +3,7 @@ using System.Linq;
 using MachineGridPlanner.Core.Modules;
 using MachineGridPlanner.Core.Rules;
 using MachineGridPlanner.Core.Snapshots;
+using UnityEngine.Localization.Settings;
 
 namespace MachineGridPlanner.Mod.Game
 {
@@ -95,6 +96,21 @@ namespace MachineGridPlanner.Mod.Game
         public string MachineName(GameItem machine) => rules.NameOf(machine.identifier) ?? DisplayName(machine);
 
         public static string DisplayName(GameItem item) => item.GetDisplayName() ?? item.identifier ?? "?";
+
+        /* The game writes a module's name into the item when the module is made, in the language chosen then, and never changes it:
+         * a module made while a Traditional Chinese pack was on keeps that name after the player goes back to the game's own Chinese.
+         * So a module's name comes from the game's item table in the language chosen now. Names with a count in them ({0}) and
+         * modules the table has no entry for keep the stored name. Only for modules: other items, such as containers, may carry a
+         * name the game made for that one item
+         */
+        public static string ModuleName(GameItem module) => NameInCurrentLanguage(module) ?? DisplayName(module);
+
+        private static string? NameInCurrentLanguage(GameItem item)
+        {
+            if (string.IsNullOrEmpty(item.identifier)) return null;
+            var text = LocalizationSettings.StringDatabase?.GetTable("Item")?.GetEntry("item_" + item.identifier + "_name")?.Value;
+            return string.IsNullOrEmpty(text) || text!.IndexOf('{') >= 0 ? null : text;
+        }
 
         private static int? UpgradeStage(GameItem machine)
         {

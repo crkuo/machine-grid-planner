@@ -31,7 +31,7 @@ The **[User Guide](docs/user-guide.md)** explains every part of the window, lock
 
 - The mod only shows layouts. It never moves, adds or removes items.
 - Your shortlist is saved when the game saves at night, and each save slot has its own.
-- The interface follows the game's language: English or Chinese.
+- The interface follows the game's language: English or Simplified Chinese, and Traditional Chinese with a language pack that adds it as its own language.
 - Tested on game version 0.46D.
 
 ## For developers

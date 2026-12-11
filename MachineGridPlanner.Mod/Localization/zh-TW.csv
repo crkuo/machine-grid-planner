@@ -1,0 +1,106 @@
+# Machine Grid Planner：繁體中文（語系代碼 zh-TW，非官方：Language Framework 的繁體中文語言包）。一行一筆：key,文字。{0}、{1}… 由模組填入
+machine_not_supported,{0} 不在支援的機器清單
+bag_not_loaded,候選清單還沒載入（請先載入存檔）
+batch_added,已加入 {0} 個模組
+batch_already,，{0} 個已在候選清單
+batch_skipped,，略過 {0} 個非模組
+bag_added,已加入候選清單 #{0}
+bag_removed,已移出候選清單（#{0}）
+bag_not_module,只能加入模組
+bag_no_id,這個模組還沒有編號，無法加入
+error,Machine Grid Planner 發生錯誤（{0}）：{1}
+keybind_name,Machine Grid Planner：加入候選清單／開啟
+keybind_desc,滑鼠停在模組上（加入或移出候選清單）或機器上（開啟最佳化視窗）。按滾輪也一樣。
+stat_performance,效能
+stat_quality,品質
+stat_efficiency,效率
+stat_short_performance,效能
+stat_short_quality,品質
+stat_short_efficiency,效率
+filter_all,全部
+filter_special,特殊
+filter_placed,已放入
+mode_auto,自動
+mode_target,目標
+mode_off,關閉
+window_title,Machine Grid Planner · {0}
+compact_title,版面 · {0}
+opacity,透明度
+path_line,{0} · {1} · {2} 個候選模組
+stage,擴充 {0} 次
+stage_unknown,沒有擴充資料
+tab_optimized,最佳化後
+tab_current,目前版面
+note_not_optimized,尚未最佳化，顯示目前版面
+note_click_lock,點盤面上的模組可鎖定／解鎖
+tab_bag,候選清單（{0}）
+tab_machine,機器內模組（{0}）
+bag_hint,滾輪點模組加入候選清單 · 睡覺存檔時保存
+other_machines_on,其他機器裡的模組（{0}）：使用
+other_machines_off,其他機器裡的模組（{0}）：不使用
+button_start,▶ 開始最佳化
+button_restart,▶ 重新開始
+button_stop,■ 停止
+button_clear,清空候選清單…
+button_clear_confirm,再按一次確認清空
+button_lock,鎖定
+button_unlock,解鎖
+button_remove,移出
+button_require,必選
+button_unrequire,取消必選
+note_required,必選 · {0}
+required_no_room,必選模組放不下：{0}
+col_stat,屬性
+col_current,目前
+col_optimized,最佳化後
+col_mode,計分方式
+col_target,目標
+col_priority,優先
+limits_line,最佳可達：{0}
+limit_item,{0} {1}
+limit_unreachable,{0} {1}（目標 {2} 達不到）
+target_out_of_reach,任何屬性值都達不到「{0}」
+unitname_work,進度
+unitname_growth,生長
+unitname_water,集水
+unitname_purify,淨化
+unitname_evaporate,蒸發
+unitname_theft,防竊
+unitname_harvest,收成
+unitname_success,成功率
+unitname_print,列印
+unitname_bargain,議價
+unitname_distill,蒸餾
+unitname_appeal,吸引力
+unitname_energy,耗能
+unitvalue_work,{0} /天
+unitvalue_growth,{0} /天
+unitvalue_water,{0} ml/天
+unitvalue_purify,{0} ml/晚
+unitvalue_evaporate,{0} ml/天
+unitvalue_theft,{0}%
+unitvalue_harvest,{0}%
+unitvalue_success,{0}%
+unitvalue_print,{0}
+unitvalue_bargain,{0}%
+unitvalue_distill,{0}%
+unitvalue_appeal,{0}%
+unitvalue_energy,{0} /天
+units_on,顯示：遊戲單位
+units_off,顯示：百分比
+target_needs_number,目標要填數字（{0}）
+status_searching,搜尋中：已評估 {0} 個版面 · 背景 {1} 組搜尋
+status_done,已完成：評估 {0} 個版面
+status_idle,按「開始最佳化」找出這台機器的最佳版面
+stall_hint,停滯到滿格時自動結束
+bag_changed_restart,候選清單已變更，請重新開始最佳化
+no_layout_found,沒有找到可行的版面
+bag_cleared,候選清單已清空
+not_in_machine_lock,{0} 還不在這台機器裡，只能鎖定機器裡的模組
+why_stuck,卡在其他機器裡，拿不出來
+why_not_module,已經不是模組
+why_not_fit,不能放進這台機器
+why_reopen,請重新開啟視窗
+locked_here,鎖定在這台機器
+in_other,在另一台 {0}
+in_place,在 {0}
