@@ -12,15 +12,15 @@
 [list]
 [*]Hover a module and click the mouse wheel (or press M) to put it on your shortlist or take it off. Box-select several items and click the wheel to add them all.
 [*]Hover a machine, or the title bar of its window, and click the wheel to open the planner.
-[*]Choose how each stat counts (Auto, Target or Off), then press Optimize.
+[*]Choose how each stat counts (Auto, Target or Off), then press Optimize. A switch above the stats shows them in the machine's own units (evaporation in ml a day, progress a day, energy a day…), and a target can be typed in those units too.
 [*]Press Require on a shortlisted module to make the planner fit it in.
-[*]After a search, the modules to fetch carry their board number (#3…) in your storage, and each stat is also shown in the machine's own units (growth a day, water, energy…).
+[*]After a search, the modules to fetch carry their board number (#3…) in your storage. A stat whose target is met turns mint; one that falls short turns orange.
 [*]Shrink the window to a see-through board, lay it over the machine, and place the modules by hand.
 [/list]
 
 [b]Display only.[/b] The mod never moves your items. The shortlist is saved with your save slot when you sleep. A switch next to the filters lets the planner leave modules in other machines alone.
 
-English and Chinese, following the game's language. Needs no special permissions.
+English and Simplified Chinese, following the game's language, with the game's own Chinese terms. Traditional Chinese shows with the Language Framework's Traditional Chinese pack. Needs no special permissions.
 
 Mouse icon in the animations: Input Overlay by univrsal (GPL-2.0)."
     "changenote"       "{{CHANGE_NOTE}}"

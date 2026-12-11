@@ -3,7 +3,7 @@
   <ID>machine_grid_planner</ID>
   <Name>Machine Grid Planner</Name>
   <Author>CrKuo</Author>
-  <ModVersion>0.3.0</ModVersion>
+  <ModVersion>0.4.0</ModVersion>
   <Description>Finds the best module layout for one machine, from the modules in it and the ones you put on your shortlist. Display only: it never moves items.</Description>
   <GameVersions>
     <Version>0.46D</Version>
